@@ -47,7 +47,7 @@ export default function ModerationPage() {
           <option value="">First item in the queue</option>
           {items.map((item) => <option key={item.id} value={item.id}>{item.text || item.id}</option>)}
         </select>
-        <button type="button" className="h-10 px-4 rounded-full bg-foreground text-background text-sm font-bold" disabled={busy || items.length === 0} onClick={() => void draft()}>
+        <button type="button" className="h-10 px-4 rounded-full bg-foreground text-background text-sm font-semibold" disabled={busy || items.length === 0} onClick={() => void draft()}>
           {busy ? 'Drafting…' : 'Draft a note'}
         </button>
         <textarea aria-label="Moderation note" value={note} onChange={(event) => setNote(event.target.value)} rows={4} className="w-full rounded-xl border border-border p-3 text-sm" placeholder="The note stays here until you confirm it." />

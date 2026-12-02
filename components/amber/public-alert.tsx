@@ -62,7 +62,7 @@ export function PublicAmber({ view }: { view: AmberPage | null }) {
             <a className="inline-flex min-h-12 items-center rounded-xl px-4 font-semibold" style={cyanButton} href={`/api/emergency/share?id=${view.id}&channel=copy&surface=amber`}>Copy link</a>
           </div>
         ) : null}
-        <a className="inline-flex min-h-12 items-center justify-center rounded-xl px-4 text-base font-bold" style={cyanButton} href={view.joinPath}>
+        <a className="inline-flex min-h-12 items-center justify-center rounded-xl px-4 text-base font-semibold" style={cyanButton} href={view.joinPath}>
           {AMBER_JOIN_CTA}
         </a>
         <AmberJoin code={view.referralCode} country={view.country} />

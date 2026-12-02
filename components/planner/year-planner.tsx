@@ -41,15 +41,15 @@ const KINDS: PlannerKind[] = ['term', 'holiday', 'exam', 'closure', 'assessment'
 
 const DOT: Record<string, string> = {
   holiday: 'bg-[var(--ps-cyan)]',
-  exam: 'bg-[#096ab7]',
-  assessment: 'bg-[#096ab7]',
+  exam: 'bg-primary',
+  assessment: 'bg-primary',
   report: 'bg-success',
   period: 'bg-sky-500',
   term: 'bg-primary',
   event: 'bg-teal-500',
   ptm: 'bg-[var(--ps-cyan)]',
   closure: 'bg-stone-500',
-  revision: 'bg-[#096ab7]',
+  revision: 'bg-primary',
 };
 
 export type PlannerRole = 'student' | 'teacher' | 'parent' | 'admin' | 'institution_admin';
@@ -325,7 +325,7 @@ export function YearPlanner({
       />
 
       <Panel>
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">This week</p>
+        <p className="text-[12px] font-medium text-primary">This week</p>
         <h2 className="font-heading text-2xl mt-1">Today, {today}</h2>
         {week.length === 0 ? (
           <p className="text-sm text-muted-foreground mt-2">Nothing due in the next 7 days for this campus, class, or level.</p>

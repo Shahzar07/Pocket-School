@@ -26,7 +26,7 @@ export default function SparksPage() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 pb-12">
-      <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--ps-cyan-text)]">Sparks</p>
+      <p className="text-[12px] font-medium text-[var(--ps-cyan-text)]">Sparks</p>
       <h1 className="font-heading text-4xl text-foreground">{SPARKS_EXPLAINER.title}</h1>
       <p className="text-muted-foreground">{SPARKS_EXPLAINER.summary}</p>
       <div
@@ -38,7 +38,7 @@ export default function SparksPage() {
             ? 'Your learning balance. Class spending and a child\'s limit are separate.'
             : 'Your balance'}
         </p>
-        <p className="text-4xl font-bold" style={{ color: 'var(--ps-tile-ink)' }}>⚡{profile?.sparksBalance ?? 0}</p>
+        <p className="text-4xl font-semibold" style={{ color: 'var(--ps-tile-ink)' }}>⚡{profile?.sparksBalance ?? 0}</p>
         <p className="text-sm mt-2 inline-flex items-center gap-1 font-semibold" style={{ color: 'var(--ps-cyan-text)' }}>↑ This plan adds ⚡{allowance} each month.</p>
       </div>
       <ul className="space-y-2 text-sm">
@@ -65,7 +65,7 @@ export default function SparksPage() {
       {packsOpen ? (
         <div className="flex flex-wrap gap-2">
           {SPARK_PACKS.map((pack) => (
-            <Link key={pack.id} href={`/dashboard/checkout?kind=sparks&sku=${pack.id}`} className="inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground">
+            <Link key={pack.id} href={`/dashboard/checkout?kind=sparks&sku=${pack.id}`} className="inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
               {pack.title} · {formatMoney(pack.usd)}
             </Link>
           ))}

@@ -365,7 +365,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
           <div className="flex flex-col sm:flex-row gap-2.5 justify-center mb-8">
             <Link
               href="/signup"
-              className="h-11 px-6 rounded-full font-bold text-sm flex items-center justify-center transition-transform hover:scale-105"
+              className="h-11 px-6 rounded-full font-semibold text-sm flex items-center justify-center transition-transform hover:scale-105"
               style={{ background: C.accent, color: C.accentInk }}
             >
               Create free account
@@ -410,8 +410,8 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
               <Asterisk className="w-5 h-5 text-[#1A1918]" />
             </div>
             <div>
-              <p className="text-[15px] font-bold leading-tight">ET AI</p>
-              <p className={`text-[10px] ${C.faint} tracking-[0.2em] uppercase leading-tight`}>AI Studio</p>
+              <p className="text-[15px] font-semibold leading-tight">ET AI</p>
+              <p className={`text-[12px] ${C.faint} leading-tight`}>AI Studio</p>
             </div>
           </Link>
           {!embedded && (
@@ -459,7 +459,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
 
         {/* Recents */}
         <div className="flex-1 overflow-y-auto px-3 pb-2">
-          <p className={`px-3 pt-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] ${C.faint}`}>Recents</p>
+          <p className={`px-3 pt-3 pb-1.5 text-[12px] font-medium ${C.faint}`}>Recents</p>
           <div className="space-y-0.5">
             {[...chats].reverse().map(c => (
               <button
@@ -477,7 +477,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
         <div className={`p-3 border-t ${C.borderSoft} space-y-1`}>
           {user ? (
             <div className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl ${C.surface}`}>
-              <div className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold text-[#1A1918] shrink-0" style={{ background: C.accent }}>
+              <div className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-semibold text-[#1A1918] shrink-0" style={{ background: C.accent }}>
                 {(user.email ?? 'U').slice(0, 2).toUpperCase()}
               </div>
               <span className={`text-xs ${C.dim} truncate`}>{user.email}</span>
@@ -504,7 +504,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
           <div className="w-6 h-6 rounded-full flex items-center justify-center" style={{ background: C.accent }}>
             <Asterisk className="w-4 h-4 text-[#1A1918]" />
           </div>
-          <span className="text-sm font-bold">ET AI</span>
+          <span className="text-sm font-semibold">ET AI</span>
         </div>
 
         {view === 'library' ? (
@@ -557,7 +557,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
                           <div key={i} className="flex justify-end">
                             <div className={`max-w-[85%] rounded-2xl rounded-br-md px-4 py-3 ${C.raised}`}>
                               {t.skill && (
-                                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider mb-1.5 px-2 py-0.5 rounded-full" style={{ background: 'rgba(63,224,208,0.15)', color: C.accent }}>
+                                <span className="inline-flex items-center gap-1.5 text-[12px] font-medium mb-1.5 px-2 py-0.5 rounded-full" style={{ background: 'rgba(63,224,208,0.15)', color: C.accent }}>
                                   {FORMATS.find(f => f.id === t.skill)?.icon}
                                   {FORMATS.find(f => f.id === t.skill)?.label}
                                 </span>
@@ -582,7 +582,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
                                 <div className={`rounded-2xl border ${C.borderSoft} ${C.surface} overflow-hidden`}>
                                   <div className={`flex items-center gap-2 px-4 py-2.5 border-b ${C.borderSoft}`}>
                                     <span style={{ color: C.accent }}>{FORMATS.find(f => f.id === t.format)?.icon}</span>
-                                    <span className={`text-[11px] font-bold uppercase tracking-[0.15em] ${C.dim}`}>
+                                    <span className={`text-[12px] font-medium ${C.dim}`}>
                                       {FORMATS.find(f => f.id === t.format)?.label}
                                     </span>
                                   </div>
@@ -622,11 +622,11 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
             {/* ── Composer ── */}
             <div className="shrink-0 px-4 sm:px-6 pb-5 pt-2">
               <div className="max-w-3xl mx-auto">
-                <div className={`rounded-3xl border ${C.border} ${C.surface} shadow-[0_8px_40px_rgba(0,0,0,0.35)] focus-within:border-[#d9efff]/50 transition-colors`}>
+                <div className={`rounded-3xl border ${C.border} ${C.surface} shadow-[0_8px_40px_rgba(0,0,0,0.35)] focus-within:border-border/50 transition-colors`}>
                   {/* Selected skill chip */}
                   {activeFormat && (
                     <div className="px-4 pt-3 -mb-1">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full" style={{ background: 'rgba(63,224,208,0.15)', color: C.accent }}>
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full" style={{ background: 'rgba(63,224,208,0.15)', color: C.accent }}>
                         {activeFormat.icon} {activeFormat.label}
                         <button onClick={() => setSkill(null)} className="hover:text-white ml-0.5" title="Back to chat mode"><X className="w-3 h-3" /></button>
                       </span>
@@ -662,7 +662,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
                             transition={{ duration: 0.12 }}
                             className={`absolute bottom-full mb-2 left-0 w-[290px] sm:w-[330px] rounded-2xl border ${C.border} bg-[#242220] shadow-2xl p-2 z-30`}
                           >
-                            <p className={`px-2 pt-1 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] ${C.faint}`}>ET AI skills</p>
+                            <p className={`px-2 pt-1 pb-2 text-[12px] font-medium ${C.faint}`}>ET AI skills</p>
                             <div className="grid grid-cols-2 gap-1 max-h-72 overflow-y-auto">
                               <button
                                 onClick={() => { setSkill(null); setSkillsOpen(false); inputRef.current?.focus(); }}
@@ -801,7 +801,7 @@ function LibraryView({ user, library, loading, onDelete, onNew }: {
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
                       {fmt && <span style={{ color: C.accent }}>{fmt.icon}</span>}
-                      <span className={`text-[11px] font-bold uppercase tracking-[0.15em] ${C.dim}`}>{fmt?.label ?? item.type}</span>
+                      <span className={`text-[12px] font-medium ${C.dim}`}>{fmt?.label ?? item.type}</span>
                     </div>
                     <button onClick={() => onDelete(item)} className={`${C.faint} hover:text-red-400 transition-colors`} title="Delete">
                       <Trash2 className="w-4 h-4" />
@@ -824,7 +824,7 @@ function LibraryView({ user, library, loading, onDelete, onNew }: {
 
 /* ─── Generation output renderer ───────────────────────────── */
 
-const PROSE_CLASSES = 'prose prose-sm prose-invert max-w-none prose-headings:font-heading prose-headings:text-white prose-p:text-[#D8D4CC] prose-strong:text-white prose-li:text-[#D8D4CC] prose-a:text-[#d9efff] prose-blockquote:border-l-[#d9efff] prose-blockquote:text-[#A8A296] prose-hr:border-[#3A3733] prose-code:text-[#d9efff]';
+const PROSE_CLASSES = 'prose prose-sm prose-invert max-w-none prose-headings:font-heading prose-headings:text-white prose-p:text-[#D8D4CC] prose-strong:text-white prose-li:text-[#D8D4CC] prose-a:text-[#d9efff] prose-blockquote:border-l-border prose-blockquote:text-[#A8A296] prose-hr:border-[#3A3733] prose-code:text-[#d9efff]';
 
 function GenerationOutput({ format, data }: { format: FormatId; data: any }) {
   if (format === 'flashcards' && Array.isArray(data)) {
@@ -832,9 +832,9 @@ function GenerationOutput({ format, data }: { format: FormatId; data: any }) {
       <div className="grid sm:grid-cols-2 gap-3">
         {data.map((card: any, i: number) => (
           <div key={i} className="rounded-xl bg-[#1F1E1C] border border-[#2E2B28] p-4">
-            <p className="text-[10px] font-semibold uppercase tracking-widest mb-2" style={{ color: '#d9efff' }}>Question</p>
+            <p className="text-[12px] font-medium mb-2" style={{ color: '#d9efff' }}>Question</p>
             <p className="text-sm text-white mb-3">{card.question}</p>
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-success mb-2">Answer</p>
+            <p className="text-[12px] font-medium text-success mb-2">Answer</p>
             <p className="text-sm text-[#D8D4CC]">{card.answer}</p>
           </div>
         ))}
@@ -864,7 +864,7 @@ function GenerationOutput({ format, data }: { format: FormatId; data: any }) {
     return (
       <div className="space-y-4">
         {data.map((slide: any, i: number) => (
-          <div key={i} className="rounded-xl bg-gradient-to-br from-[#2B2320] to-[#1B1917] border border-[#2E2B28] p-6">
+          <div key={i} className="rounded-xl bg-primary border border-[#2E2B28] p-6">
             <p className="text-xs text-[#6E695F] mb-2">Slide {i + 1}</p>
             <h3 className="font-heading text-2xl text-white mb-3">{slide.title}</h3>
             <ul className="space-y-2">
@@ -882,7 +882,7 @@ function GenerationOutput({ format, data }: { format: FormatId; data: any }) {
       <div className="space-y-2">
         {data.map((g: any, i: number) => (
           <div key={i} className="rounded-xl bg-[#1F1E1C] border border-[#2E2B28] p-4">
-            <p className="text-sm font-bold mb-1" style={{ color: '#d9efff' }}>{g.term}</p>
+            <p className="text-sm font-semibold mb-1" style={{ color: '#d9efff' }}>{g.term}</p>
             <p className="text-xs text-[#D8D4CC]">{g.definition}</p>
           </div>
         ))}
@@ -900,7 +900,7 @@ function GenerationOutput({ format, data }: { format: FormatId; data: any }) {
       <div className="space-y-4">
         <VideoPlayer script={data} />
         <details className="rounded-xl bg-[#1F1E1C] border border-[#2E2B28] overflow-hidden">
-          <summary className="cursor-pointer select-none px-4 py-3 text-xs font-semibold uppercase tracking-widest text-[#A8A296] hover:text-white transition-colors">
+          <summary className="cursor-pointer select-none px-4 py-3 text-xs font-medium text-[#A8A296] hover:text-white transition-colors">
             View storyboard &amp; script
           </summary>
           <div className="px-4 pb-4">

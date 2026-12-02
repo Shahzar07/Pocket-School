@@ -75,7 +75,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       ))}
       <PostHero post={post} />
       <article className="mx-auto max-w-3xl px-4 pb-20 pt-8 sm:px-6">
-        <p className="text-xs font-bold tracking-[0.18em] text-primary">
+        <p className="text-xs font-semibold tracking-[0.18em] text-primary">
           <Link href="/blog">Blog</Link>
           <span> · {post.category}</span>
         </p>

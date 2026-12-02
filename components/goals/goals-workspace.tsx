@@ -120,7 +120,7 @@ export function GoalsWorkspace({
             const finished = items.length > 0 && items.every(g => g.status === 'completed' || g.status === 'excused');
             return (
               <div key={day} className={`rounded-xl border p-2 min-h-24 ${day === today ? 'border-primary' : 'border-border'}`}>
-                <p className="text-[10px] font-bold uppercase text-muted-foreground">{DAY[weekdayOf(day)]}</p>
+                <p className="text-[10px] font-semibold uppercase text-muted-foreground">{DAY[weekdayOf(day)]}</p>
                 <p className="text-xs font-semibold mb-1">{day.slice(8)}</p>
                 {items.length === 0 && <p className="text-[10px] text-muted-foreground">—</p>}
                 {items.slice(0, 3).map(g => (

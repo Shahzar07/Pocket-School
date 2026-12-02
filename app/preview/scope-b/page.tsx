@@ -57,7 +57,7 @@ export default function ScopePreviewPage() {
         Sample data for review. This is not live school data.
       </div>
       <header>
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">Poket School</p>
+        <p className="text-[12px] font-medium text-primary">Poket School</p>
         <h1 className="font-heading text-4xl">Goals, insights, and reports</h1>
       </header>
       <GoalsWorkspace

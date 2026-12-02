@@ -137,7 +137,7 @@ export default function ActivityLogPage() {
   return (
     <div className="max-w-7xl mx-auto pb-12 space-y-6">
       <header>
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--ps-tile-ink)]">Super admin</p>
+        <p className="text-[12px] font-medium text-[var(--ps-tile-ink)]">Super admin</p>
         <h1 className="text-4xl font-semibold mt-2">Activity log</h1>
         <p className="text-muted-foreground mt-2">
           Sign-ins, role switches, content edits, publishes, deletes, admin actions, and view-as. The server writes every row. Clients cannot change or delete them.
@@ -184,7 +184,7 @@ export default function ActivityLogPage() {
       {!loading && !error && (
         <div className="bg-card border border-border rounded-3xl overflow-x-auto">
           <table className="w-full text-sm min-w-[1100px]">
-            <thead className="bg-muted/50 text-left text-[11px] uppercase tracking-wide text-muted-foreground">
+            <thead className="bg-muted/50 text-left text-[12px] text-muted-foreground">
               <tr>
                 <th className="px-4 py-3">When</th>
                 <th className="px-4 py-3">Who</th>

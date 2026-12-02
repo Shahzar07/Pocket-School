@@ -435,7 +435,7 @@ export function VideoPlayer({
                 {/* Legibility gradient for the caption + title zone */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/40" />
                 <div className="absolute top-4 left-1/2 -translate-x-1/2">
-                  <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.3em] text-white/70 px-3 py-1 rounded-full bg-black/40 backdrop-blur-sm">
+                  <span className="text-[12px] sm:text-xs font-medium text-white/70 px-3 py-1 rounded-full bg-black/40 backdrop-blur-sm">
                     Scene {current + 1} of {scenes.length}
                   </span>
                 </div>
@@ -458,7 +458,7 @@ export function VideoPlayer({
                 <motion.div className="absolute -bottom-20 -right-10 w-80 h-80 rounded-full bg-white/5 blur-3xl"
                   animate={{ x: [0, -30, 0], y: [0, -20, 0] }} transition={{ repeat: Infinity, duration: 18, ease: 'easeInOut' }} />
                 <div className="absolute inset-0 flex flex-col items-center justify-center px-8 sm:px-16 text-center">
-                  <p className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.3em] text-white/50 mb-3">
+                  <p className="text-[12px] sm:text-xs font-medium text-white/50 mb-3">
                     Scene {current + 1} of {scenes.length}
                   </p>
                   <h3 className="font-heading text-xl sm:text-3xl lg:text-4xl text-white leading-tight max-w-3xl">

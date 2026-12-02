@@ -16,10 +16,10 @@ export function QuizCard({ item, accent, onAnswer }: { item: QuizItem; accent: s
     <div className="p-4">
       <div className="flex items-center gap-2 mb-2.5">
         <ClipboardList className="w-3.5 h-3.5" style={{ color: accent }} />
-        <span className="text-[10px] font-bold uppercase tracking-widest text-white/50">Quiz</span>
+        <span className="text-[12px] font-medium text-white/50">Quiz</span>
         {answered && (picked === answerIdx
-          ? <span className="text-[10px] font-bold text-success flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Correct</span>
-          : <span className="text-[10px] font-bold text-[var(--ps-tile-ink)] flex items-center gap-1"><XCircle className="w-3 h-3" /> Not quite</span>)}
+          ? <span className="text-[10px] font-semibold text-success flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Correct</span>
+          : <span className="text-[10px] font-semibold text-[var(--ps-tile-ink)] flex items-center gap-1"><XCircle className="w-3 h-3" /> Not quite</span>)}
       </div>
       <div className="prose prose-sm prose-invert max-w-none prose-p:my-1 mb-3"><MathMarkdown>{item.question}</MathMarkdown></div>
       <div className="space-y-1.5" role="group" aria-label="Quiz options">
@@ -54,8 +54,8 @@ export function ProblemCard({ item, accent, onCheck }: { item: ProblemItem; acce
     <div className="p-4">
       <div className="flex items-center gap-2 mb-2.5">
         <PenSquare className="w-3.5 h-3.5" style={{ color: accent }} />
-        <span className="text-[10px] font-bold uppercase tracking-widest text-white/50">Practice problem</span>
-        {item.submitted && <span className="text-[10px] font-bold text-sky-300">Checking in chat</span>}
+        <span className="text-[12px] font-medium text-white/50">Practice problem</span>
+        {item.submitted && <span className="text-[10px] font-semibold text-sky-300">Checking in chat</span>}
       </div>
       <div className="prose prose-sm prose-invert max-w-none prose-p:my-1 mb-3"><MathMarkdown>{item.prompt}</MathMarkdown></div>
       <textarea
@@ -68,7 +68,7 @@ export function ProblemCard({ item, accent, onCheck }: { item: ProblemItem; acce
       />
       <div className="flex items-center gap-2 mt-2.5">
         <button type="button" onClick={() => onCheck(item.id, answer)} disabled={!answer.trim()}
-          className="text-xs font-bold px-4 py-2 rounded-full text-black disabled:opacity-40" style={{ background: accent }}>
+          className="text-xs font-semibold px-4 py-2 rounded-full text-black disabled:opacity-40" style={{ background: accent }}>
           Check my answer
         </button>
         {item.hint && (

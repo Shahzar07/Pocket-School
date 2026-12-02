@@ -16,7 +16,7 @@ export function CourseCertificateCard({
   const revoked = certificateStatus(certificate.status) === 'revoked';
   return (
     <article className="rounded-3xl border border-border bg-card p-6 sm:p-8">
-      <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Poket School</p>
+      <p className="text-[12px] font-medium text-primary">Poket School</p>
       <div className="mt-3 flex items-start gap-3">
         <Award className="w-6 h-6 text-primary shrink-0 mt-1" />
         <div className="min-w-0">
@@ -46,10 +46,10 @@ export function CourseCertificateCard({
           <dd className="font-mono text-xs text-foreground break-all">{certificate.id}</dd>
         </div>
       </dl>
-      <p className={`mt-4 text-[11px] font-bold uppercase tracking-wider ${revoked ? 'text-[#096ab7]' : 'text-[#0F6E56]'}`}>
+      <p className={`mt-4 text-[12px] font-medium ${revoked ? 'text-primary' : 'text-[#0F6E56]'}`}>
         {revoked ? 'Revoked' : 'Valid'}
       </p>
-      <div className="mt-4 flex flex-wrap gap-4 text-sm font-bold">
+      <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold">
         <a className="text-primary" href={`/api/certificates/${encodeURIComponent(certificate.id)}/pdf`}>PDF</a>
         <Link className="text-primary" href={certificateVerifyPath(certificate.id)}>Verify</Link>
       </div>

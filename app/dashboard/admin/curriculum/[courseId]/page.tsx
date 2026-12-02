@@ -92,7 +92,7 @@ const STATUS_DOT: Record<string, string> = {
   approved: 'bg-blue-500',
   in_review: 'bg-[var(--ps-cyan)]',
   draft: 'bg-slate-300',
-  archived: 'bg-[#096ab7]',
+  archived: 'bg-primary',
 };
 
 const STATUS_CARD: Record<string, { bg: string; label: string }> = {
@@ -1114,7 +1114,7 @@ export default function ContentBuilderPage() {
         {/* Save status */}
         <span className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground max-w-sm" role="status" aria-live="polite" data-save-state={saveState}>
           <span className={`w-2 h-2 rounded-full shrink-0 ${
-            saveState === 'saved' ? 'bg-success' : saveState === 'error' ? 'bg-[#096ab7]' : 'bg-[var(--ps-cyan)] animate-pulse'
+            saveState === 'saved' ? 'bg-success' : saveState === 'error' ? 'bg-primary' : 'bg-[var(--ps-cyan)] animate-pulse'
           }`} />
           {saveState === 'saved' && 'All changes saved'}
           {saveState === 'saving' && 'Saving…'}
@@ -1122,14 +1122,14 @@ export default function ContentBuilderPage() {
           {saveState === 'error' && (
             <span className="text-[var(--ps-tile-ink)]">
               {saveError ?? 'Saving failed. Your changes are kept on this device.'}{' '}
-              <button type="button" className="underline font-bold" onClick={saveNow}>Retry</button>
+              <button type="button" className="underline font-semibold" onClick={saveNow}>Retry</button>
             </span>
           )}
         </span>
         <Button size="sm" variant="outline" className="rounded-xl h-8 text-xs" onClick={() => void undoStructure()} disabled={undoStack.length === 0}>
           Undo{undoStack[0] ? ` ${undoStack[0].label}` : ''}
         </Button>
-        <span className="hidden sm:inline-flex text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-[var(--ps-tile-wash)] text-[var(--ps-tile-ink)]">
+        <span className="hidden sm:inline-flex text-[12px] font-medium px-2 py-1 rounded-full bg-[var(--ps-tile-wash)] text-[var(--ps-tile-ink)]">
           {profile?.role ? ROLE_LABELS[profile.role] : 'Teacher'}
         </span>
         {draft && (
@@ -1154,7 +1154,7 @@ export default function ContentBuilderPage() {
       {/* ── Three panels ── */}
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)_320px]">
         <div className="flex items-center justify-between border-b border-border px-3 py-2 lg:hidden">
-          <button type="button" className="h-10 rounded-full border border-[#096ab7] px-4 text-sm font-semibold text-[#096ab7]" onClick={() => setTreeOpen(true)}>
+          <button type="button" className="h-10 rounded-full border border-border px-4 text-sm font-semibold text-primary" onClick={() => setTreeOpen(true)}>
             Course structure
           </button>
         </div>
@@ -1163,7 +1163,7 @@ export default function ContentBuilderPage() {
         {treeOpen ? <button type="button" className="fixed inset-0 z-30 bg-black/40 lg:hidden" aria-label="Close course structure" onClick={() => setTreeOpen(false)} /> : null}
         <aside className={`${treeOpen ? 'fixed inset-y-0 left-0 z-40 flex w-72 shadow-xl' : 'hidden'} lg:static lg:z-auto lg:flex lg:w-auto lg:shadow-none flex-col border-r border-border bg-muted/20 overflow-y-auto`}>
           <div className="p-3 flex items-center justify-between sticky top-0 bg-muted/40 backdrop-blur-sm border-b border-border/50 z-10">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Course Structure</p>
+            <p className="text-[12px] font-medium text-muted-foreground">Course Structure</p>
             <button onClick={addUnit} className="p-1 rounded-md hover:bg-muted text-muted-foreground" title="Add module">
               <Plus className="w-3.5 h-3.5" />
             </button>
@@ -1254,14 +1254,14 @@ export default function ContentBuilderPage() {
                       onChange={e => patchDraft({ marks: e.target.value ? Number(e.target.value) : undefined })}
                       className="h-8 w-16 rounded-lg text-xs" /> marks
                   </label>
-                  <span className={`ml-auto text-[10px] font-bold px-2 py-1 rounded-full border ${statusCard.bg}`}>{statusCard.label}</span>
+                  <span className={`ml-auto text-[10px] font-semibold px-2 py-1 rounded-full border ${statusCard.bg}`}>{statusCard.label}</span>
                 </div>
 
                 <LessonLanguagePanel draft={draft} patch={patchDraft} />
 
                 {/* ET AI assist bar */}
                 <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--ps-cyan-border)] bg-[var(--ps-tile-wash)] px-3 py-2">
-                  <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--ps-tile-ink)]">
+                  <span className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--ps-tile-ink)]">
                     <Sparkles className="w-3.5 h-3.5" /> ET AI
                   </span>
                   <Button size="sm" variant="outline" className="rounded-xl h-7 text-[11px] gap-1.5 bg-card border-[var(--ps-cyan-border)] text-[var(--ps-tile-ink)] hover:bg-[var(--ps-tile-wash)]"
@@ -1312,7 +1312,7 @@ export default function ContentBuilderPage() {
                 {/* Content format — decides the shape everything ET AI writes. */}
                 <div className="rounded-xl border border-border bg-card px-3 py-2.5 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <span className="text-[12px] font-medium text-muted-foreground">
                       Content format
                     </span>
                     <select
@@ -1340,7 +1340,7 @@ export default function ContentBuilderPage() {
                 </div>
 
                 <div className="rounded-xl border border-border bg-card px-3 py-2">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <p className="text-[12px] font-medium text-muted-foreground">
                     Generation brief
                   </p>
                   <textarea
@@ -1444,11 +1444,11 @@ export default function ContentBuilderPage() {
                   if (!blocksOrder.includes(id)) patchDraft({ blocksOrder: [...blocksOrder, id] });
                 }}
               >
-                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">Add a block</p>
+                <p className="text-xs font-medium text-muted-foreground mb-3">Add a block</p>
                 <div className="space-y-4" data-block-grid="1">
                   {blockPalette().map(group => (
                     <div key={group.group}>
-                      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{group.group}</p>
+                      <p className="mb-2 text-[12px] font-medium text-muted-foreground">{group.group}</p>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         {group.defs.map(def => {
                           const added = blocksOrder.includes(def.id);
@@ -1508,7 +1508,7 @@ export default function ContentBuilderPage() {
                 aria-selected={rightTab === id}
                 data-right-tab={id}
                 onClick={() => setRightTab(id)}
-                className={`min-h-11 rounded-xl px-2 text-sm font-semibold transition-colors ${rightTab === id ? 'bg-[#11131b] text-white' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
+                className={`min-h-11 rounded-xl px-2 text-sm font-semibold transition-colors ${rightTab === id ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
               >
                 {label}
               </button>
@@ -1643,7 +1643,7 @@ function DurationPanel({ draft, patch }: { draft: Lesson; patch: (p: Partial<Les
     <section className="rounded-2xl border border-border bg-card">
       <header className="flex items-center gap-2 px-4 py-2.5 border-b border-border/60">
         <span className="text-base leading-none">🗓️</span>
-        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Course / Lesson Duration</span>
+        <span className="text-xs font-medium text-muted-foreground">Course / Lesson Duration</span>
       </header>
       <div className="p-4 space-y-3">
         <div className="flex flex-wrap gap-2">
@@ -1740,7 +1740,7 @@ function TreeUnit({
         <button type="button" aria-label={`Move ${unit.title} down`} disabled={unitIndex >= unitCount - 1} className="p-0.5 disabled:opacity-30" onClick={() => onMoveUnit(unitIndex + 1)}>↓</button>
         <button onClick={() => setOpen(o => !o)} className="flex items-center gap-1.5 flex-1 min-w-0 text-left">
           {open ? <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />}
-          <span className="text-xs font-bold text-foreground truncate">
+          <span className="text-xs font-semibold text-foreground truncate">
             {displayUnitTitle(unit.unitNumber, unit.title)}
           </span>
         </button>
@@ -1750,7 +1750,7 @@ function TreeUnit({
         <button onClick={onAddLesson} className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-muted text-muted-foreground" title="Add lesson">
           <Plus className="w-3 h-3" />
         </button>
-        <button onClick={onAddUnitTest} className="opacity-0 group-hover:opacity-100 px-1 rounded hover:bg-muted text-[10px] font-bold text-muted-foreground" title="Add unit test">
+        <button onClick={onAddUnitTest} className="opacity-0 group-hover:opacity-100 px-1 rounded hover:bg-muted text-[10px] font-semibold text-muted-foreground" title="Add unit test">
           Test
         </button>
         <button onClick={onDeleteUnit} className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-muted text-muted-foreground hover:text-[var(--ps-tile-ink)]" title="Delete unit">
@@ -2148,7 +2148,7 @@ function PropertiesTab({
   return (
     <>
       <section className="space-y-2">
-        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[var(--ps-tile-ink)]">
+        <p className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--ps-tile-ink)]">
           <Sparkles className="w-3 h-3" /> AI assist (ET AI)
         </p>
         <div className="space-y-1.5">
@@ -2171,7 +2171,7 @@ function PropertiesTab({
       </section>
 
       <section className="space-y-2">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Visibility</p>
+        <p className="text-[12px] font-medium text-muted-foreground">Visibility</p>
         <select value={draft.visibility ?? 'all'} onChange={e => patch({ visibility: e.target.value as Lesson['visibility'] })}
           className="w-full h-9 rounded-xl border border-border bg-card px-2 text-xs">
           {VISIBILITY_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -2190,7 +2190,7 @@ function PropertiesTab({
       </section>
 
       <section className="space-y-2">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Prerequisite gate</p>
+        <p className="text-[12px] font-medium text-muted-foreground">Prerequisite gate</p>
         <select value={draft.prerequisite ?? 'none'} onChange={e => patch({ prerequisite: e.target.value as Lesson['prerequisite'] })}
           className="w-full h-9 rounded-xl border border-border bg-card px-2 text-xs">
           <option value="none">No prerequisite</option>
@@ -2202,7 +2202,7 @@ function PropertiesTab({
 
       <section className="space-y-2">
         <div className="flex items-baseline justify-between gap-2">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">AI generation (per format)</p>
+          <p className="text-[12px] font-medium text-muted-foreground">AI generation (per format)</p>
           {isCurriculumCourse && (
             <span className="text-[10px] font-semibold text-[var(--ps-cyan-text)] shrink-0">
               {unlockAllCost} ⚡ to unlock all
@@ -2241,7 +2241,7 @@ function PropertiesTab({
                   : <Sparkles className="w-3 h-3 shrink-0" />}
                 <span className="truncate flex-1">{f.label}{status ? ` · ${status}` : ''}</span>
                 {isCurriculumCourse && (
-                  <span className="text-[10px] font-bold text-[var(--ps-cyan-text)] shrink-0 tabular-nums">
+                  <span className="text-[10px] font-semibold text-[var(--ps-cyan-text)] shrink-0 tabular-nums">
                     {getFormatCost(f.id)}
                   </span>
                 )}
@@ -2252,7 +2252,7 @@ function PropertiesTab({
       </section>
 
       <section className="space-y-2">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Accessibility</p>
+        <p className="text-[12px] font-medium text-muted-foreground">Accessibility</p>
         {([
           ['captions', 'Captions'],
           ['audioDescription', 'Audio description'],
@@ -2286,8 +2286,8 @@ function PublishTab({ draft, course, statusCard, setStatus, patchCourse, courseI
   return (
     <>
       <div className={`rounded-2xl border px-4 py-3 text-center ${statusCard.bg}`}>
-        <p className="text-[10px] font-bold uppercase tracking-widest opacity-70">Current status</p>
-        <p className="text-lg font-bold">{statusCard.label}</p>
+        <p className="text-[12px] font-medium opacity-70">Current status</p>
+        <p className="text-lg font-semibold">{statusCard.label}</p>
       </div>
 
       <div className="space-y-2">
@@ -2323,7 +2323,7 @@ function PublishTab({ draft, course, statusCard, setStatus, patchCourse, courseI
       </div>
 
       <section className="space-y-2">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+        <p className="text-[12px] font-medium text-muted-foreground">
           Content format
         </p>
         <select
@@ -2346,7 +2346,7 @@ function PublishTab({ draft, course, statusCard, setStatus, patchCourse, courseI
       </section>
 
       <section className="space-y-2">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Cover</p>
+        <p className="text-[12px] font-medium text-muted-foreground">Cover</p>
         {course.thumbnailUrl && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={course.thumbnailUrl} alt="" className="w-full h-28 object-cover rounded-xl" />
@@ -2371,7 +2371,7 @@ function PublishTab({ draft, course, statusCard, setStatus, patchCourse, courseI
       </section>
 
       <section className="space-y-2">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+        <p className="text-[12px] font-medium text-muted-foreground">
           Downloads
         </p>
         <p className="text-[10px] text-muted-foreground leading-relaxed">{CMS_DESK.downloadsHelp}</p>
@@ -2480,7 +2480,7 @@ function AllocateTab({ course, institutions, patchCourse }: {
       />
 
       <section className="space-y-1.5">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Student groups</p>
+        <p className="text-[12px] font-medium text-muted-foreground">Student groups</p>
         <p className="text-[10px] text-muted-foreground">Levels, separate from the audience above.</p>
         {STUDENT_GROUPS.map(g => (
           <label key={g} className="flex items-center justify-between text-xs py-1 cursor-pointer">
@@ -2492,7 +2492,7 @@ function AllocateTab({ course, institutions, patchCourse }: {
       </section>
 
       <section className="space-y-2 pt-2 border-t border-border">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Access override</p>
+        <p className="text-[12px] font-medium text-muted-foreground">Access override</p>
         <Input value={price} onChange={e => setPrice(e.target.value)} type="number" placeholder="Price per institution (£)" className="h-9 rounded-xl text-xs" />
         <input type="date" value={expiry} onChange={e => setExpiry(e.target.value)} className="w-full h-9 rounded-xl border border-border bg-card px-2 text-xs" />
         <Input value={sparks} onChange={e => setSparks(e.target.value)} type="number" placeholder="Sparks cost override (⚡)" className="h-9 rounded-xl text-xs" />
@@ -2514,7 +2514,7 @@ function HistoryTab({ draft, onSave }: { draft: Lesson; onSave: () => void }) {
   const entries = draft.history ?? [];
   return (
     <>
-      <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Content audit log</p>
+      <p className="text-[12px] font-medium text-muted-foreground">Content audit log</p>
       <Button size="sm" className="w-full rounded-xl text-xs" onClick={onSave}>Save lesson</Button>
       <p className="text-[10px] text-muted-foreground">A save writes a row here. Publish and allocate save from their own tabs.</p>
       {entries.length === 0 && (

@@ -5,7 +5,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false }, tit
 
 export default function CommunityPreviewPage() {
   return (
-    <main className="min-h-screen bg-[#f8fafc]">
+    <main className="min-h-screen bg-muted">
       <WallScreen />
     </main>
   );

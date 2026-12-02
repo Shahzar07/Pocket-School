@@ -60,13 +60,13 @@
     --color-google-blue: var(--primary);
     --color-google-teal: #00897B;
 
-    --radius-sm: 12px;
-    --radius-md: 18px;
-    --radius-lg: 24px;
-    --radius-xl: 32px;
-    --radius-2xl: 32px;
-    --radius-3xl: 32px;
-    --radius-4xl: 32px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 10px;
+    --radius-xl: 12px;
+    --radius-2xl: 14px;
+    --radius-3xl: 16px;
+    --radius-4xl: 20px;
     --radius-full: 999px;
 
     --shadow-google-soft: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
@@ -215,7 +215,7 @@
     --medal-gold-ink: var(--medal-first-ink);
     /* lg. Components that read var(--radius) directly follow the 24px step.
      * The Tailwind ladder is set explicitly above: 12 / 18 / 24 / 32, pill 999. */
-    --radius: 24px;
+    --radius: 12px;
     --space-1: 4px;
     --space-2: 8px;
     --space-3: 12px;
@@ -223,12 +223,12 @@
     --space-5: 24px;
     --space-6: 32px;
     --space-7: 48px;
-    --text-xs: 0.6875rem;
+    --text-xs: 0.75rem;
     --text-sm: 0.8125rem;
     --text-md: 0.875rem;
     --text-lg: 1.0625rem;
-    --text-xl: 1.75rem;
-    --text-2xl: 2.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
     --motion-fast: 120ms;
     --motion-base: 220ms;
     --motion-slow: 420ms;
@@ -550,13 +550,12 @@ h1.font-heading, .font-heading.text-4xl, .font-heading.text-5xl {
  * do not jitter as values change. */
 .tabular-nums { font-variant-numeric: tabular-nums; }
 
-/* Card hover glow */
+/* Card hover: a border step, no lift or glow */
 .card-glow {
-  transition: box-shadow 0.3s ease, transform 0.3s ease;
+  transition: border-color 0.15s ease;
 }
 .card-glow:hover {
-  box-shadow: var(--shadow-card-hover);
-  transform: translateY(-2px);
+  border-color: var(--g-300, var(--border));
 }
 
 /* Shimmer effect for format chips */

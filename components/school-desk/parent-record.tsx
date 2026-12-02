@@ -86,17 +86,17 @@ export function ParentClassRecord({ childIds }: { childIds: string[] }) {
   if (!key) return null;
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-5" data-parent-record="yes">
-      <h2 className="font-heading text-2xl text-foreground">{t.parentMarks}</h2>
-      {marks.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">{t.parentEmpty}</p> : (
+    <section className="rounded-xl border border-border bg-card p-5" data-parent-record="yes">
+      <h2 className="text-[14px] font-semibold text-foreground">{t.parentMarks}</h2>
+      {marks.length === 0 ? <p className="mt-1 text-[13px] text-muted-foreground">{t.parentEmpty}</p> : (
         <ul className="mt-3 space-y-2 text-sm">
           {marks.map((item) => (
             <li key={item.id} data-parent-mark={item.id}>{item.name} · {item.title} · {item.points} · {item.scale} · {item.scales}</li>
           ))}
         </ul>
       )}
-      <h2 className="mt-5 font-heading text-2xl text-foreground">{t.parentReports}</h2>
-      {reports.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">{t.parentEmpty}</p> : (
+      <h2 className="mt-5 text-[14px] font-semibold text-foreground">{t.parentReports}</h2>
+      {reports.length === 0 ? <p className="mt-1 text-[13px] text-muted-foreground">{t.parentEmpty}</p> : (
         <ul className="mt-3 space-y-2 text-sm">
           {reports.map((item) => (
             <li key={item.id} data-parent-report={item.id}>{item.name} · {item.className} · {item.comment}</li>

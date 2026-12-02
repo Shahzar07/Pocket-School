@@ -112,10 +112,10 @@ export default function BlogDeskPage() {
         eyebrow="Journal"
         title="Blog"
         description="Write, schedule, and publish. Site drafts stay off the public site until you publish them."
-        actions={<Link href="/dashboard/admin/blog/new" className="inline-flex h-11 items-center rounded-full bg-[#d9efff] px-4 text-sm font-bold text-[#11131b]">New essay</Link>}
+        actions={<Link href="/dashboard/admin/blog/new" className="inline-flex h-11 items-center rounded-full bg-secondary px-4 text-sm font-semibold text-foreground">New essay</Link>}
       />
-      {!allowed ? <p className="rounded-2xl border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan-soft)] px-4 py-3 text-sm text-[#096ab7]">Only a super admin can save or publish. You can still open a draft.</p> : null}
-      {notice ? <p role="status" className="text-sm text-[#096ab7]">{notice}</p> : null}
+      {!allowed ? <p className="rounded-2xl border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan-soft)] px-4 py-3 text-sm text-primary">Only a super admin can save or publish. You can still open a draft.</p> : null}
+      {notice ? <p role="status" className="text-sm text-primary">{notice}</p> : null}
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="text-sm font-semibold">Search
           <input value={query} onChange={(event) => setQuery(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-border bg-[var(--studio-surface,#fff)] px-3 text-[var(--studio-text,#11131b)]" />
@@ -138,14 +138,14 @@ export default function BlogDeskPage() {
       <ul className="grid gap-3 md:grid-cols-2">
         {posts.map((post) => (
           <li key={post.slug} className="rounded-2xl border border-border bg-card p-4" data-blog-row={post.slug}>
-            <p className="text-[11px] font-bold tracking-wider text-[#096ab7]">{post.sample ? 'SITE DRAFT' : post.status.toUpperCase()}</p>
+            <p className="text-[11px] font-semibold tracking-wider text-primary">{post.sample ? 'SITE DRAFT' : post.status.toUpperCase()}</p>
             <h2 className="mt-1 font-semibold">{post.title}</h2>
             <p className="mt-1 text-xs text-muted-foreground">{post.category}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Link href={`/dashboard/admin/blog/${post.slug}/edit`} className="inline-flex h-11 items-center text-sm font-bold text-[#096ab7]">Edit</Link>
-              <Link href={`/dashboard/admin/blog/${post.slug}/edit#preview`} className="inline-flex h-11 items-center text-sm font-bold text-[#096ab7]">Preview</Link>
-              <button type="button" className="h-11 text-sm font-bold text-[#096ab7]" onClick={() => void duplicate(post)}>Duplicate</button>
-              <button type="button" className="h-11 text-sm font-bold text-[#096ab7]" onClick={() => void remove(post)}>Delete</button>
+              <Link href={`/dashboard/admin/blog/${post.slug}/edit`} className="inline-flex h-11 items-center text-sm font-semibold text-primary">Edit</Link>
+              <Link href={`/dashboard/admin/blog/${post.slug}/edit#preview`} className="inline-flex h-11 items-center text-sm font-semibold text-primary">Preview</Link>
+              <button type="button" className="h-11 text-sm font-semibold text-primary" onClick={() => void duplicate(post)}>Duplicate</button>
+              <button type="button" className="h-11 text-sm font-semibold text-primary" onClick={() => void remove(post)}>Delete</button>
             </div>
           </li>
         ))}

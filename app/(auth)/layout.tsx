@@ -1,28 +1,33 @@
 'use client';
 
 import Link from 'next/link';
-import { BookOpen, Globe2, CalendarDays, MessageCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { AcademyLockup } from '@/components/academy-lockup';
 import { useWhiteLabel } from '@/components/white-label-provider';
-import { Scene } from '@/components/poket-home/Brand';
 import './auth.css';
 
-const FEATURES = [
-  { icon: MessageCircle, title: 'auth.f1title', desc: 'auth.f1desc' },
-  { icon: BookOpen, title: 'auth.f2title', desc: 'auth.f2desc' },
-  { icon: Globe2, title: 'auth.f3title', desc: 'auth.f3desc' },
-  { icon: CalendarDays, title: 'auth.f4title', desc: 'auth.f4desc' },
-];
+/** A 9x9 code with three finder squares, drawn as cells. */
+const QR = (() => {
+  const cells: boolean[] = [];
+  const finder = (r: number, c: number, or: number, oc: number) => {
+    const y = r - or, x = c - oc;
+    return y >= 0 && y < 3 && x >= 0 && x < 3 && !(y === 1 && x === 1);
+  };
+  const noise = [13, 15, 22, 24, 31, 33, 39, 40, 42, 48, 50, 51, 57, 59, 60, 66, 68, 70, 76, 78];
+  for (let i = 0; i < 81; i++) {
+    const r = Math.floor(i / 9), c = i % 9;
+    cells.push(finder(r, c, 0, 0) || finder(r, c, 0, 6) || finder(r, c, 6, 0) || (r > 3 || c > 3) && !(r < 3 && c > 5) && !(r > 5 && c < 3) && noise.includes(i));
+  }
+  return cells;
+})();
 
 /** Exam boards and frameworks the home page already names. */
-const ALIGNED = ['Cambridge International', 'Pearson Edexcel', 'Oxford AQA', 'IB Diploma', 'IGCSE', 'A-Level'];
+const ALIGNED = ['Cambridge International', 'Pearson Edexcel', 'Oxford AQA', 'IB Diploma'];
 
 /**
- * Split screen. The story panel carries the sky, the headline, a drifting row
- * of glass cards and the boards the courses align with. The form panel is
- * plain paper with the legal links at the foot.
+ * Split screen. The story panel is a quiet desk surface holding one object, the
+ * student pass every learner gets. The form panel is plain paper.
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
@@ -37,61 +42,51 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       tone="light"
     />
   );
-  // Three copies so the row can loop without a visible seam.
-  const reel = [...FEATURES, ...FEATURES, ...FEATURES];
   return (
     <div className="poket-auth pk-auth" style={{ fontFamily: 'var(--font-institution, var(--font-sans))' }}>
       <aside className="poket-auth__story" aria-label={t('auth.subtitle')}>
-        <div className="poket-auth__sky" aria-hidden="true"><Scene scene="sky" /></div>
-        <div className="pk-auth__bloom" aria-hidden="true" />
-
-        <Link href="/" className="poket-auth__brand pk-in" style={{ animationDelay: '0ms' }}>{brand}</Link>
+        <Link href="/" className="poket-auth__brand">{brand}</Link>
 
         <div className="pk-auth__mid">
           <div className="poket-auth__copy">
-            <h1>
-              <span className="pk-line"><span style={{ animationDelay: '120ms' }}>{t('auth.line1')}</span></span>
-              <span className="pk-line"><span style={{ animationDelay: '210ms' }}>{t('auth.line2')}</span></span>
-            </h1>
-            <p className="pk-in" style={{ animationDelay: '420ms' }}>{t('auth.subtitle')}</p>
+            <h1>{t('auth.line1')}</h1>
+            <p>{t('auth.subtitle')}</p>
           </div>
 
-          <div className="pk-reel" aria-hidden="true">
-            <div className="pk-reel__track">
-              {reel.map((feature, i) => (
-                <figure key={i} className="pk-card pk-lift" style={{ animationDelay: `${560 + Math.min(i, 4) * 90}ms` }}>
-                  <span className="pk-card__icon"><feature.icon /></span>
-                  <figcaption>
-                    <strong>{t(feature.title)}</strong>
-                    <span>{t(feature.desc)}</span>
-                  </figcaption>
-                </figure>
-              ))}
+          {/* The one object: a student pass, as it looks in the app. */}
+          <div className="pk-pass" aria-hidden="true">
+            <div className="pk-pass__top">
+              <span className="pk-pass__school">{branding.isWhiteLabel ? branding.displayName : 'Poket School'}</span>
+              <span className="pk-pass__kind">Student pass</span>
             </div>
+            <div className="pk-pass__body">
+              <div>
+                <p className="pk-pass__name">Aisha Rahman</p>
+                <p className="pk-pass__level">IGCSE · Form 4</p>
+              </div>
+              <div className="pk-pass__qr">
+                {QR.map((on, i) => <span key={i} data-on={on ? '1' : undefined} />)}
+              </div>
+            </div>
+            <p className="pk-pass__number">PS-2026-0418-7731</p>
           </div>
-          {/* The same four points for screen readers, once. */}
-          <ul className="sr-only">
-            {FEATURES.map(feature => <li key={feature.title}>{t(feature.title)}. {t(feature.desc)}</li>)}
-          </ul>
-
-          {!branding.isWhiteLabel ? (
-            <div className="pk-trust pk-in" style={{ animationDelay: '980ms' }}>
-              <div className="pk-trust__rule"><span>Aligned with</span></div>
-              <ul className="pk-marks">
-                {ALIGNED.map(name => <li key={name}>{name}</li>)}
-              </ul>
-            </div>
-          ) : null}
         </div>
 
-        <p className="pk-legal pk-in" style={{ animationDelay: '1180ms' }}>
-          © {new Date().getFullYear()} {branding.isWhiteLabel ? branding.displayName : 'Poket Media Sdn Bhd'}. All rights reserved.
-        </p>
+        <div className="pk-auth__foot">
+          {!branding.isWhiteLabel ? (
+            <p className="pk-trust">
+              <span>Courses aligned with</span> {ALIGNED.join(' · ')}
+            </p>
+          ) : null}
+          <p className="pk-legal">
+            © {new Date().getFullYear()} {branding.isWhiteLabel ? branding.displayName : 'Poket Media Sdn Bhd'}
+          </p>
+        </div>
       </aside>
 
       <div className="poket-auth__form">
         <div className="poket-auth__language"><LanguageSwitcher /></div>
-        <div className="poket-auth__form-inner pk-in" style={{ animationDelay: '260ms' }}>
+        <div className="poket-auth__form-inner">
           <Link href="/" className="poket-auth__mobile-brand">{brand}</Link>
           {children}
         </div>

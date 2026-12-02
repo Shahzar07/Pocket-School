@@ -322,9 +322,9 @@ export function ParentHotlineLive({
       ) : tickets.map(ticket => (
         <article key={ticket.id} className="grid gap-3 rounded-[24px] border border-border bg-card p-4">
           <div className="flex flex-wrap gap-2">
-            <span className="min-h-9 inline-flex items-center rounded-full bg-muted px-3 text-xs font-bold">{titleCase(ticket.status)}</span>
-            <span className="min-h-9 inline-flex items-center rounded-full bg-muted px-3 text-xs font-bold">{titleCase(ticket.category)}</span>
-            <span className="min-h-9 inline-flex items-center rounded-full bg-muted px-3 text-xs font-bold">{slaLabel(ticket.slaDueAt, now, ticket.status)}</span>
+            <span className="min-h-9 inline-flex items-center rounded-full bg-muted px-3 text-xs font-semibold">{titleCase(ticket.status)}</span>
+            <span className="min-h-9 inline-flex items-center rounded-full bg-muted px-3 text-xs font-semibold">{titleCase(ticket.category)}</span>
+            <span className="min-h-9 inline-flex items-center rounded-full bg-muted px-3 text-xs font-semibold">{slaLabel(ticket.slaDueAt, now, ticket.status)}</span>
           </div>
           <h2 className="font-heading text-xl">{ticket.body}</h2>
           <p className="text-sm text-muted-foreground">With the {titleCase(ticket.addressedTo)}.</p>
@@ -428,9 +428,9 @@ export function StaffHotlineLive({ sample = false }: { sample?: boolean }) {
       ) : visible.map(ticket => (
         <article key={ticket.id} className="grid gap-3 rounded-[24px] border border-border bg-card p-4">
           <div className="flex flex-wrap gap-2">
-            <span className="min-h-9 inline-flex items-center rounded-full bg-muted px-3 text-xs font-bold">{titleCase(ticket.category)}</span>
-            <span className="min-h-9 inline-flex items-center rounded-full bg-muted px-3 text-xs font-bold">{titleCase(ticket.priority)}</span>
-            <span className="min-h-9 inline-flex items-center rounded-full bg-muted px-3 text-xs font-bold">{slaLabel(ticket.slaDueAt, now, ticket.status)}</span>
+            <span className="min-h-9 inline-flex items-center rounded-full bg-muted px-3 text-xs font-semibold">{titleCase(ticket.category)}</span>
+            <span className="min-h-9 inline-flex items-center rounded-full bg-muted px-3 text-xs font-semibold">{titleCase(ticket.priority)}</span>
+            <span className="min-h-9 inline-flex items-center rounded-full bg-muted px-3 text-xs font-semibold">{slaLabel(ticket.slaDueAt, now, ticket.status)}</span>
           </div>
           <h2 className="font-heading text-xl">{ticket.body}</h2>
           <p className="text-sm text-muted-foreground">{titleCase(ticket.status)}. Assigned toward the {titleCase(ticket.addressedTo)}.</p>

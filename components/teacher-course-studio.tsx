@@ -396,7 +396,7 @@ export function TeacherCourseStudio({
     <div className="mx-auto max-w-6xl space-y-6 pb-16">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-success">Course studio</p>
+          <p className="text-[12px] font-medium text-success">Course studio</p>
           <h1 className="font-heading text-4xl text-foreground">{title || 'New course'}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {decision.status === 'pending_approval' ? 'Marketplace review' : decision.status === 'published' ? 'Ready for your students' : 'Draft'}
@@ -437,7 +437,7 @@ export function TeacherCourseStudio({
               onClick={() => { setStep(item.id); setPreview(false); }}
               className={`w-full rounded-2xl border px-3 py-3 text-left ${step === item.id && !preview ? 'border-success/40 bg-success/10' : 'border-border bg-card'}`}
             >
-              <span className="block text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Step {index + 1}</span>
+              <span className="block text-[12px] font-medium text-muted-foreground">Step {index + 1}</span>
               <span className="font-semibold text-foreground">{item.label}</span>
             </button>
           ))}

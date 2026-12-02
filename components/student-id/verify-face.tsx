@@ -3,15 +3,15 @@ import type { PublicVerification } from '@/lib/student-id/model';
 export function VerifyFace({ face }: { face: PublicVerification }) {
   const when = new Date(face.validUntil).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   return (
-    <article className="mx-auto w-full max-w-md overflow-hidden rounded-[28px] text-[#11131b] shadow-xl" style={{ background: 'var(--ps-card-face)' }}>
+    <article className="mx-auto w-full max-w-md overflow-hidden rounded-[28px] text-foreground shadow-xl" style={{ background: 'var(--ps-card-face)' }}>
       <div className="p-6">
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#0B1417]">Poket School</p>
-        <div className="mt-5 rounded-3xl bg-[#0B1417] p-6 text-white">
+        <p className="text-[12px] font-medium text-[#0B1417]">Poket School</p>
+        <div className="mt-5 rounded-3xl bg-background p-6 text-white">
           <div className="flex items-center gap-4">
             {face.showPhoto && face.avatarUrl ? (
               <img src={face.avatarUrl} alt="" className="h-16 w-16 rounded-2xl object-cover" />
             ) : (
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#096ab7] text-2xl font-semibold text-white" aria-hidden>
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-2xl font-semibold text-primary-foreground" aria-hidden>
                 {face.initial}
               </div>
             )}

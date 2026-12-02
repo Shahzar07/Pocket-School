@@ -65,7 +65,7 @@ export function EmergencyNumbersEditor({ sample = false }: { sample?: boolean })
             <input type="checkbox" checked={row.needsReview} onChange={event => update(row.countryCode, 'needsReview', event.target.checked)} />
             Needs review
           </label>
-          <button type="submit" className="min-h-12 rounded-xl bg-foreground font-bold text-background">Save {row.countryName}</button>
+          <button type="submit" className="min-h-12 rounded-xl bg-foreground font-semibold text-background">Save {row.countryName}</button>
         </form>
       ))}
       {note ? <p className="text-sm font-semibold">{note}</p> : null}

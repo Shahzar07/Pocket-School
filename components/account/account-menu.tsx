@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
-import { LogOut, UserCircle } from 'lucide-react';
+import { LogOut, Moon, Sun, UserCircle } from 'lucide-react';
+import { useTheme } from 'next-themes';
+import { CurrencySwitcher } from '@/components/currency-switcher';
 import { auth } from '@/lib/firebase';
 import { reportActivity } from '@/lib/audit/report';
 import { useAuthSTORE } from '@/hooks/use-auth';
@@ -36,6 +38,8 @@ export function AccountMenu({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const { resolvedTheme, setTheme } = useTheme();
+  const dark = resolvedTheme === 'dark';
   const [open, setOpen] = useState(false);
   const [box, setBox] = useState({ left: 12, top: 12 });
   const ref = useRef<HTMLDivElement>(null);
@@ -104,38 +108,57 @@ export function AccountMenu({
           role="menu"
           data-account-menu-panel
           style={{ position: 'fixed', left: box.left, top: box.top, zIndex: 80 }}
-          className="relative w-72 rounded-2xl border border-border bg-card p-2 pe-14 shadow-lg"
+          className="relative w-64 rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-[0_8px_24px_rgba(21,23,27,0.08)]"
         >
           <CloseControl onClose={() => setOpen(false)} className="absolute top-1 right-1" />
-          <div className="px-2 py-2">
-            <p className="truncate text-sm font-semibold">{name}</p>
-            <p className="truncate text-xs text-muted-foreground">{email}</p>
-            <p className="truncate text-[11px] text-muted-foreground">{roleLabel}</p>
+          <div className="px-2.5 pb-2 pt-2 pe-10">
+            <p className="truncate text-[13px] font-medium">{name}</p>
+            <p className="truncate text-[12px] text-muted-foreground">{email}</p>
           </div>
+          <div className="my-1 h-px bg-border" aria-hidden />
           {onSwitchMode && (
-            <ModeSwitch
-              layout="menu"
-              modes={modes ?? []}
-              active={activeMode ?? null}
-              onSwitch={mode => { setOpen(false); onSwitchMode(mode); }}
-              onBecomeInstructor={onBecomeInstructor ? () => { setOpen(false); onBecomeInstructor(); } : undefined}
-            />
+            <>
+              <p className="px-2.5 pb-1 pt-1.5 text-[12px] text-muted-foreground">{roleLabel}</p>
+              <ModeSwitch
+                layout="menu"
+                modes={modes ?? []}
+                active={activeMode ?? null}
+                onSwitch={mode => { setOpen(false); onSwitchMode(mode); }}
+                onBecomeInstructor={onBecomeInstructor ? () => { setOpen(false); onBecomeInstructor(); } : undefined}
+              />
+              <div className="my-1 h-px bg-border" aria-hidden />
+            </>
           )}
+          {!onSwitchMode ? <p className="px-2.5 pb-1 text-[12px] text-muted-foreground">{roleLabel}</p> : null}
           <button
             type="button"
             role="menuitem"
-            className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-sm font-semibold hover:bg-muted"
+            className="flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13px] hover:bg-muted"
             onClick={goSettings}
           >
-            <UserCircle className="h-4 w-4" /> My profile & settings
+            <UserCircle className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} /> Profile and settings
           </button>
           <button
             type="button"
             role="menuitem"
-            className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-sm font-semibold text-[var(--ps-tile-ink)] hover:bg-[var(--ps-tile-wash)]"
+            className="flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13px] hover:bg-muted"
+            onClick={() => setTheme(dark ? 'light' : 'dark')}
+          >
+            {dark ? <Sun className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} /> : <Moon className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />}
+            {dark ? 'Light appearance' : 'Dark appearance'}
+          </button>
+          <div className="flex h-9 items-center justify-between gap-2 px-2.5 text-[13px]">
+            <span>Currency</span>
+            <CurrencySwitcher />
+          </div>
+          <div className="my-1 h-px bg-border" aria-hidden />
+          <button
+            type="button"
+            role="menuitem"
+            className="flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13px] hover:bg-muted"
             onClick={leave}
           >
-            <LogOut className="h-4 w-4" /> Sign out
+            <LogOut className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} /> Sign out
           </button>
         </div>,
         document.body,

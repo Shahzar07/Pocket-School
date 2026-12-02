@@ -12,7 +12,7 @@ export default async function AdminDeskPreviewPage({ searchParams }: { searchPar
   const params = await searchParams;
   const view: View = params.view === 'queues' || params.view === 'platform' || params.view === 'pulse' ? params.view : 'home';
   return (
-    <main className="mx-auto min-h-screen max-w-5xl bg-[#f4f7f8] p-3 sm:p-6">
+    <main className="mx-auto min-h-screen max-w-5xl bg-muted p-3 sm:p-6">
       <AdminDesk view={view} />
     </main>
   );

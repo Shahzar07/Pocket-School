@@ -20,7 +20,7 @@ export function GenderSelect({
   const inverse = tone === 'inverse';
   return (
     <label className="block space-y-1.5" htmlFor={id}>
-      <span className={inverse ? 'text-white/60 text-xs font-semibold uppercase tracking-wider' : 'text-sm font-medium'}>Gender</span>
+      <span className={inverse ? 'text-white/60 text-xs font-medium' : 'text-[13px] font-medium text-foreground'}>Gender</span>
       <select
         id={id}
         aria-label="Gender"
@@ -31,12 +31,12 @@ export function GenderSelect({
           onChange(next === 'male' || next === 'female' ? next : '');
         }}
         className={inverse
-          ? 'w-full h-12 rounded-2xl bg-white/5 border border-white/10 text-white px-4 text-sm outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#096ab7]'
-          : 'h-11 w-full rounded-xl border border-border bg-background px-3 text-sm'}
+          ? 'w-full h-12 rounded-2xl bg-white/5 border border-white/10 text-white px-4 text-sm outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+          : 'h-10 w-full rounded-lg border border-input bg-card px-3 text-sm'}
       >
-        <option value="" className="bg-[#0B0F1A]">Choose</option>
-        <option value="female" className="bg-[#0B0F1A]">Female</option>
-        <option value="male" className="bg-[#0B0F1A]">Male</option>
+        <option value="" className="bg-background">Choose</option>
+        <option value="female" className="bg-background">Female</option>
+        <option value="male" className="bg-background">Male</option>
       </select>
     </label>
   );
@@ -60,7 +60,7 @@ export function LevelNameSelect({
   const extra = value && !isKnownLevel(value) ? [value] : [];
   return (
     <label className="block space-y-1.5" htmlFor={id}>
-      <span className={tone === 'inverse' ? 'text-white/60 text-xs font-semibold uppercase tracking-wider' : 'text-sm font-medium'}>{label}</span>
+      <span className={tone === 'inverse' ? 'text-white/60 text-xs font-medium' : 'text-[13px] font-medium text-foreground'}>{label}</span>
       <LevelMenu
         ariaLabel={label}
         value={value}
@@ -89,17 +89,17 @@ export function DemographicConsent({
   const inverse = tone === 'inverse';
   return (
     <label className={inverse
-      ? 'flex items-start gap-3 rounded-2xl border border-[#096ab7]/40 bg-[#11131b] p-4 cursor-pointer'
-      : 'flex items-start gap-3 rounded-xl border border-[#096ab7]/40 bg-[#eaf6ff]/40 p-3 cursor-pointer'}>
+      ? 'flex items-start gap-3 rounded-2xl border border-border/40 bg-[#11131b] p-4 cursor-pointer'
+      : 'flex items-start gap-3 rounded-lg border border-border bg-card p-3 cursor-pointer'}>
       <input
         type="checkbox"
         checked={checked}
         disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
-        className="mt-0.5 h-4 w-4 shrink-0 accent-[#096ab7]"
+        className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
         aria-label="Demographic statistics consent"
       />
-      <span className={inverse ? 'text-xs leading-relaxed text-[#eaf6ff]' : 'text-xs leading-relaxed text-[#11131b]'}>
+      <span className={inverse ? 'text-xs leading-relaxed text-[#eaf6ff]' : 'text-[13px] leading-relaxed text-muted-foreground'}>
         {DEMOGRAPHIC_CONSENT}
       </span>
     </label>

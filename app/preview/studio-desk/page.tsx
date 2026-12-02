@@ -14,7 +14,7 @@ export default function StudioDeskPreview() {
     <main className="min-h-screen bg-background px-4 py-8 text-foreground">
       <div className="mx-auto max-w-[1100px] space-y-10">
         <header>
-          <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Preview · Poket School</p>
+          <p className="text-[12px] font-medium text-muted-foreground">Preview · Poket School</p>
           <h1 className="mt-1 font-heading text-4xl tracking-[-0.04em]">ET AI Studio tools</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
             Colour-coded cards, then the three studio modes with sample results. This preview does not spend Sparks or save a course.

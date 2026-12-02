@@ -164,10 +164,10 @@ export function VisualBlock({
           {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />} Upload
         </Button>
         {!confirming ? (
-          <Button type="button" size="sm" className="rounded-xl gap-1.5 h-8 text-xs bg-gradient-to-r from-[#096ab7] to-[#d9efff] text-white" disabled={busy} onClick={() => setConfirming(true)}>
+          <Button type="button" size="sm" className="rounded-xl gap-1.5 h-8 text-xs bg-primary text-white" disabled={busy} onClick={() => setConfirming(true)}>
             {generating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
             Generate with ET AI
-            <span className="text-[var(--ps-cyan-text)] font-bold">{cost} ⚡</span>
+            <span className="text-[var(--ps-cyan-text)] font-semibold">{cost} ⚡</span>
           </Button>
         ) : (
           <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan-soft)] px-2 py-1.5">

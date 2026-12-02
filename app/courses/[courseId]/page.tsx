@@ -33,7 +33,7 @@ import {
 } from '@/lib/db';
 import { coursePriceType, freePreviewCount, isLessonFree, courseMinTier, tierDefinition } from '@/lib/entitlements';
 import { usePricing } from '@/hooks/use-pricing';
-import { courseCover } from '@/lib/course-cover';
+import { displayCover } from '@/lib/course-cover';
 import { CourseReviews } from '@/components/course-reviews';
 import { toast } from 'sonner';
 
@@ -283,10 +283,10 @@ export default function CourseDetailPage() {
       <header className="sticky top-0 z-40 backdrop-blur-xl bg-white/80 border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-[#096ab7] flex items-center justify-center shadow-md">
+            <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center shadow-md">
               <Brain className="w-4 h-4 text-white" />
             </div>
-            <span className="text-[15px] font-bold tracking-tight">Poket School</span>
+            <span className="text-[15px] font-semibold tracking-tight">Poket School</span>
           </Link>
           <Link href="/courses" className="text-sm font-medium text-muted-foreground hover:text-foreground flex items-center gap-1">
             <ArrowLeft className="w-4 h-4" /> Back to marketplace
@@ -303,7 +303,7 @@ export default function CourseDetailPage() {
       {!loading && error && (
         <div className="py-32 px-4 flex justify-center">
           <div className="bg-card border border-border rounded-2xl p-8 text-center max-w-md w-full">
-            <p className="font-bold text-xl text-foreground mb-2">Couldn&apos;t load this page.</p>
+            <p className="font-semibold text-xl text-foreground mb-2">Couldn&apos;t load this page.</p>
             <p className="text-sm text-muted-foreground mb-6 break-words">{error}</p>
             <Button onClick={load} className="rounded-full h-11 px-6 font-semibold">Retry</Button>
           </div>
@@ -347,7 +347,7 @@ export default function CourseDetailPage() {
                 )}
 
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm mb-4">
-                  <span className="inline-flex items-center gap-1.5 text-[var(--ps-cyan-text)] font-bold">
+                  <span className="inline-flex items-center gap-1.5 text-[var(--ps-cyan-text)] font-semibold">
                     {[1, 2, 3, 4, 5].map(i => <Star key={i} className="w-3.5 h-3.5 fill-[var(--ps-cyan-text)]" />)}
                     <span className="ml-1 text-white/80 font-medium">New course</span>
                   </span>
@@ -393,7 +393,7 @@ export default function CourseDetailPage() {
                 {/* What you'll learn */}
                 {course.whatYouLearn && course.whatYouLearn.length > 0 && (
                   <section className="border border-border rounded-xl p-6">
-                    <h2 className="text-xl font-bold mb-4">What you&apos;ll learn</h2>
+                    <h2 className="text-xl font-semibold mb-4">What you&apos;ll learn</h2>
                     <div className="grid sm:grid-cols-2 gap-x-8 gap-y-3">
                       {course.whatYouLearn.map((item, i) => (
                         <div key={i} className="flex items-start gap-2.5">
@@ -407,7 +407,7 @@ export default function CourseDetailPage() {
 
                 {/* Course content — the accordion */}
                 <section>
-                  <h2 className="text-xl font-bold mb-2">Course content</h2>
+                  <h2 className="text-xl font-semibold mb-2">Course content</h2>
                   <p className="text-sm text-muted-foreground mb-4">
                     {curriculum.length} chapter{curriculum.length === 1 ? '' : 's'}
                     {totalLessons > 0 && <> · {totalLessons} lesson{totalLessons === 1 ? '' : 's'}</>}
@@ -441,7 +441,7 @@ export default function CourseDetailPage() {
                               className="w-full flex items-center gap-3 px-4 sm:px-5 py-4 bg-muted/40 hover:bg-muted/70 transition-colors text-left"
                             >
                               <ChevronDown className={`w-4 h-4 shrink-0 text-muted-foreground transition-transform ${open ? '' : '-rotate-90'}`} />
-                              <span className="font-bold text-sm flex-1 min-w-0 truncate">
+                              <span className="font-semibold text-sm flex-1 min-w-0 truncate">
                                 {ch.module.title}
                               </span>
                               <span className="text-xs text-muted-foreground shrink-0">
@@ -478,7 +478,7 @@ export default function CourseDetailPage() {
                                         : <Lock className="w-4 h-4 text-muted-foreground/60 shrink-0" />}
                                       <span className="text-sm flex-1 min-w-0 truncate text-foreground/85">{l.title}</span>
                                       {free && (
-                                        <span className="text-[11px] font-bold text-success shrink-0">Preview</span>
+                                        <span className="text-[11px] font-semibold text-success shrink-0">Preview</span>
                                       )}
                                       {l.durationMinutes ? (
                                         <span className="text-xs text-muted-foreground shrink-0 tabular-nums">
@@ -500,7 +500,7 @@ export default function CourseDetailPage() {
                 {/* Requirements */}
                 {course.requirements && course.requirements.length > 0 && (
                   <section>
-                    <h2 className="text-xl font-bold mb-4">Requirements</h2>
+                    <h2 className="text-xl font-semibold mb-4">Requirements</h2>
                     <ul className="space-y-2">
                       {course.requirements.map((r, i) => (
                         <li key={i} className="flex items-start gap-2.5 text-sm text-foreground/85">
@@ -515,7 +515,7 @@ export default function CourseDetailPage() {
                 {/* Description */}
                 {course.description && (
                   <section>
-                    <h2 className="text-xl font-bold mb-4">Description</h2>
+                    <h2 className="text-xl font-semibold mb-4">Description</h2>
                     <p className="text-sm sm:text-[15px] text-foreground/80 leading-[1.75] whitespace-pre-line">
                       {course.description}
                     </p>
@@ -531,13 +531,13 @@ export default function CourseDetailPage() {
 
                 {/* Instructor */}
                 <section>
-                  <h2 className="text-xl font-bold mb-4">Instructor</h2>
+                  <h2 className="text-xl font-semibold mb-4">Instructor</h2>
                   <div className="flex items-start gap-4">
-                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-[#096ab7] flex items-center justify-center text-white text-xl font-bold shrink-0">
+                    <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center text-white text-xl font-semibold shrink-0">
                       {(course.ownerName || 'P').charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <p className="font-bold underline underline-offset-2">{course.ownerName || 'Poket School'}</p>
+                      <p className="font-semibold underline underline-offset-2">{course.ownerName || 'Poket School'}</p>
                       <p className="text-sm text-muted-foreground mt-0.5">
                         {course.subject ? `${course.subject} educator` : 'Educator'}
                       </p>
@@ -556,7 +556,7 @@ export default function CourseDetailPage() {
                   <div className="aspect-video relative bg-muted">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={course.thumbnailUrl || courseCover(course.title, course.subject ?? '')}
+                      src={displayCover(course.thumbnailUrl, course.title, course.subject ?? '')}
                       alt={course.title}
                       className="w-full h-full object-cover"
                     />
@@ -576,7 +576,7 @@ export default function CourseDetailPage() {
                       <Button
                         onClick={enrolFree}
                         disabled={enrolling}
-                        className="w-full h-12 rounded-lg bg-gradient-to-r from-primary to-[#096ab7] hover:opacity-90 text-white font-bold"
+                        className="w-full h-12 rounded-lg bg-primary hover:opacity-90 text-white font-semibold"
                       >
                         {enrolling ? 'Enrolling…' : user ? 'Enrol for free' : 'Sign in to enrol'}
                       </Button>
@@ -585,7 +585,7 @@ export default function CourseDetailPage() {
                         <Button
                           onClick={buyPaid}
                           disabled={enrolling || enrolledHere}
-                          className="w-full h-12 rounded-lg font-bold"
+                          className="w-full h-12 rounded-lg font-semibold"
                         >
                           {enrolling ? 'Processing…' : enrolledHere ? 'Enrolled' : user ? 'Buy this course' : 'Sign in to buy'}
                         </Button>
@@ -619,10 +619,10 @@ export default function CourseDetailPage() {
                           onKeyDown={e => e.key === 'Enter' && redeem()}
                           placeholder="Enter code"
                           aria-label="Coupon or scholarship code"
-                          className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm font-mono tracking-wider uppercase"
+                          className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm font-mono"
                         />
                         <div className="flex gap-2">
-                          <Button onClick={redeem} disabled={redeeming || !couponCode.trim()} className="flex-1 h-10 rounded-lg font-bold">
+                          <Button onClick={redeem} disabled={redeeming || !couponCode.trim()} className="flex-1 h-10 rounded-lg font-semibold">
                             {redeeming ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Apply'}
                           </Button>
                           <Button variant="ghost" onClick={() => setCouponOpen(false)} className="h-10 rounded-lg">
@@ -640,7 +640,7 @@ export default function CourseDetailPage() {
                     )}
 
                     <div className="mt-6 pt-5 border-t border-border">
-                      <p className="text-xs font-bold uppercase tracking-wider mb-3">This course includes</p>
+                      <p className="text-xs font-medium mb-3">This course includes</p>
                       <ul className="space-y-2.5 text-sm text-foreground/80">
                         {totalLessons > 0 && (
                           <li className="flex items-center gap-2.5">
@@ -712,7 +712,7 @@ export default function CourseDetailPage() {
                 <Button
                   onClick={confirmPaidEnrol}
                   disabled={enrolling}
-                  className="rounded-full h-11 px-5 bg-gradient-to-r from-blue-600 to-indigo-700 text-white font-semibold"
+                  className="rounded-lg h-10 px-4 bg-foreground text-background hover:bg-foreground/90 font-medium"
                 >
                   {enrolling ? 'Enrolling…' : 'Confirm & enrol'}
                 </Button>

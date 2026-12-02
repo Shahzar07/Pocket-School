@@ -142,7 +142,7 @@ export function EtCanvas({ name, actor, editorHref = STUDIO_TIMETABLE }: { name:
   };
 
   return (
-    <div className="flex h-[calc(100dvh-3rem)] flex-col bg-[#0B1417] text-white" data-et-canvas="1" data-studio-ready={ready ? '1' : '0'}>
+    <div className="flex h-[calc(100dvh-3rem)] flex-col bg-background text-white" data-et-canvas="1" data-studio-ready={ready ? '1' : '0'}>
       <div className="flex flex-wrap gap-2 px-4 pt-4" role="tablist" aria-label={ET_COPY.ask} data-studio-header="1">
         {(['ask', 'exams', 'apps', 'more'] as const).map((item) => (
           <button
@@ -151,7 +151,7 @@ export function EtCanvas({ name, actor, editorHref = STUDIO_TIMETABLE }: { name:
             role="tab"
             aria-selected={tab === item}
             onClick={() => setTab(item)}
-            className={`min-h-11 rounded-full px-4 text-sm font-semibold ${tab === item ? 'bg-[#d9efff] text-[#11131b]' : 'text-white/70'}`}
+            className={`min-h-11 rounded-full px-4 text-sm font-semibold ${tab === item ? 'bg-secondary text-foreground' : 'text-white/70'}`}
           >
             {ET_COPY[item]}
           </button>
@@ -163,13 +163,13 @@ export function EtCanvas({ name, actor, editorHref = STUDIO_TIMETABLE }: { name:
             data-studio-tab="timetable"
             aria-selected={tab === 'timetable'}
             onClick={() => setTab('timetable')}
-            className={`min-h-11 rounded-full px-4 text-sm font-semibold ${tab === 'timetable' ? 'bg-[#d9efff] text-[#11131b]' : 'text-white/70'}`}
+            className={`min-h-11 rounded-full px-4 text-sm font-semibold ${tab === 'timetable' ? 'bg-secondary text-foreground' : 'text-white/70'}`}
           >
             {TIMETABLE_COPY.studioTab}
           </button>
         ) : null}
         {showTimetable ? (
-          <button type="button" data-action="studio-quick" className="min-h-11 rounded-full border border-[#d9efff] px-4 text-sm font-semibold text-[#d9efff]" onClick={() => handoff(TIMETABLE_COPY.studioQuick)}>
+          <button type="button" data-action="studio-quick" className="min-h-11 rounded-full border border-border px-4 text-sm font-semibold text-[#d9efff]" onClick={() => handoff(TIMETABLE_COPY.studioQuick)}>
             {TIMETABLE_COPY.studioQuick}
           </button>
         ) : null}
@@ -182,7 +182,7 @@ export function EtCanvas({ name, actor, editorHref = STUDIO_TIMETABLE }: { name:
         {tab === 'ask' ? (
           <>
             <p className="text-2xl font-semibold">{ET_COPY.hi} {first}, {ET_COPY.welcome}</p>
-            <button type="button" onClick={() => void ask(text)} className="mt-8 flex h-36 w-36 items-center justify-center rounded-full bg-[#d9efff] text-sm font-bold text-[#11131b] shadow-[0_0_40px_rgba(63,224,208,0.45)]">
+            <button type="button" onClick={() => void ask(text)} className="mt-8 flex h-36 w-36 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-foreground border border-border">
               {ET_COPY.start}
             </button>
             {reply ? <p className="mt-6 max-w-xl text-sm text-white/80">{reply}</p> : null}
@@ -199,12 +199,12 @@ export function EtCanvas({ name, actor, editorHref = STUDIO_TIMETABLE }: { name:
         {tab === 'more' ? <Link href="/ai-teachers" className="text-[#d9efff]">{ET_COPY.more}</Link> : null}
       </div>
       <form
-        className="m-4 flex items-center gap-2 rounded-full border border-white/10 bg-[#17282D] px-3 py-2"
+        className="m-4 flex items-center gap-2 rounded-full border border-white/10 bg-card px-3 py-2"
         onSubmit={(event) => { event.preventDefault(); void ask(text.trim()); }}
       >
         <label className="sr-only" htmlFor="et-subject">{ET_COPY.subject}</label>
         <select id="et-subject" value={subject} onChange={(event) => setSubject(event.target.value)} className="rounded-full bg-transparent px-2 text-sm text-[#d9efff]">
-          {ET_COPY.subjects.map((item) => <option key={item} value={item} className="text-[#11131b]">{item}</option>)}
+          {ET_COPY.subjects.map((item) => <option key={item} value={item} className="text-foreground">{item}</option>)}
         </select>
         <input
           value={text}
@@ -219,7 +219,7 @@ export function EtCanvas({ name, actor, editorHref = STUDIO_TIMETABLE }: { name:
           {ET_COPY.image}
           <input type="file" accept="image/*" className="sr-only" data-action="photo" aria-label={ET_COPY.image} onChange={event => { void onPhoto(event.target.files?.[0]); event.target.value = ''; }} />
         </label>
-        <button type="submit" className="min-h-11 rounded-full bg-[#d9efff] px-4 text-sm font-semibold text-[#11131b]" disabled={busy}>
+        <button type="submit" className="min-h-11 rounded-full bg-secondary px-4 text-sm font-semibold text-foreground" disabled={busy}>
           {ET_COPY.talk}
         </button>
       </form>

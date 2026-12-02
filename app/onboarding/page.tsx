@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowRight, Brain, GraduationCap, Users } from 'lucide-react';
+import { ArrowRight, BookOpen, Eye, Headphones, Layers } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { doc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { useAuthSTORE } from '@/hooks/use-auth';
@@ -158,7 +158,7 @@ export default function OnboardingPage() {
   };
 
   const completeParentOnboarding = () => {
-    toast.success('Welcome to Poket School!');
+    toast.success('Your account is ready');
     router.push('/dashboard/parent');
   };
 
@@ -172,36 +172,33 @@ export default function OnboardingPage() {
           animate={{ opacity: 1, y: 0 }}
           className="w-full max-w-lg"
         >
-          <div className="text-center mb-10">
-            <div className="w-16 h-16 rounded-2xl border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] flex items-center justify-center mx-auto mb-4 shadow-lg">
-              <Users className="w-8 h-8 text-[var(--ps-cyan-ink)]" />
-            </div>
-            <h1 className="text-3xl font-semibold text-foreground tracking-tight">Welcome, {profile.name}!</h1>
-            <p className="text-muted-foreground mt-2 text-base">Ask your child to approve a link, or share an invite code from settings.</p>
+          <div className="mb-8">
+            <h1 className="text-2xl sm:text-[28px] font-medium text-foreground tracking-[-0.02em]">Link your child's account</h1>
+            <p className="text-muted-foreground mt-2 text-sm">Ask your child to approve a link, or share an invite code from settings.</p>
           </div>
 
-          <div className="bg-card border border-border rounded-2xl p-6 space-y-4 mb-4">
-            <Label className="font-semibold text-foreground">Child's email address</Label>
+          <div className="bg-card border border-border rounded-xl p-5 space-y-3 mb-4">
+            <Label className="text-[13px] font-medium text-foreground">Child's email address</Label>
             <Input
               type="email"
               placeholder="child@example.com"
               value={childEmail}
               onChange={e => setChildEmail(e.target.value)}
-              className="h-11 rounded-xl"
+              className="h-10 rounded-lg"
               disabled={linkLoading}
             />
-            <Label className="font-semibold text-foreground">Child's Student ID <span className="text-muted-foreground font-normal">(optional)</span></Label>
+            <Label className="text-[13px] font-medium text-foreground">Child's student ID <span className="text-muted-foreground font-normal">(optional)</span></Label>
             <div className="flex gap-2">
               <Input
                 type="text"
-                placeholder="e.g. STU-2024-001"
+                placeholder="STU-2026-001"
                 value={studentIdField}
                 onChange={e => setStudentIdField(e.target.value)}
-                className="h-11 rounded-xl flex-1"
+                className="h-10 rounded-lg flex-1"
                 disabled={linkLoading}
                 onKeyDown={e => e.key === 'Enter' && handleLinkChild()}
               />
-              <Button onClick={handleLinkChild} disabled={linkLoading} className="rounded-xl h-11 px-5">
+              <Button onClick={handleLinkChild} disabled={linkLoading} className="rounded-lg h-10 px-4">
                 {linkLoading ? '…' : 'Ask them to approve'}
               </Button>
             </div>
@@ -211,16 +208,16 @@ export default function OnboardingPage() {
           <div className="flex gap-3">
             <Button
               variant="outline"
-              className="flex-1 rounded-full h-11"
+              className="flex-1 rounded-lg h-10"
               onClick={completeParentOnboarding}
             >
               Skip for now
             </Button>
             <Button
-              className="flex-1 rounded-full h-11 border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] text-[var(--ps-cyan-ink)]"
+              className="flex-1 rounded-lg h-10 bg-foreground text-background hover:bg-foreground/90"
               onClick={completeParentOnboarding}
             >
-              Go to Dashboard <ArrowRight className="ml-2 w-4 h-4" />
+              Go to dashboard <ArrowRight className="ml-2 w-4 h-4" />
             </Button>
           </div>
         </motion.div>
@@ -230,9 +227,9 @@ export default function OnboardingPage() {
 
   // ── Student onboarding ─────────────────────────────────────
   return (
-    <div className="relative min-h-screen bg-background flex flex-col items-center justify-center p-4">
+    <div className="relative min-h-screen bg-background flex flex-col items-center px-4">
       <div className="absolute top-4 end-4 z-20"><LanguageSwitcher /></div>
-      <div className="w-full max-w-3xl">
+      <div className="flex w-full max-w-2xl flex-1 flex-col pt-12">
         <FlowTrail
           steps={[
             { id: '1', label: flowCopy.programme },
@@ -242,25 +239,13 @@ export default function OnboardingPage() {
           currentId={String(step)}
           onSelect={(id) => setStep(Number(id))}
         />
-        {/* Progress */}
-        <div className="flex items-center justify-center gap-2 mb-10">
-          {[1, 2, 3].map(s => (
-            <div
-              key={s}
-              className={`h-1.5 rounded-full transition-all duration-300 ${s <= step ? 'bg-primary w-16' : 'bg-muted w-8'}`}
-            />
-          ))}
-        </div>
 
         <AnimatePresence mode="wait">
           {step === 1 && (
             <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-              <div className="text-center mb-10">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center mx-auto mb-4 shadow-lg">
-                  <GraduationCap className="w-8 h-8 text-white" />
-                </div>
-                <h1 className="text-3xl sm:text-4xl font-semibold text-foreground tracking-tight">Which programme are you on?</h1>
-                <p className="text-muted-foreground mt-2 text-base">Your year or level depends on the programme.</p>
+              <div className="mb-8 mt-10">
+                <h1 className="text-2xl sm:text-[28px] font-medium text-foreground tracking-[-0.02em]">Which programme are you on?</h1>
+                <p className="text-muted-foreground mt-2 text-sm">Your year or level depends on the programme.</p>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 {PROGRAMMES.map(item => (
@@ -270,89 +255,60 @@ export default function OnboardingPage() {
                       setProgramme(item.value);
                       setYearGroup('');
                     }}
-                    className={`p-4 rounded-2xl border-2 cursor-pointer transition-all text-left font-semibold ${
+                    aria-pressed={programme === item.value}
+                    className={`h-12 rounded-lg border bg-card px-4 text-left text-sm font-medium text-foreground transition-colors ${
                       programme === item.value
-                        ? 'border-primary bg-primary/10 text-primary shadow-sm'
-                        : 'border-border hover:bg-muted text-foreground'
+                        ? 'border-foreground shadow-[inset_0_0_0_1px_var(--foreground)]'
+                        : 'border-border hover:bg-muted'
                     }`}
                   >
                     {item.label}
                   </button>
                 ))}
               </div>
-              <div className="mt-8 flex justify-end">
-                <Button
-                  size="lg"
-                  className="rounded-full px-8 h-12 bg-gradient-to-r from-blue-600 to-indigo-600 text-white"
-                  disabled={!programme}
-                  onClick={() => setStep(yearChoices.length === 1 && yearChoices[0] === NOT_APPLICABLE ? 3 : 2)}
-                >
-                  Continue <ArrowRight className="ml-2 w-4 h-4" />
-                </Button>
-              </div>
             </motion.div>
           )}
 
           {step === 2 && (
             <motion.div key="step2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-              <div className="text-center mb-10">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center mx-auto mb-4 shadow-lg">
-                  <GraduationCap className="w-8 h-8 text-white" />
-                </div>
-                <h1 className="text-3xl sm:text-4xl font-semibold text-foreground tracking-tight">Which level are you on?</h1>
-                <p className="text-muted-foreground mt-2 text-base">Your level depends on {programme}.</p>
+              <div className="mb-8 mt-10">
+                <h1 className="text-2xl sm:text-[28px] font-medium text-foreground tracking-[-0.02em]">Which level are you on?</h1>
+                <p className="text-muted-foreground mt-2 text-sm">Your level depends on {programme}.</p>
               </div>
               <LevelMenu ariaLabel="Level" value={yearGroup} onChange={setYearGroup} />
-              <div className="mt-8 flex justify-between">
-                <Button variant="ghost" className="h-11 rounded-full px-6" onClick={() => setStep(1)}>Back</Button>
-                <Button size="lg" className="rounded-full px-8 h-12 bg-gradient-to-r from-blue-600 to-indigo-600 text-white" disabled={!yearGroup} onClick={() => setStep(3)}>
-                  Continue <ArrowRight className="ml-2 w-4 h-4" />
-                </Button>
-              </div>
             </motion.div>
           )}
 
           {step === 3 && (
             <motion.div key="step3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-              <div className="text-center mb-10">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-500 to-success flex items-center justify-center mx-auto mb-4 shadow-lg">
-                  <Brain className="w-8 h-8 text-white" />
-                </div>
-                <h1 className="text-3xl sm:text-4xl font-semibold text-foreground tracking-tight">How do you learn best?</h1>
-                <p className="text-muted-foreground mt-2 text-base">We'll prioritise the formats that suit your style — you can always change this later.</p>
+              <div className="mb-8 mt-10">
+                <h1 className="text-2xl sm:text-[28px] font-medium text-foreground tracking-[-0.02em]">How do you learn best?</h1>
+                <p className="text-muted-foreground mt-2 text-sm">Lessons open in the format you pick first. You can change this in settings</p>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {[
-                  { id: 'visual', label: 'Visual', desc: 'Mind maps, infographics, slides', emoji: '👁️' },
-                  { id: 'auditory', label: 'Auditory', desc: 'Podcasts, audio summaries, discussions', emoji: '🎧' },
-                  { id: 'reading', label: 'Reading / Writing', desc: 'Detailed notes, text summaries, glossaries', emoji: '📖' },
-                  { id: 'kinesthetic', label: 'Kinesthetic', desc: 'Flashcards, quizzes, practice problems', emoji: '✋' },
+                  { id: 'visual', label: 'Visual', desc: 'Mind maps, infographics, slides', icon: Eye },
+                  { id: 'auditory', label: 'Auditory', desc: 'Podcasts, audio summaries, discussions', icon: Headphones },
+                  { id: 'reading', label: 'Reading and writing', desc: 'Detailed notes, text summaries, glossaries', icon: BookOpen },
+                  { id: 'kinesthetic', label: 'Kinesthetic', desc: 'Flashcards, quizzes, practice problems', icon: Layers },
                 ].map(ls => (
                   <button
                     key={ls.id}
                     onClick={() => setLearningStyle(ls.id)}
-                    className={`p-5 rounded-2xl border-2 cursor-pointer transition-all text-left ${
+                    aria-pressed={learningStyle === ls.id}
+                    className={`flex gap-3 rounded-lg border bg-card p-4 text-left transition-colors ${
                       learningStyle === ls.id
-                        ? 'border-primary bg-primary/10 shadow-sm'
+                        ? 'border-foreground shadow-[inset_0_0_0_1px_var(--foreground)]'
                         : 'border-border hover:bg-muted'
                     }`}
                   >
-                    <div className="text-2xl mb-2">{ls.emoji}</div>
-                    <div className="font-bold text-foreground">{ls.label}</div>
-                    <div className="text-sm text-muted-foreground mt-0.5">{ls.desc}</div>
+                    <ls.icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden />
+                    <span>
+                      <span className="block text-sm font-medium text-foreground">{ls.label}</span>
+                      <span className="mt-0.5 block text-[13px] text-muted-foreground">{ls.desc}</span>
+                    </span>
                   </button>
                 ))}
-              </div>
-              <div className="mt-8 flex justify-between">
-                <Button variant="ghost" className="h-11 rounded-full px-6" onClick={() => setStep(yearChoices.length === 1 && yearChoices[0] === NOT_APPLICABLE ? 1 : 2)}>Back</Button>
-                <Button
-                  size="lg"
-                  className="rounded-full px-8 h-12 bg-gradient-to-r from-teal-500 to-success text-white"
-                  disabled={!learningStyle || loading}
-                  onClick={completeStudentOnboarding}
-                >
-                  {loading ? 'Setting up…' : 'Start Learning'} <ArrowRight className="ml-2 w-4 h-4" />
-                </Button>
               </div>
             </motion.div>
           )}
@@ -360,7 +316,7 @@ export default function OnboardingPage() {
         <FlowNav
           backDisabled={step <= 1}
           nextDisabled={(step === 1 && !programme) || (step === 2 && !yearGroup) || (step === 3 && (!learningStyle || loading))}
-          nextLabel={step === 3 ? 'Start Learning' : flowCopy.next}
+          nextLabel={step === 3 ? (loading ? 'Setting up…' : 'Start learning') : flowCopy.next}
           onBack={() => setStep(step === 3 && yearChoices.length === 1 && yearChoices[0] === NOT_APPLICABLE ? 1 : Math.max(1, step - 1))}
           onNext={() => {
             if (step === 1) setStep(yearChoices.length === 1 && yearChoices[0] === NOT_APPLICABLE ? 3 : 2);

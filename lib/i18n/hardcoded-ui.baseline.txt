@@ -4041,3 +4041,38 @@ components/certificates/designer.tsx	The PDF is this sheet: border, palette, log
 components/certificates/sheet.tsx	Institution logo
 components/certificates/sheet.tsx	QR code linking to the verify page
 components/certificates/designer.tsx	Template sample. North Academy, Harbour and the drawn signature stay on this preview. A student certificate leaves them off.
+app/(auth)/layout.tsx	= 0 && x
+app/(auth)/layout.tsx	= 0 && y
+app/(auth)/layout.tsx	Aisha Rahman
+app/(auth)/layout.tsx	Courses aligned with
+app/(auth)/layout.tsx	IGCSE · Form 4
+app/(auth)/layout.tsx	Student pass
+app/(auth)/login/page.tsx	For schools and organisations
+app/(auth)/login/page.tsx	School admin sign-in
+app/dashboard/layout.tsx	AI Studio
+app/dashboard/layout.tsx	Close menu
+app/dashboard/layout.tsx	New device signed in. If this was not you, change your password in Profile and settings.
+app/dashboard/parent/page.tsx	Open Parent Explainer in AI Studio
+app/dashboard/student/page.tsx	All goals
+app/dashboard/student/page.tsx	At a glance
+app/dashboard/student/page.tsx	No courses yet
+app/dashboard/student/page.tsx	Nothing planned for today.
+app/dashboard/student/page.tsx	Try again
+app/dashboard/student/page.tsx	Your learning
+app/dashboard/studio/tools/page.tsx	AI Studio
+app/dashboard/studio/tools/page.tsx	Ask ET AI
+app/dashboard/studio/tools/page.tsx	Ask a question or name a topic
+app/dashboard/teacher/page.tsx	Try again
+app/dashboard/teacher/page.tsx	Your courses and marking did not load.
+app/onboarding/page.tsx	Child's student ID
+app/onboarding/page.tsx	Go to dashboard
+app/onboarding/page.tsx	Lessons open in the format you pick first. You can change this in settings
+app/onboarding/page.tsx	Link your child's account
+app/onboarding/page.tsx	Your account is ready
+components/dashboard/home-view.tsx	Shown to you, and to your school once earned. Never used to rank people.
+components/pip-guide.tsx	Take the tour
+components/student-pass-card.tsx	For parent links
+components/student-pass-card.tsx	Poket School
+components/student-pass-card.tsx	Student number
+components/studio/ai-studio.tsx	Sign in to use ET AI
+components/studio/ai-studio.tsx	What are you working on?

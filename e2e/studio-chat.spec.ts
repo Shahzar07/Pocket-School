@@ -92,7 +92,6 @@ async function expectDarkStudio(page: Page, role: 'student' | 'teacher') {
   }
   await expect(nav.getByRole('link', { name: 'ET + Subject', exact: true })).toHaveCount(0);
   await expect(nav.locator('[data-studio-placement="primary"]')).toHaveAttribute('href', '/dashboard/studio/teachers');
-  await expect(nav.locator('[data-studio-dot="1"]').first()).toBeVisible();
   const chips = page.locator('[data-studio-tools="chips"]');
   await expect(chips).toBeVisible();
   for (const name of ['ET AI', 'PoketReads', 'AI Book Creator', 'Creator Store']) {

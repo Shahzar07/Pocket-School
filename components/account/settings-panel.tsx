@@ -264,7 +264,7 @@ export function SettingsPanel({
   return (
     <div className="mx-auto max-w-3xl space-y-8 pb-12" data-account-settings data-settings-role={view.role}>
       <header className="pt-2">
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Account</p>
+        <p className="text-[12px] font-medium text-primary">Account</p>
         <h1 className="mt-3 font-heading text-4xl tracking-tight sm:text-5xl">My profile & settings</h1>
         <VerificationBadge tier={view.verificationTier} />
         <p className="mt-2 text-[15px] text-muted-foreground">
@@ -343,16 +343,16 @@ export function SettingsPanel({
           <LevelNameSelect value={draft.level} onChange={level => setDraft({ ...draft, level })} />
         )}
         <DemographicConsent checked={draft.demographicConsent !== false} onChange={checked => setDraft({ ...draft, demographicConsent: checked })} />
-        <label className="flex items-start gap-3 rounded-xl border border-[#096ab7]/40 bg-[#eaf6ff]/40 p-3">
+        <label className="flex items-start gap-3 rounded-xl border border-primary/40 bg-muted/40 p-3">
           <input
             type="checkbox"
             checked={draft.timezoneConsent !== false}
             onChange={(event) => setDraft({ ...draft, timezoneConsent: event.target.checked })}
-            className="mt-0.5 h-4 w-4 accent-[#096ab7]"
+            className="mt-0.5 h-4 w-4 accent-primary"
             aria-label={CONSENT_UI.timezone}
             data-consent="timezone"
           />
-          <span className="text-xs leading-relaxed text-[#11131b]">{CONSENT_UI.timezone}</span>
+          <span className="text-xs leading-relaxed text-foreground">{CONSENT_UI.timezone}</span>
         </label>
         <Field label="Timezone">
           <Input value={zoneQuery} onChange={event => setZoneQuery(event.target.value)} placeholder="Search timezones" aria-label="Search timezones" className="mb-2 h-10 rounded-xl" />

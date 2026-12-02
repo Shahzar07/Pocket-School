@@ -122,7 +122,7 @@ export function ReviewScreen({
           </p>
         )}
         <header className="overflow-hidden rounded-[2rem] bg-primary p-7 text-primary-foreground sm:p-9">
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary-foreground/70">
+          <p className="text-[12px] font-medium text-primary-foreground/70">
             {[course.subject, course.level, course.language].filter(Boolean).join(' · ') || 'Poket School'}
           </p>
           <h1 className="mt-3 font-heading text-3xl font-semibold tracking-tight sm:text-4xl">{course.title}</h1>
@@ -133,7 +133,7 @@ export function ReviewScreen({
           return (
             <section key={module.id} className="overflow-hidden rounded-3xl border border-border bg-card">
               <div className="border-b border-border px-5 py-4">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Module {moduleIndex + 1}</p>
+                <p className="text-[12px] font-medium text-muted-foreground">Module {moduleIndex + 1}</p>
                 <h2 className="font-heading text-2xl text-foreground">{module.title}</h2>
               </div>
               <div className="divide-y divide-border">
@@ -141,7 +141,7 @@ export function ReviewScreen({
                   <div key={lesson.id} id={`lesson-${lesson.id}`} className="space-y-4 px-5 py-5">
                     <button type="button" className="flex w-full items-center justify-between gap-3 text-left" onClick={() => setActiveId(lesson.id)}>
                       <h3 className="font-semibold text-foreground">{lesson.title}</h3>
-                      <span className="rounded-full bg-muted px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{REVIEW_LABEL[lesson.status === 'archived' ? 'draft' : lesson.status] ?? lesson.status}</span>
+                      <span className="rounded-full bg-muted px-2 py-1 text-[12px] font-medium text-muted-foreground">{REVIEW_LABEL[lesson.status === 'archived' ? 'draft' : lesson.status] ?? lesson.status}</span>
                     </button>
                     {lesson.body.trim() ? <LessonBody markdown={lesson.body.replace(/\[Image\s+\d+\s*:\s*[^\]]*\]/gi, '').trim()} /> : (
                       <p className="rounded-2xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">This lesson is empty.</p>
@@ -159,13 +159,13 @@ export function ReviewScreen({
                     ))}
                     {lesson.media.map(item => (
                       <div key={item.url} className="rounded-2xl border border-border bg-muted/40 px-4 py-3 text-sm">
-                        <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">{item.kind}</p>
+                        <p className="text-[12px] font-medium text-muted-foreground">{item.kind}</p>
                         <p className="font-semibold text-foreground">{item.label}</p>
                       </div>
                     ))}
                     {lesson.quiz.length > 0 && (
                       <div className="space-y-3 rounded-2xl border border-border bg-background p-4">
-                        <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Quiz</p>
+                        <p className="text-[12px] font-medium text-muted-foreground">Quiz</p>
                         {lesson.quiz.map(question => (
                           <fieldset key={question.question} className="space-y-2">
                             <legend className="text-sm font-semibold text-foreground">{question.question}</legend>
@@ -191,8 +191,8 @@ export function ReviewScreen({
                   </div>
                 ))}
               </div>
-              <div className="m-5 rounded-3xl border border-[#096ab7]/20 bg-gradient-to-br from-[#F4FBFC] to-white p-6 text-center">
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#096ab7]">Certificate</p>
+              <div className="m-5 rounded-3xl border border-border/20 bg-primary p-6 text-center">
+                <p className="text-[12px] font-medium text-primary">Certificate</p>
                 <p className="mt-2 font-heading text-2xl text-foreground">{certificate.courseTitle}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{certificate.moduleTitle}</p>
                 <p className="mt-4 text-sm text-foreground">Awarded to {certificate.studentName}</p>
@@ -207,7 +207,7 @@ export function ReviewScreen({
       {staff && (
         <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start" data-review-desk>
           <section className="rounded-3xl border border-border bg-card p-4">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Review</p>
+            <p className="text-[12px] font-medium text-muted-foreground">Review</p>
             <ol className="mt-3 space-y-2">
               {REVIEW_FLOW.map((step, index) => {
                 const here = REVIEW_FLOW.indexOf(course.status);
@@ -215,7 +215,7 @@ export function ReviewScreen({
                 const current = index === here;
                 return (
                   <li key={step} className="flex items-center gap-2 text-sm">
-                    <span className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold ${current ? 'bg-[#096ab7] text-white' : done ? 'bg-success text-white' : 'bg-muted text-muted-foreground'}`}>{index + 1}</span>
+                    <span className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-semibold ${current ? 'bg-primary text-primary-foreground' : done ? 'bg-success text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>{index + 1}</span>
                     <span className={current ? 'font-semibold text-foreground' : 'text-muted-foreground'}>{REVIEW_LABEL[step]}</span>
                   </li>
                 );
@@ -242,7 +242,7 @@ export function ReviewScreen({
           </section>
 
           <section className="rounded-3xl border border-border bg-card p-4">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Publish checklist</p>
+            <p className="text-[12px] font-medium text-muted-foreground">Publish checklist</p>
             {issues.length === 0 ? <p className="mt-2 text-sm text-success">Ready to publish.</p> : (
               <ul className="mt-2 space-y-2">
                 {issues.map(issue => (
@@ -261,7 +261,7 @@ export function ReviewScreen({
           </section>
 
           <section className="rounded-3xl border border-border bg-card p-4">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Since last publish</p>
+            <p className="text-[12px] font-medium text-muted-foreground">Since last publish</p>
             {diff.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nothing has changed.</p> : (
               <ul className="mt-2 space-y-2 text-sm">
                 {diff.map(item => (
@@ -274,7 +274,7 @@ export function ReviewScreen({
           </section>
 
           <section className="rounded-3xl border border-border bg-card p-4">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Preview link</p>
+            <p className="text-[12px] font-medium text-muted-foreground">Preview link</p>
             <p className="mt-2 text-xs text-muted-foreground">A reviewer can open the whole course for 7 days. The link does not appear on student pages.</p>
             <button type="button" className="mt-3 h-10 w-full rounded-xl border border-border text-sm font-semibold" onClick={() => void shareLink()}>
               Create preview link
@@ -283,7 +283,7 @@ export function ReviewScreen({
           </section>
 
           <section className="rounded-3xl border border-border bg-card p-4">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Comments · {active?.title ?? 'Lesson'}</p>
+            <p className="text-[12px] font-medium text-muted-foreground">Comments · {active?.title ?? 'Lesson'}</p>
             <ul className="mt-2 space-y-2">
               {lessonNotes.map(note => (
                 <li key={note.id} className="rounded-2xl bg-muted/50 px-3 py-2 text-sm">
@@ -295,7 +295,7 @@ export function ReviewScreen({
             </ul>
             <label className="mt-3 block text-xs font-semibold text-muted-foreground" htmlFor="lesson-comment">Add a comment</label>
             <textarea id="lesson-comment" value={draft} onChange={event => setDraft(event.target.value)} className="mt-1 min-h-20 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm" placeholder="What should change before this lesson is approved?" />
-            <button type="button" className="mt-2 h-9 rounded-xl bg-[#096ab7] px-3 text-sm font-semibold text-white" onClick={() => void addNote()}>Save comment</button>
+            <button type="button" className="mt-2 h-9 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground" onClick={() => void addNote()}>Save comment</button>
           </section>
         </aside>
       )}

@@ -137,7 +137,7 @@ export default function TranscriptPage() {
       <div className="bg-card border border-border rounded-3xl p-8 text-center max-w-md w-full card-glow">
         <p className="font-heading text-xl text-foreground mb-2">Couldn&apos;t load this page.</p>
         <p className="text-sm text-muted-foreground mb-6 break-words">{error}</p>
-        <Button onClick={load} className="rounded-full h-11 px-6 font-bold">Retry</Button>
+        <Button onClick={load} className="rounded-full h-11 px-6 font-semibold">Retry</Button>
       </div>
     </div>
   );
@@ -152,14 +152,14 @@ export default function TranscriptPage() {
         className="flex items-end justify-between gap-4 print:hidden"
       >
         <div className="space-y-2">
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Student Records</p>
+          <p className="text-[12px] font-medium text-primary">Student Records</p>
           <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight">
             Academic <span className="gradient-text italic">Transcript</span>
           </h1>
           <p className="text-muted-foreground text-sm">Grades and completed courses for this level. Print, or choose Save as PDF in the print dialog.</p>
         </div>
         <div className="flex flex-col items-end gap-2">
-          <Button onClick={() => window.print()} variant="outline" className="rounded-full h-11 px-5 font-bold gap-2">
+          <Button onClick={() => window.print()} variant="outline" className="rounded-full h-11 px-5 font-semibold gap-2">
             <Printer className="w-4 h-4" /> Print or save PDF
           </Button>
           {user && (
@@ -187,7 +187,7 @@ export default function TranscriptPage() {
       {/* Reporting period ─ drives every figure below and the printed card */}
       <div className="print:hidden flex flex-wrap items-end gap-3">
         <div className="space-y-1.5">
-          <label htmlFor="rc-term" className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+          <label htmlFor="rc-term" className="text-[12px] font-medium text-muted-foreground">
             Reporting period
           </label>
           <select
@@ -202,7 +202,7 @@ export default function TranscriptPage() {
 
         {term !== 'all' && term !== 'custom' && (
           <div className="space-y-1.5">
-            <label htmlFor="rc-year" className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+            <label htmlFor="rc-year" className="text-[12px] font-medium text-muted-foreground">
               Year
             </label>
             <select
@@ -219,12 +219,12 @@ export default function TranscriptPage() {
         {term === 'custom' && (
           <>
             <div className="space-y-1.5">
-              <label htmlFor="rc-from" className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">From</label>
+              <label htmlFor="rc-from" className="text-[12px] font-medium text-muted-foreground">From</label>
               <input id="rc-from" type="date" value={customFrom} onChange={e => setCustomFrom(e.target.value)}
                 className="h-11 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="rc-to" className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">To</label>
+              <label htmlFor="rc-to" className="text-[12px] font-medium text-muted-foreground">To</label>
               <input id="rc-to" type="date" value={customTo} onChange={e => setCustomTo(e.target.value)}
                 className="h-11 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground" />
             </div>
@@ -240,7 +240,7 @@ export default function TranscriptPage() {
       <div className="hidden print:block mb-6">
         <div className="flex items-start justify-between border-b-2 border-black pb-3">
           <div>
-            <h1 className="text-2xl font-bold leading-tight">Poket School</h1>
+            <h1 className="text-2xl font-semibold leading-tight">Poket School</h1>
             <p className="text-[10px] tracking-wide">Poket Media Sdn Bhd (1332289-X)</p>
           </div>
           <div className="text-right">
@@ -335,19 +335,19 @@ export default function TranscriptPage() {
           animate="visible"
           custom={3}
         >
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary mb-4 print:text-black print:text-sm print:tracking-wide">
+          <p className="text-[12px] font-medium text-primary mb-4 print:text-black print:text-sm print:tracking-wide">
             Course Records
           </p>
           <div className="bg-card border border-border rounded-3xl overflow-hidden card-glow print:rounded-none print:border-black">
             <table className="w-full text-sm print:text-[12px]">
               <thead className="bg-muted/50 print:bg-transparent print:border-b print:border-black">
                 <tr>
-                  <th className="text-left px-5 py-3 font-bold text-muted-foreground text-xs uppercase tracking-wide">Course</th>
-                  <th className="text-left px-4 py-3 font-bold text-muted-foreground text-xs uppercase tracking-wide">Subject</th>
-                  <th className="text-center px-4 py-3 font-bold text-muted-foreground text-xs uppercase tracking-wide">Grade</th>
-                  <th className="text-center px-4 py-3 font-bold text-muted-foreground text-xs uppercase tracking-wide">GPA</th>
-                  <th className="text-center px-4 py-3 font-bold text-muted-foreground text-xs uppercase tracking-wide">Progress</th>
-                  <th className="text-center px-4 py-3 font-bold text-muted-foreground text-xs uppercase tracking-wide">Status</th>
+                  <th className="text-left px-5 py-3 font-medium text-muted-foreground text-xs">Course</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Subject</th>
+                  <th className="text-center px-4 py-3 font-medium text-muted-foreground text-xs">Grade</th>
+                  <th className="text-center px-4 py-3 font-medium text-muted-foreground text-xs">GPA</th>
+                  <th className="text-center px-4 py-3 font-medium text-muted-foreground text-xs">Progress</th>
+                  <th className="text-center px-4 py-3 font-medium text-muted-foreground text-xs">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -363,12 +363,12 @@ export default function TranscriptPage() {
                     <td className="px-4 py-4 text-muted-foreground">{r.course.subject}</td>
                     <td className="px-4 py-4 text-center">
                       {r.avg !== null ? (
-                        <span className={`font-bold text-lg ${r.avg >= 70 ? 'text-success' : r.avg >= 60 ? 'text-[var(--ps-cyan-text)]' : 'text-[var(--ps-tile-ink)]'}`}>
+                        <span className={`font-semibold text-lg ${r.avg >= 70 ? 'text-success' : r.avg >= 60 ? 'text-[var(--ps-cyan-text)]' : 'text-[var(--ps-tile-ink)]'}`}>
                           {toLetterGrade(r.avg)} <span className="text-sm text-muted-foreground">({r.avg}%)</span>
                         </span>
                       ) : <span className="text-muted-foreground">—</span>}
                     </td>
-                    <td className="px-4 py-4 text-center font-bold text-foreground">{r.avg !== null ? r.gpa.toFixed(1) : '—'}</td>
+                    <td className="px-4 py-4 text-center font-semibold text-foreground">{r.avg !== null ? r.gpa.toFixed(1) : '—'}</td>
                     <td className="px-4 py-4 text-center">
                       <div className="flex items-center justify-center gap-2">
                         <div className="w-20 h-2 bg-muted rounded-full overflow-hidden print:hidden">
@@ -398,7 +398,7 @@ export default function TranscriptPage() {
 
       {/* Attendance + sign-off — print only */}
       <div className="hidden print:block mt-6 break-inside-avoid">
-        <h3 className="text-sm font-bold uppercase tracking-wide border-b border-black pb-1 mb-2">Attendance</h3>
+        <h3 className="text-sm font-medium border-b border-black pb-1 mb-2">Attendance</h3>
         {attendanceSummary.total === 0 ? (
           <p className="text-[12px]">No attendance was recorded for this period.</p>
         ) : (
@@ -411,7 +411,7 @@ export default function TranscriptPage() {
           </div>
         )}
 
-        <h3 className="text-sm font-bold uppercase tracking-wide border-b border-black pb-1 mt-5 mb-2">
+        <h3 className="text-sm font-medium border-b border-black pb-1 mt-5 mb-2">
           Teacher comments
         </h3>
         <div className="h-16 border border-black/40 rounded-sm" />

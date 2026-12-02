@@ -178,7 +178,7 @@ function MediaList({
     <div className="space-y-3">
       {items.map((item, index) => (
         <div key={`${label}-${index}`} className="rounded-xl border border-border p-3 space-y-2">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{label} {index + 1}</p>
+          <p className="text-[12px] font-medium text-muted-foreground">{label} {index + 1}</p>
           <Input value={item.src} onChange={(event) => patch(index, { src: event.target.value })} placeholder="Image URL" className="h-9 rounded-xl text-sm" />
           <label className="text-xs font-semibold px-3 py-2 rounded-xl border border-border cursor-pointer inline-block">
             {busy === index ? 'Uploading…' : 'Upload'}
@@ -215,7 +215,7 @@ function MediaList({
 
 function IntelligenceBadge({ value }: { value?: Intelligence }) {
   if (!value) return null;
-  return <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">{value}</p>;
+  return <p className="text-[12px] font-medium text-primary">{value}</p>;
 }
 
 export function VisualBlockView({ blocks }: { blocks: VisualBlock[] | undefined }) {
@@ -269,7 +269,7 @@ function VisualFigure({ block }: { block: VisualBlock }) {
     <figure className={`rounded-3xl border border-border bg-card overflow-hidden ${poster ? 'ring-1 ring-primary/20' : ''}`}>
       <div className="px-4 pt-4">
         <IntelligenceBadge value={block.intelligence} />
-        <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2">
+        <p className="text-[12px] font-medium text-muted-foreground mb-2">
           {poster ? 'Unit revision poster' : VISUAL_LABELS[block.kind]}
         </p>
       </div>

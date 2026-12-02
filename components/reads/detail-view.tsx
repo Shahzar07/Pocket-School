@@ -105,7 +105,7 @@ export function BookDetail({ bookId }: { bookId: string }) {
       <div className="grid items-start gap-8 lg:grid-cols-[280px_1fr]">
         <BookCover title={title} cover={book.cover} className="aspect-[2/3] w-full max-w-[280px] rounded-xl shadow-[var(--shadow-card-hover)]" />
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--ps-cyan-text)]">{book.genre} · {t('reads.detail.by')}</p>
+          <p className="text-[12px] font-medium text-[var(--ps-cyan-text)]">{book.genre} · {t('reads.detail.by')}</p>
           <h1 className="mt-2 font-heading text-[42px] leading-[0.98] tracking-[-0.04em] sm:text-[56px]">{title}</h1>
           <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground">{blurb}</p>
           <dl className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
@@ -114,11 +114,11 @@ export function BookDetail({ bookId }: { bookId: string }) {
             <div>{book.category === 'academic' ? t('reads.filter.academic') : book.category === 'childrens_stories' ? t('reads.filter.childrens') : t('reads.filter.general')}</div>
           </dl>
           <div className="mt-6 flex flex-wrap gap-2">
-            <Link href={`/reads/read/${book.id}?lang=${lang}`} className="inline-flex h-11 items-center rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] px-5 text-sm font-bold text-[var(--ps-cyan-ink)]">
+            <Link href={`/reads/read/${book.id}?lang=${lang}`} className="inline-flex h-11 items-center rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] px-5 text-sm font-semibold text-[var(--ps-cyan-ink)]">
               {access.allowed && access.source !== 'preview' ? t('reads.detail.read') : t('reads.detail.sample')}
             </Link>
             {book.priceUsd > 0 && !(access.allowed && access.source === 'owned') && (
-              <button type="button" disabled={buying} onClick={() => void checkout({ bookId: book.id })} className="inline-flex h-11 items-center rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] px-5 text-sm font-bold text-[var(--ps-cyan-ink)]">
+              <button type="button" disabled={buying} onClick={() => void checkout({ bookId: book.id })} className="inline-flex h-11 items-center rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] px-5 text-sm font-semibold text-[var(--ps-cyan-ink)]">
                 {t('reads.detail.buyNow')}
               </button>
             )}
@@ -154,7 +154,7 @@ export function BookDetail({ bookId }: { bookId: string }) {
             {licence.licensable && <span className="mt-2 block text-[12px] text-muted-foreground">{t('reads.detail.licence', { programme: licence.programme ?? book.genre })}</span>}
           </p>
           <div className="mt-5">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">{t('reads.detail.languages')}</p>
+            <p className="text-[12px] font-medium text-muted-foreground">{t('reads.detail.languages')}</p>
             <div className="mt-2 flex max-h-40 flex-wrap gap-2 overflow-y-auto">
               {LANGUAGES.map(language => (
                 <LangButton key={language.code} active={lang === language.code} onClick={() => setLang(language.code)}>
@@ -197,7 +197,7 @@ export function BookDetail({ bookId }: { bookId: string }) {
           )}
           {book.series.nextTitle && (
             <div className="mt-4 rounded-2xl border border-dashed border-border p-4">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--ps-cyan-text)]">{t('reads.detail.coming')}</p>
+              <p className="text-[12px] font-medium text-[var(--ps-cyan-text)]">{t('reads.detail.coming')}</p>
               <p className="mt-1 font-semibold">{book.series.nextTitle}</p>
               <p className="mt-1 text-sm text-muted-foreground">{book.series.nextBlurb}</p>
             </div>

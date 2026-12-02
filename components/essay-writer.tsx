@@ -196,35 +196,35 @@ export function EssayWriter({ purpose }: { purpose: string }) {
 
   return (
     <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-4">
-      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">ET AI Essay Writer</p>
+      <p className="text-[12px] font-medium text-primary">ET AI Essay Writer</p>
       <h1 className="font-heading text-4xl tracking-tight">Write, then let ET AI mark it</h1>
       <p className="text-sm text-muted-foreground">{purpose}</p>
       <div data-essay-setup="1" className="grid gap-3 sm:grid-cols-2">
         <div className="block space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ps-cyan-text)]">{essayCopy.level}</span>
+          <span className="text-[12px] font-medium text-[var(--ps-cyan-text)]">{essayCopy.level}</span>
           <LevelMenu ariaLabel={essayCopy.level} value={level} onChange={(next) => onLevel(toEssayLevelId(next))} />
         </div>
         <label className="block space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ps-cyan-text)]">{essayCopy.writingType}</span>
+          <span className="text-[12px] font-medium text-[var(--ps-cyan-text)]">{essayCopy.writingType}</span>
           <select aria-label={essayCopy.writingType} data-essay-type={writingType} value={writingType} onChange={(event) => { setWritingType(event.target.value); setResult(null); }} className={control}>
             {types.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
           </select>
         </label>
         <label className="block space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ps-cyan-text)]">{essayCopy.subject}</span>
+          <span className="text-[12px] font-medium text-[var(--ps-cyan-text)]">{essayCopy.subject}</span>
           <input aria-label={essayCopy.subject} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder={essayCopy.subjectPlaceholder} className={control} />
         </label>
         <label className="block space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ps-cyan-text)]">{essayCopy.board}</span>
+          <span className="text-[12px] font-medium text-[var(--ps-cyan-text)]">{essayCopy.board}</span>
           <input aria-label={essayCopy.board} value={board} onChange={(event) => setBoard(event.target.value)} placeholder={essayCopy.boardPlaceholder} className={control} />
         </label>
         <label className="block space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ps-cyan-text)]">{essayCopy.words}</span>
+          <span className="text-[12px] font-medium text-[var(--ps-cyan-text)]">{essayCopy.words}</span>
           <input aria-label={essayCopy.words} type="number" min={1} max={20000} value={wordTarget} onChange={(event) => { setWordTouched(true); setWordTarget(Math.max(1, Math.min(20_000, Number(event.target.value) || 1))); }} className={control} />
         </label>
         {referencingApplies(level) && (
           <label className="block space-y-1">
-            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ps-cyan-text)]">{essayCopy.referencing}</span>
+            <span className="text-[12px] font-medium text-[var(--ps-cyan-text)]">{essayCopy.referencing}</span>
             <select aria-label={essayCopy.referencing} value={referencing} onChange={(event) => setReferencing(event.target.value)} className={control}>
               <option value="">{essayCopy.referencingPlaceholder}</option>
               {REFERENCING_STYLES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
@@ -233,7 +233,7 @@ export function EssayWriter({ purpose }: { purpose: string }) {
         )}
         {scaleFamily(level) === 'degree' && (
           <div className="sm:col-span-2 space-y-1">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ps-cyan-text)]">{essayCopy.degreeStyle}</p>
+            <p className="text-[12px] font-medium text-[var(--ps-cyan-text)]">{essayCopy.degreeStyle}</p>
             <div className="flex flex-wrap gap-2">
               <button type="button" aria-pressed={degreeStyle === 'uk'} onClick={() => chooseDegree('uk')} className={`min-h-11 px-4 rounded-full text-sm font-semibold ${degreeStyle === 'uk' ? 'bg-[var(--ps-cyan)] text-[var(--ps-cyan-ink)]' : 'border border-border text-foreground'}`}>
                 {essayCopy.uk}
@@ -245,7 +245,7 @@ export function EssayWriter({ purpose }: { purpose: string }) {
           </div>
         )}
         <label className="block space-y-1 sm:col-span-2">
-          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ps-cyan-text)]">{essayCopy.rubric}</span>
+          <span className="text-[12px] font-medium text-[var(--ps-cyan-text)]">{essayCopy.rubric}</span>
           <textarea aria-label={essayCopy.rubric} value={rubric} onChange={(event) => setRubric(event.target.value)} rows={3} placeholder={essayCopy.rubricPlaceholder} className="w-full rounded-xl border border-border bg-background p-3 text-sm text-foreground" />
           <input aria-label={essayCopy.rubricFile} type="file" accept=".txt,.md,.csv,text/plain" className="text-sm text-muted-foreground" onChange={(event) => {
             const file = event.target.files?.[0];
@@ -258,13 +258,13 @@ export function EssayWriter({ purpose }: { purpose: string }) {
       <input aria-label="Essay task" value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="What should the essay answer?" className={control} />
       <textarea aria-label="Essay" value={essay} onChange={(event) => setEssay(event.target.value)} rows={14} placeholder="Write the essay here." className="w-full rounded-2xl border border-border bg-background p-4 text-sm leading-relaxed text-foreground" />
       <p aria-live="polite" data-essay-words={words} className="text-xs text-right text-muted-foreground">{essayCopy.wordCounter(words, wordTarget)}</p>
-      <button type="button" disabled={busy} onClick={() => void grade()} className="h-11 px-5 rounded-full bg-foreground text-background text-sm font-bold">
+      <button type="button" disabled={busy} onClick={() => void grade()} className="h-11 px-5 rounded-full bg-foreground text-background text-sm font-semibold">
         {busy ? essayCopy.reading : essayCopy.mark}
       </button>
       {error && <p className="text-sm text-[var(--ps-tile-ink)]">{error}</p>}
       {result && (
         <div data-essay-result="1" data-essay-scale={result.scaleId} data-essay-band={result.bandId} className="rounded-2xl border border-border bg-card p-4 space-y-4">
-          <p data-essay-estimate className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--ps-cyan-text)]">{result.estimateLabel}</p>
+          <p data-essay-estimate className="text-[12px] font-medium text-[var(--ps-cyan-text)]">{result.estimateLabel}</p>
           <div className="flex flex-wrap items-end gap-4">
             <p data-essay-headline className="font-heading text-4xl tracking-tight text-foreground">{result.headline}</p>
             {result.showsPercentage && result.percentage != null && (

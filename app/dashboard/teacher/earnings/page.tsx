@@ -69,13 +69,13 @@ export default function EarningsPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 pb-12">
-      <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-success">Earnings</p>
+      <p className="text-[12px] font-medium text-success">Earnings</p>
       <h1 className="font-heading text-4xl">Course sales</h1>
       <p className="text-muted-foreground text-sm">Sales recorded here. Payouts go to a Stripe Connect account. With no secret key, Connect stays in sandbox and nothing is sent to a bank.</p>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          className="h-11 px-5 rounded-full bg-primary text-primary-foreground text-sm font-bold"
+          className="h-11 px-5 rounded-full bg-primary text-primary-foreground text-sm font-semibold"
           onClick={() => void authedFetch('/api/payments/connect', { method: 'POST', body: '{}' }).then((data) => {
             if (typeof data.url === 'string') window.location.assign(data.url);
             else setNotice(typeof data.message === 'string' ? data.message : 'Payout account updated.');
@@ -111,11 +111,11 @@ export default function EarningsPage() {
       <div className="grid sm:grid-cols-2 gap-4">
         <div className="rounded-3xl border border-border bg-card p-6">
           <p className="text-sm text-muted-foreground">Paid sales</p>
-          <p className="text-3xl font-bold">{formatMoney(paid)}</p>
+          <p className="text-3xl font-semibold">{formatMoney(paid)}</p>
         </div>
         <div className="rounded-3xl border border-border bg-card p-6">
           <p className="text-sm text-muted-foreground">Paid invoices</p>
-          <p className="text-3xl font-bold">{count}</p>
+          <p className="text-3xl font-semibold">{count}</p>
         </div>
       </div>
       <section className="rounded-3xl border border-border bg-card p-5" data-earnings-detail="yes">

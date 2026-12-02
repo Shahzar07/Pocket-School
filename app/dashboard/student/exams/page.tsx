@@ -187,7 +187,7 @@ export default function StudentExamsPage() {
       <div className="bg-card border border-border rounded-3xl p-8 text-center max-w-md w-full card-glow">
         <p className="font-heading text-xl text-foreground mb-2">Couldn&apos;t load this page.</p>
         <p className="text-sm text-muted-foreground mb-6 break-words">{error}</p>
-        <Button onClick={load} className="rounded-full h-11 px-6 font-bold">Retry</Button>
+        <Button onClick={load} className="rounded-full h-11 px-6 font-semibold">Retry</Button>
       </div>
     </div>
   );
@@ -203,12 +203,12 @@ export default function StudentExamsPage() {
           className="flex items-center justify-between"
         >
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">EXAM IN PROGRESS</p>
+            <p className="text-[12px] font-medium text-primary">EXAM IN PROGRESS</p>
             <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight mt-1.5">{activeExam.title}</h1>
             <div className="mt-3"><IntegrityNotice /></div>
           </div>
           {timeLeft !== null && (
-            <div className={`flex items-center gap-2 font-bold text-lg px-5 py-2.5 rounded-full ${timeLeft < 60 ? 'bg-[var(--ps-tile-wash)] text-[var(--ps-tile-ink)]' : 'bg-primary/10 text-primary'}`}>
+            <div className={`flex items-center gap-2 font-semibold text-lg px-5 py-2.5 rounded-full ${timeLeft < 60 ? 'bg-[var(--ps-tile-wash)] text-[var(--ps-tile-ink)]' : 'bg-primary/10 text-primary'}`}>
               <Clock className="w-5 h-5" />{formatTime(timeLeft)}
             </div>
           )}
@@ -273,7 +273,7 @@ export default function StudentExamsPage() {
           <Button
             onClick={handleSubmit}
             disabled={submitting}
-            className="rounded-full h-12 font-bold bg-primary text-primary-foreground w-full gap-2 hover:opacity-90 transition-opacity"
+            className="rounded-full h-12 font-semibold bg-primary text-primary-foreground w-full gap-2 hover:opacity-90 transition-opacity"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
             {submitting ? 'Grading...' : 'Submit Exam'}
@@ -291,7 +291,7 @@ export default function StudentExamsPage() {
     <div className="max-w-6xl mx-auto px-0 sm:px-2 pb-12 space-y-10">
       {/* Page Header */}
       <motion.div variants={fadeUp} initial="hidden" animate="visible">
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">ASSESSMENTS</p>
+        <p className="text-[12px] font-medium text-primary">ASSESSMENTS</p>
         <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight mt-1.5">
           <span className="gradient-text italic">Exams</span>
         </h1>
@@ -318,7 +318,7 @@ export default function StudentExamsPage() {
       {pending.length > 0 && (
         <section className="space-y-4">
           <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={1}>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Available ({pending.length})</p>
+            <p className="text-[12px] font-medium text-primary">Available ({pending.length})</p>
             <h2 className="font-heading text-3xl text-foreground mt-1.5">Ready to Take</h2>
           </motion.div>
           <div className="space-y-3">
@@ -338,7 +338,7 @@ export default function StudentExamsPage() {
                     <PenSquare className="w-5 h-5 text-primary-foreground" />
                   </div>
                   <div>
-                    <p className="font-bold text-foreground">{item.exam.title}</p>
+                    <p className="font-semibold text-foreground">{item.exam.title}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">
                       {item.exam.questions.length} questions · {item.exam.timeLimit ? `${item.exam.timeLimit} min` : 'No time limit'} · Pass: {item.exam.passingScore}%
                     </p>
@@ -354,14 +354,14 @@ export default function StudentExamsPage() {
                 {availability.available ? (
                   <Button
                     onClick={() => startExam(item.exam)}
-                    className="rounded-full h-11 px-5 font-bold bg-primary text-primary-foreground hover:opacity-90 transition-opacity gap-2 shrink-0"
+                    className="rounded-full h-11 px-5 font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity gap-2 shrink-0"
                   >
                     Start <ChevronRight className="w-4 h-4" />
                   </Button>
                 ) : (
                   <Button
                     disabled
-                    className="rounded-full h-11 px-5 font-bold gap-2 shrink-0"
+                    className="rounded-full h-11 px-5 font-semibold gap-2 shrink-0"
                     variant="outline"
                   >
                     <Clock className="w-4 h-4" /> {availability.reason}
@@ -378,7 +378,7 @@ export default function StudentExamsPage() {
       {completed.length > 0 && (
         <section className="space-y-4">
           <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={1}>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Completed ({completed.length})</p>
+            <p className="text-[12px] font-medium text-primary">Completed ({completed.length})</p>
             <h2 className="font-heading text-3xl text-foreground mt-1.5">Past Results</h2>
           </motion.div>
           <div className="space-y-3">

@@ -123,20 +123,19 @@ export function SiteHeader() {
             <PoketWordmark />
           </Link>
           <nav className={styles.desktopNav} aria-label={t("header.mainNav")}>
-              <Link href="/">{t("header.home")}</Link>
-              <Link href="/courses">{t("header.courses")}</Link>
-              <Link href="/ai-studio">{t("header.aiStudio")}</Link>
-              <Link href="/pricing">{t("header.pricing")}</Link>
+              <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>{t("header.home")}</Link>
+              <Link href="/courses" aria-current={pathname.startsWith("/courses") ? "page" : undefined}>{t("header.courses")}</Link>
+              <Link href="/ai-studio" aria-current={pathname.startsWith("/ai-studio") ? "page" : undefined}>{t("header.aiStudio")}</Link>
+              <Link href="/pricing" aria-current={pathname.startsWith("/pricing") ? "page" : undefined}>{t("header.pricing")}</Link>
               <details className={styles.moreMenu}>
                 <summary>{t("header.more")}</summary>
                 <div className={styles.morePanel}>
                   <Link href="/dashboard/studio/exam-prep">{t("header.examPrep")}</Link>
                   <Link href="/ai-teachers">{t("header.aiTeachers")}</Link>
                   <Link href="/reads">{t("nav.books")}</Link>
-                  <Link href="/pricing">{t("header.pricing")}</Link>
                   <Link href="/blog" aria-current={pathname.startsWith("/blog") ? "page" : undefined}>{t("header.blog")}</Link>
                   <Link href="/institutions/register">{t("header.forSchools")}</Link>
-                  <p className="mt-3 text-[13px] font-normal text-[#626976]">{t("header.programmes")}</p>
+                  <p className="mt-3 text-[13px] font-normal text-muted-foreground">{t("header.programmes")}</p>
                   {MARKET_LINKS.map((item) => (
                     <Link key={item.href} href={item.href}>{item.label}</Link>
                   ))}
@@ -144,8 +143,9 @@ export function SiteHeader() {
               </details>
           </nav>
           <div className={styles.headerTools}>
-            <LanguageSwitcher tone="default" />
-            <CurrencySwitcher tone="default" />
+            <LanguageSwitcher tone="default" dense />
+            {/* Prices only show on these pages, so the currency only matters here. */}
+            {pathname.startsWith("/pricing") || pathname.startsWith("/courses") ? <CurrencySwitcher tone="default" /> : null}
             <ThemeToggle />
           </div>
           {!user && (
@@ -197,8 +197,8 @@ export function SiteHeader() {
         )}
       </header>
       {/* The header is fixed, so non-landing pages need a spacer the height
-          of the scrolled bar: 16px padding, ~44px content, 16px padding. */}
-      {!isLanding && <div className="h-24" aria-hidden />}
+          of the 64px bar. */}
+      {!isLanding && <div className="h-16" aria-hidden />}
     </>
   );
 }

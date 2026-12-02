@@ -359,7 +359,7 @@ export default function MathsTutorPage() {
 
                   <div className="grid sm:grid-cols-2 gap-3 mb-4">
                     <button onClick={() => cameraRef.current?.click()}
-                      className="group rounded-2xl border border-border bg-gradient-to-br from-primary/10 to-transparent p-4 text-left hover:border-primary/50 transition-colors">
+                      className="group rounded-2xl border border-border bg-card p-4 text-left hover:border-primary/50 transition-colors">
                       <span className="w-10 h-10 rounded-xl bg-primary text-primary-foreground grid place-items-center mb-3 group-hover:scale-105 transition-transform"><Camera className="w-5 h-5" /></span>
                       <p className="font-semibold text-foreground">Scan a problem</p>
                       <p className="text-[13px] text-muted-foreground">Take a photo — printed or handwritten.</p>
@@ -372,7 +372,7 @@ export default function MathsTutorPage() {
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-3 my-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                  <div className="flex items-center gap-3 my-4 text-[12px] font-medium text-muted-foreground">
                     <span className="h-px flex-1 bg-border" /> or type it <span className="h-px flex-1 bg-border" />
                   </div>
 
@@ -423,7 +423,7 @@ export default function MathsTutorPage() {
                     {readChoices.map((c, i) => (
                       <button key={i} onClick={() => { setProblem(c); setPhase('input'); }}
                         className="w-full text-left rounded-xl border border-border p-3.5 hover:border-primary/50 hover:bg-primary/5 transition-colors flex items-start gap-3">
-                        <span className="w-6 h-6 rounded-full bg-muted text-[12px] font-bold grid place-items-center shrink-0">{i + 1}</span>
+                        <span className="w-6 h-6 rounded-full bg-muted text-[12px] font-semibold grid place-items-center shrink-0">{i + 1}</span>
                         <span className="prose prose-sm max-w-none [&_p]:my-0"><MathMarkdown>{c}</MathMarkdown></span>
                       </button>
                     ))}
@@ -462,7 +462,7 @@ export default function MathsTutorPage() {
                 {/* Problem */}
                 <Panel>
                   <div className="flex flex-wrap items-center gap-2 mb-3">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">{sol.topic}</span>
+                    <span className="text-[12px] font-medium text-primary">{sol.topic}</span>
                     {sol.level && <span className="text-[11px] text-muted-foreground">· {sol.level}</span>}
                     <span className="ml-auto"><Segmented
                       options={[{ id: 'guide', label: 'Guided' }, { id: 'solve', label: 'Worked solution' }] as const}
@@ -516,7 +516,7 @@ export default function MathsTutorPage() {
                         <motion.li key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
                           className="rounded-2xl border border-border p-4">
                           <div className="flex items-start gap-3">
-                            <span className="w-7 h-7 rounded-full bg-primary text-primary-foreground text-[13px] font-bold grid place-items-center shrink-0">{i + 1}</span>
+                            <span className="w-7 h-7 rounded-full bg-primary text-primary-foreground text-[13px] font-semibold grid place-items-center shrink-0">{i + 1}</span>
                             <div className="min-w-0 flex-1">
                               <p className="font-semibold text-foreground">{st.title}</p>
                               <div className="text-[14px] text-muted-foreground leading-relaxed [&_p]:my-1"><MathMarkdown>{st.explanation}</MathMarkdown></div>
@@ -539,7 +539,7 @@ export default function MathsTutorPage() {
                       </div>
                     ) : (
                       <div className="mt-4 rounded-2xl bg-success/15 border border-success/40 p-4">
-                        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-success mb-1">Final answer</p>
+                        <p className="text-[12px] font-medium text-success mb-1">Final answer</p>
                         <div className="text-[18px] text-success overflow-x-auto [&_p]:my-0"><MathMarkdown>{sol.finalAnswer}</MathMarkdown></div>
                       </div>
                     )}
@@ -571,7 +571,7 @@ export default function MathsTutorPage() {
 
                   {celebrate && (
                     <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}
-                      className="mt-4 rounded-2xl bg-gradient-to-r from-success to-primary/10 border border-success/40 p-4 flex flex-wrap items-center gap-3">
+                      className="mt-4 rounded-2xl bg-[var(--ps-good)] border border-success/40 p-4 flex flex-wrap items-center gap-3">
                       <span className="text-2xl">🎉</span>
                       <div className="flex-1 min-w-[180px]">
                         <p className="font-semibold text-success">Solved it — nicely done.</p>
@@ -656,7 +656,7 @@ export default function MathsTutorPage() {
               </div>
               {session.solved || showAnswer ? (
                 <div className="rounded-xl bg-success/15 border border-success/40 p-3">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-success mb-1">Final answer</p>
+                  <p className="text-[12px] font-medium text-success mb-1">Final answer</p>
                   <div className="text-[16px] overflow-x-auto [&_p]:my-0"><MathMarkdown>{sol.finalAnswer}</MathMarkdown></div>
                 </div>
               ) : (
@@ -750,7 +750,7 @@ export default function MathsTutorPage() {
 }
 
 function EtAvatar() {
-  return <span className="h-7 px-1.5 rounded-full bg-primary text-primary-foreground text-[9px] font-bold inline-flex items-center justify-center shrink-0 tracking-tight mt-0.5">ET AI</span>;
+  return <span className="h-7 px-1.5 rounded-full bg-primary text-primary-foreground text-[9px] font-semibold inline-flex items-center justify-center shrink-0 tracking-tight mt-0.5">ET AI</span>;
 }
 
 function TypingDots() {
@@ -778,7 +778,7 @@ function Bubble({ m }: { m: MathMessage }) {
       <EtAvatar />
       <div className="max-w-[85%] rounded-2xl rounded-tl-md bg-primary/[0.06] border border-primary/15 px-4 py-2.5 text-[14px]">
         {v && (
-          <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border mb-1.5 ${v.cls}`}>
+          <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border mb-1.5 ${v.cls}`}>
             <v.icon className="w-3 h-3" /> {v.label}
           </span>
         )}

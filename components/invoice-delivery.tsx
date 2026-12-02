@@ -84,7 +84,7 @@ export function InvoiceDelivery({
           {error && <p className="text-sm text-[var(--ps-tile-ink)]">{error}</p>}
           <div className="flex gap-2">
             <button type="button" className="h-10 px-4 rounded-full border border-border text-sm font-semibold" onClick={download}>Download PDF</button>
-            <button type="button" disabled={busy || smtpConfigured === false} className="h-10 px-4 rounded-full bg-foreground text-background text-sm font-bold" onClick={() => void send()}>
+            <button type="button" disabled={busy || smtpConfigured === false} className="h-10 px-4 rounded-full bg-foreground text-background text-sm font-semibold" onClick={() => void send()}>
               {busy ? 'Sending…' : 'Send'}
             </button>
           </div>

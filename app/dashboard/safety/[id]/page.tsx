@@ -87,14 +87,14 @@ export default function SafetyNoticePage() {
           <p className="text-sm">{notice.location ? 'A location was shared once.' : 'Location was not shared.'}</p>
           <p className="text-sm">{notice.parentsExcluded ? 'Parents were not notified.' : 'Linked parents were included.'}</p>
           {notice.flagged ? <p className="text-sm">Flagged for staff: {notice.flagReason || 'review'}.</p> : null}
-          {notice.canAck ? <button type="button" className="min-h-12 rounded-xl bg-primary text-primary-foreground font-bold" onClick={() => void ack()}>I have seen this</button> : null}
-          {notice.canMarkFalse ? <button type="button" className="min-h-12 rounded-xl border font-bold" onClick={() => void markFalse()}>Mark as a false trigger</button> : null}
+          {notice.canAck ? <button type="button" className="min-h-12 rounded-xl bg-primary text-primary-foreground font-semibold" onClick={() => void ack()}>I have seen this</button> : null}
+          {notice.canMarkFalse ? <button type="button" className="min-h-12 rounded-xl border font-semibold" onClick={() => void markFalse()}>Mark as a false trigger</button> : null}
           {notice.canGrantSchoolConsent ? (
-            <button type="button" className="min-h-12 rounded-xl border font-bold" onClick={() => void grantConsent()}>I agree this school may be told. The student&apos;s name stays off the notice.</button>
+            <button type="button" className="min-h-12 rounded-xl border font-semibold" onClick={() => void grantConsent()}>I agree this school may be told. The student&apos;s name stays off the notice.</button>
           ) : null}
           {notice.canDecideFamily ? (
             <form className="grid gap-2" onSubmit={event => { event.preventDefault(); void family(); }}>
-              <h2 className="font-bold">Family contact decision</h2>
+              <h2 className="font-semibold">Family contact decision</h2>
               <label className="grid gap-1 text-sm font-semibold">Decision
                 <select className="min-h-12 rounded-xl border px-3" value={contact} onChange={event => setContact(event.target.value as 'now' | 'later' | 'not_now')} aria-label="Family contact decision">
                   <option value="not_now">Not now</option>
@@ -108,7 +108,7 @@ export default function SafetyNoticePage() {
               <label className="grid gap-1 text-sm font-semibold">Reason
                 <textarea className="min-h-24 rounded-xl border p-3" value={reason} onChange={event => setReason(event.target.value)} aria-label="Reason for the family decision" />
               </label>
-              <button type="submit" className="min-h-12 rounded-xl bg-primary text-primary-foreground font-bold">Save decision</button>
+              <button type="submit" className="min-h-12 rounded-xl bg-primary text-primary-foreground font-semibold">Save decision</button>
             </form>
           ) : null}
         </section>

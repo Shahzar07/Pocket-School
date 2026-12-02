@@ -384,7 +384,7 @@ export function SnapScreen({
             <div className="space-y-2">
               <p className="font-semibold">{result.answer}</p>
               {result.steps.map((step) => <p key={step} className="text-sm text-muted-foreground">{step}</p>)}
-              <p className="text-[12px] font-semibold uppercase tracking-wide text-primary">Similar</p>
+              <p className="text-[12px] font-medium text-primary">Similar</p>
               {result.similar.map((item) => <p key={item} className="text-sm">{item}</p>)}
             </div>
           )}

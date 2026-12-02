@@ -76,7 +76,7 @@ export default function ExamPrepListPage() {
           </div>
           {past.length > 0 && (
             <>
-              <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-muted-foreground pt-4">Past exams</p>
+              <p className="text-[12px] font-medium text-muted-foreground pt-4">Past exams</p>
               <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 opacity-80">
                 {past.map((p, i) => <PrepCard key={p.id} prep={p} index={i} />)}
               </div>
@@ -112,10 +112,10 @@ function PrepCard({ prep, index }: { prep: ExamPrep; index: number }) {
       <Link href={`/dashboard/studio/exam-prep/${prep.id}`} className="block group bg-card border border-border rounded-2xl shadow-[var(--shadow-card)] p-5 hover:border-primary/40 transition-colors">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary truncate">{prep.subject || 'Exam'}</p>
+            <p className="text-[12px] font-medium text-primary truncate">{prep.subject || 'Exam'}</p>
             <p className="font-heading text-[20px] leading-tight text-foreground mt-1 line-clamp-2">{prep.title}</p>
           </div>
-          <span className={`shrink-0 text-[12px] font-bold px-2.5 py-1 rounded-full ${left < 0 ? 'bg-muted text-muted-foreground' : left <= 3 ? 'bg-[var(--ps-tile-wash)] text-[var(--ps-tile-ink)]' : 'bg-primary/10 text-primary'}`}>
+          <span className={`shrink-0 text-[12px] font-semibold px-2.5 py-1 rounded-full ${left < 0 ? 'bg-muted text-muted-foreground' : left <= 3 ? 'bg-[var(--ps-tile-wash)] text-[var(--ps-tile-ink)]' : 'bg-primary/10 text-primary'}`}>
             {left < 0 ? 'Done' : left === 0 ? 'Today' : `${left}d`}
           </span>
         </div>
@@ -126,7 +126,7 @@ function PrepCard({ prep, index }: { prep: ExamPrep; index: number }) {
           </div>
           <div className="relative h-2 rounded-full bg-muted">
             <div className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${mastery}%` }} />
-            <span className="absolute -top-1 w-0.5 h-4 bg-[#096ab7] rounded" style={{ left: `${prep.targetScore}%` }} />
+            <span className="absolute -top-1 w-0.5 h-4 bg-primary rounded" style={{ left: `${prep.targetScore}%` }} />
           </div>
         </div>
         <div className="mt-4 flex items-center gap-4 text-[13px]">

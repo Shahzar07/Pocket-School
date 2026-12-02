@@ -42,7 +42,7 @@ export function ModePreview({
           <button
             type="button"
             aria-label="Account menu"
-            className="grid h-9 w-9 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground"
+            className="grid h-9 w-9 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
             onClick={() => setOpen(value => !value)}
           >
             S
@@ -68,7 +68,7 @@ export function ModePreview({
       <main className="mx-auto max-w-3xl space-y-6 px-6 py-8">
         {mode === 'student' && (
           <section data-learner-shelf className="space-y-4">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Learning</p>
+            <p className="text-[12px] font-medium text-muted-foreground">Learning</p>
             <h1 className="font-heading text-4xl">Your learning space</h1>
             <p className="text-sm text-muted-foreground">Your courses, progress, certificates, and Sparks. Classes you teach and children you monitor stay in the other views.</p>
             <article data-enrollment className="rounded-3xl border border-border bg-card p-5">
@@ -105,14 +105,14 @@ export function ModePreview({
                   <input type="checkbox" className="mt-1" checked={accepted} onChange={event => setAccepted(event.target.checked)} />
                   <span>I understand a marketplace course stays in review until Poket School publishes it.</span>
                 </label>
-                <button type="submit" className="h-10 rounded-full bg-[#11131b] px-4 text-sm font-semibold text-white">Become an instructor</button>
+                <button type="submit" className="h-10 rounded-full bg-foreground px-4 text-sm font-semibold text-background">Become an instructor</button>
               </form>
             )}
           </section>
         )}
         {mode === 'teacher' && (
           <section data-teaching-shelf className="space-y-4">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Teaching</p>
+            <p className="text-[12px] font-medium text-muted-foreground">Teaching</p>
             <h1 className="font-heading text-4xl">Classes you teach</h1>
             <p className="text-sm text-muted-foreground">Your own courses, certificates, and Sparks stay in Learning.</p>
             <article className="rounded-3xl border border-border bg-card p-5">
@@ -123,7 +123,7 @@ export function ModePreview({
         )}
         {mode === 'parent' && (
           <section data-parent-shelf className="space-y-4">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Parent view</p>
+            <p className="text-[12px] font-medium text-muted-foreground">Parent view</p>
             <h1 className="font-heading text-4xl">Children you monitor</h1>
             <p className="text-sm text-muted-foreground">Your own courses, certificates, and Sparks stay in Learning.</p>
             <article className="rounded-3xl border border-border bg-card p-5">

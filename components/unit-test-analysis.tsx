@@ -14,7 +14,7 @@ export function UnitTestAnalysis({ attempts }: { attempts: UnitQuizAttempt[] }) 
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground border-b border-border">
+          <tr className="text-left text-[12px] font-medium text-muted-foreground border-b border-border">
             <th className="py-2 pr-3">Version</th>
             <th className="py-2 pr-3">Question</th>
             <th className="py-2 pr-3">Bloom</th>

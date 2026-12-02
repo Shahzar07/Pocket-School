@@ -203,7 +203,7 @@ export default function InstitutionAcademyPage() {
         <Label>CSV</Label>
         <textarea className="w-full min-h-28 rounded-xl border border-border p-3 text-sm" value={csv} onChange={event => setCsv(event.target.value)} />
         <Button onClick={() => void invite()} className="rounded-full">Save invites and copy the email</Button>
-        {joinCode && <p className="text-sm">Join code <span className="font-mono font-bold">{joinCode}</span>. Sending the mail through a provider is still done by copying this message.</p>}
+        {joinCode && <p className="text-sm">Join code <span className="font-mono font-semibold">{joinCode}</span>. Sending the mail through a provider is still done by copying this message.</p>}
       </section>
 
       <section className="rounded-3xl border border-border p-5 space-y-3">

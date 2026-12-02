@@ -18,7 +18,7 @@ test('timetable panels that are white in light mode have a dark ink surface', ()
     const source = readFileSync(file, 'utf8');
     for (const line of source.split('\n')) {
       if (!line.includes('bg-white')) continue;
-      assert.match(line, /dark:bg-\[#(0B1417|122226)\]/, line.trim());
+      assert.match(line, /dark:bg-(\[#(0B1417|122226)\]|background|card)/, line.trim());
     }
   }
 });

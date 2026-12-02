@@ -45,7 +45,7 @@ export function AmberJoin({ code, country }: { code: string; country: string }) 
       <label className="grid gap-1 text-sm font-semibold" style={{ color: BRAND.blueDeep }}>State or city
         <input className="h-12 rounded-xl border bg-white px-3 text-sm" style={{ color: BRAND.ink, borderColor: BRAND.blueDeep }} value={state} onChange={event => setState(event.target.value)} aria-label="State or city" />
       </label>
-      <button type="button" disabled={busy} onClick={() => void join()} className="min-h-12 rounded-xl px-4 text-base font-bold" style={{ background: BRAND.cyan, color: BRAND.ink, border: `1px solid ${BRAND.blueDeep}` }}>
+      <button type="button" disabled={busy} onClick={() => void join()} className="min-h-12 rounded-xl px-4 text-base font-semibold" style={{ background: BRAND.cyan, color: BRAND.ink, border: `1px solid ${BRAND.blueDeep}` }}>
         {AMBER_JOIN_CTA}
       </button>
       {code ? <p className="text-sm">Referral code {code}</p> : null}

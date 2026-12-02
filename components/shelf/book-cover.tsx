@@ -29,7 +29,7 @@ export function BookCover({
       />
       <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/35 to-transparent" aria-hidden />
       <div className="relative flex h-full flex-col justify-between p-3.5 text-left">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.18em]" style={{ color: cover.accent }}>{kicker}</p>
+        <p className="text-[12px] font-medium" style={{ color: cover.accent }}>{kicker}</p>
         <p className="font-heading text-[15px] leading-tight text-white sm:text-[17px]">{title}</p>
       </div>
     </div>

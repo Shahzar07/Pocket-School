@@ -542,3 +542,13 @@
 :global(.dark) .headerFlow .headerSign,:global(.dark) .headerFlow .menuButton{color:#626976;background:transparent}
 @media(min-width:1001px){.footerGrid{grid-template-columns:1.5fr repeat(5,minmax(0,1fr));gap:24px}}
 @media(min-width:801px) and (max-width:1000px){.footerGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Header, final pass: one quiet bar. Links 14px, controls 32px, one dark action. */
+.headerInner {max-width:1200px;gap:24px}
+.desktopNav {gap:4px}
+.desktopNav > a,.desktopNav > details > summary,.scrolled .desktopNav > a,.scrolled .desktopNav > details > summary {display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:8px;font-size:14px;font-weight:450;color:var(--muted-foreground);text-decoration:none;transition:color .15s,background-color .15s}
+.desktopNav > a:hover,.desktopNav > details > summary:hover {color:var(--foreground);background:color-mix(in srgb,var(--foreground) 5%,transparent);text-decoration:none}
+.desktopNav > a[aria-current="page"] {color:var(--foreground)}
+.headerSign {height:32px;padding:0 10px;font-size:14px;color:var(--foreground)}
+.headerCta {height:32px;border-radius:8px;font-size:14px;padding:0 14px}
+.headerCta:hover {opacity:.9}
+.header a:focus-visible,.header button:focus-visible {outline:2px solid var(--ring);outline-offset:2px}

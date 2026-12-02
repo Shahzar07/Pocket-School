@@ -82,7 +82,7 @@ export function RoleChecklist({ role }: { role: ChecklistRole }) {
     <section className="mb-4 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-card)]" aria-label="Getting started">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">First visit</p>
+          <p className="text-[12px] font-medium text-primary">First visit</p>
           <h2 className="font-heading text-xl text-foreground mt-1">Your first steps</h2>
           {firstOpen && (
             <p className="mt-1 text-[13px] text-muted-foreground" role="note">{firstOpen.hint}</p>

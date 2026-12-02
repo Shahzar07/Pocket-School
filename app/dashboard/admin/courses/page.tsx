@@ -150,8 +150,8 @@ export default function AdminCourseMgmt() {
         className="pt-2 flex flex-col lg:flex-row lg:items-end justify-between gap-6"
       >
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--ps-tile-ink)] flex items-center gap-2">
-            <span className="w-5 h-px bg-[#096ab7] inline-block" /> Course management
+          <p className="text-[12px] font-medium text-[var(--ps-tile-ink)] flex items-center gap-2">
+            <span className="w-5 h-px bg-primary inline-block" /> Course management
           </p>
           <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight mt-3">
             All <span className="gradient-text italic">courses</span>
@@ -167,7 +167,7 @@ export default function AdminCourseMgmt() {
             Seed catalogue
           </Button>
           <Button onClick={onCreate}
-            className="rounded-full h-11 px-5 gap-2 font-bold bg-gradient-to-r from-[#096ab7] to-[#d9efff] hover:opacity-90 text-white"
+            className="rounded-full h-11 px-5 gap-2 font-semibold bg-primary hover:opacity-90 text-white"
           >
             <Plus className="w-4 h-4" /> New Product
           </Button>
@@ -180,7 +180,7 @@ export default function AdminCourseMgmt() {
           { label: 'All Courses', value: courses.length, icon: BookOpen, accent: 'text-primary', bar: 'bg-primary' },
           { label: 'Pending', value: pendingCourses.length, icon: Clock, accent: 'text-[var(--ps-cyan-text)]', bar: 'bg-[var(--ps-cyan)]' },
           { label: 'Published', value: courses.filter(c => c.status === 'published').length, icon: CheckCircle2, accent: 'text-success', bar: 'bg-success' },
-          { label: 'Drafts', value: courses.filter(c => c.status === 'draft').length, icon: Edit, accent: 'text-[var(--ps-tile-ink)]', bar: 'bg-[#096ab7]' },
+          { label: 'Drafts', value: courses.filter(c => c.status === 'draft').length, icon: Edit, accent: 'text-[var(--ps-tile-ink)]', bar: 'bg-primary' },
         ].map((s, i) => (
           <motion.div key={s.label} variants={fadeUp} initial="hidden" animate="visible" custom={1 + i}
             className="bg-card border border-border rounded-3xl p-5 sm:p-6 relative overflow-hidden card-glow"
@@ -188,7 +188,7 @@ export default function AdminCourseMgmt() {
             <span className={`absolute top-0 left-6 right-6 h-[3px] rounded-b-full ${s.bar} opacity-80`} />
             <s.icon className={`w-5 h-5 ${s.accent}`} />
             <p className="font-heading text-4xl sm:text-5xl text-foreground mt-3 leading-none">{s.value}</p>
-            <p className="text-xs text-muted-foreground mt-2 font-semibold uppercase tracking-wider">{s.label}</p>
+            <p className="text-xs text-muted-foreground mt-2 font-medium">{s.label}</p>
           </motion.div>
         ))}
       </div>
@@ -209,7 +209,7 @@ export default function AdminCourseMgmt() {
             <t.icon className="w-4 h-4" />
             {t.label}
             {t.count > 0 && (
-              <span className={`text-[10px] font-bold rounded-full px-2 py-0.5 ${
+              <span className={`text-[10px] font-semibold rounded-full px-2 py-0.5 ${
                 activeTab === t.key ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'
               }`}>
                 {t.count}
@@ -263,10 +263,10 @@ export default function AdminCourseMgmt() {
 
               <div className="flex-1 p-5">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full bg-muted text-muted-foreground">
+                  <span className="text-[12px] font-medium px-2.5 py-1 rounded-full bg-muted text-muted-foreground">
                     {c.type ?? 'course'}
                   </span>
-                  <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${
+                  <span className={`text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full ${
                     c.status === 'published' ? 'bg-success/10 text-success border border-success/20' :
                     c.status === 'pending_approval' ? 'bg-[var(--ps-cyan-soft)] text-[var(--ps-cyan-text)] border border-[var(--ps-cyan-border)]/20' :
                     'bg-muted text-muted-foreground'
@@ -274,23 +274,23 @@ export default function AdminCourseMgmt() {
                     {c.status === 'published' ? 'Published' : c.status === 'pending_approval' ? 'In review' : 'Draft'}
                   </span>
                 </div>
-                <h3 className="font-bold text-foreground text-lg leading-snug line-clamp-2">{c.title}</h3>
+                <h3 className="font-semibold text-foreground text-lg leading-snug line-clamp-2">{c.title}</h3>
                 <p className="text-xs text-muted-foreground mt-0.5">by {c.ownerName ?? 'Unknown'}</p>
                 <p className="text-[13px] text-muted-foreground line-clamp-2 mt-1.5">{c.description}</p>
                 <div className="flex items-center gap-2 flex-wrap mt-3">
-                  <span className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-[var(--ps-cyan-soft)] text-[var(--ps-cyan-text)]">{fmtPrice(c)}</span>
-                  {c.level && <span className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-muted text-muted-foreground">{c.level}</span>}
-                  {c.isPublic && <span className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-primary/10 text-primary">Public</span>}
+                  <span className="text-[10px] font-semibold uppercase px-2.5 py-1 rounded-full bg-[var(--ps-cyan-soft)] text-[var(--ps-cyan-text)]">{fmtPrice(c)}</span>
+                  {c.level && <span className="text-[10px] font-semibold uppercase px-2.5 py-1 rounded-full bg-muted text-muted-foreground">{c.level}</span>}
+                  {c.isPublic && <span className="text-[10px] font-semibold uppercase px-2.5 py-1 rounded-full bg-primary/10 text-primary">Public</span>}
                 </div>
               </div>
 
               <div className="px-5 pb-5 pt-0 space-y-2.5">
                 {c.status === 'pending_approval' && (
                   <div className="grid grid-cols-2 gap-2">
-                    <Button size="sm" className="rounded-full font-bold bg-success hover:bg-success text-white gap-1.5" onClick={() => onApprove(c)}>
+                    <Button size="sm" className="rounded-full font-semibold bg-success hover:bg-success text-white gap-1.5" onClick={() => onApprove(c)}>
                       <CheckCircle2 className="w-3.5 h-3.5" /> Approve
                     </Button>
-                    <Button size="sm" variant="outline" className="rounded-full font-bold text-[var(--ps-tile-ink)] border-[var(--ps-cyan-border)] hover:bg-[var(--ps-tile-wash)] gap-1.5" onClick={() => onReject(c)}>
+                    <Button size="sm" variant="outline" className="rounded-full font-semibold text-[var(--ps-tile-ink)] border-[var(--ps-cyan-border)] hover:bg-[var(--ps-tile-wash)] gap-1.5" onClick={() => onReject(c)}>
                       <XCircle className="w-3.5 h-3.5" /> Reject
                     </Button>
                   </div>

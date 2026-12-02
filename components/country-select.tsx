@@ -41,7 +41,7 @@ export function CountrySelect({
 
   return (
     <div ref={box} className="relative">
-      <span className={inverse ? 'text-white/60 text-xs font-semibold uppercase tracking-wider' : 'block text-[11px] font-semibold text-muted-foreground mb-1'}>
+      <span className={inverse ? 'text-white/60 text-xs font-medium' : 'block text-[13px] font-medium text-foreground mb-1.5'}>
         {label}
       </span>
       <button
@@ -52,7 +52,7 @@ export function CountrySelect({
         onClick={() => setOpen((current) => !current)}
         className={inverse
           ? 'mt-1.5 flex h-12 w-full items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 text-left text-sm text-white'
-          : 'flex h-11 w-full items-center gap-2 rounded-xl border border-border bg-background px-3 text-left text-sm'}
+          : 'flex h-10 w-full items-center gap-2 rounded-lg border border-input bg-card px-3 text-left text-sm'}
       >
         <span aria-hidden>{value ? flagEmoji(value) : '🏳️'}</span>
         <span className="truncate">{selectedName || 'Choose a country'}</span>
@@ -114,13 +114,13 @@ export function PhoneField({
   const inverse = tone === 'inverse';
   return (
     <label className="block">
-      <span className={inverse ? 'text-white/60 text-xs font-semibold uppercase tracking-wider' : 'block text-[11px] font-semibold text-muted-foreground mb-1'}>
+      <span className={inverse ? 'text-white/60 text-xs font-medium' : 'block text-[13px] font-medium text-foreground mb-1.5'}>
         {label}
       </span>
-      <span className="mt-1.5 flex gap-2">
+      <span className="flex gap-2">
         <span className={inverse
           ? 'inline-flex h-12 items-center rounded-2xl border border-white/10 bg-white/5 px-3 text-sm text-white/70'
-          : 'inline-flex h-11 items-center rounded-xl border border-border bg-muted/40 px-3 text-sm text-muted-foreground'}>
+          : 'inline-flex h-10 items-center rounded-lg border border-input bg-muted px-3 text-sm tabular-nums text-muted-foreground'}>
           {dial ? `+${dial}` : '+'}
         </span>
         <input
@@ -134,7 +134,7 @@ export function PhoneField({
           placeholder="National number"
           className={inverse
             ? 'h-12 flex-1 rounded-2xl border border-white/10 bg-white/5 px-4 text-sm text-white placeholder:text-white/25'
-            : 'h-11 flex-1 rounded-xl border border-border bg-background px-3 text-sm'}
+            : 'h-10 min-w-0 flex-1 rounded-lg border border-input bg-card px-3 text-sm'}
         />
       </span>
     </label>

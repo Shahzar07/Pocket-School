@@ -88,7 +88,7 @@ export function QuizView({ questions, onComplete }: { questions: QuizQuestion[];
                     : state === 'wrong' ? 'border-[var(--ps-cyan-border)] bg-[var(--ps-tile-wash)] text-[var(--ps-tile-ink)]'
                     : state === 'dim' ? 'border-border opacity-60'
                     : 'border-border hover:border-primary/50 hover:bg-primary/5'}`}>
-                  <span className={`w-7 h-7 rounded-full grid place-items-center text-[13px] font-bold shrink-0 ${state === 'right' ? 'bg-success text-white' : state === 'wrong' ? 'bg-[#096ab7] text-white' : 'bg-muted text-foreground'}`}>
+                  <span className={`w-7 h-7 rounded-full grid place-items-center text-[13px] font-semibold shrink-0 ${state === 'right' ? 'bg-success text-primary-foreground' : state === 'wrong' ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'}`}>
                     {state === 'right' ? <CheckCircle2 className="w-4 h-4" /> : state === 'wrong' ? <XCircle className="w-4 h-4" /> : String.fromCharCode(65 + k)}
                   </span>
                   <span className="[&_p]:my-0"><MathMarkdown>{o}</MathMarkdown></span>
@@ -98,7 +98,7 @@ export function QuizView({ questions, onComplete }: { questions: QuizQuestion[];
           </div>
           {picked !== null && (
             <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-2xl bg-muted/50 border border-border p-4">
-              <p className={`text-[13px] font-bold mb-1 ${picked === answerIdx ? 'text-success' : 'text-[var(--ps-tile-ink)]'}`}>{picked === answerIdx ? 'Correct!' : 'Not quite'}</p>
+              <p className={`text-[13px] font-semibold mb-1 ${picked === answerIdx ? 'text-success' : 'text-[var(--ps-tile-ink)]'}`}>{picked === answerIdx ? 'Correct!' : 'Not quite'}</p>
               <div className="text-[14px] text-foreground leading-relaxed [&_p]:my-1"><MathMarkdown>{q.explanation}</MathMarkdown></div>
               <button onClick={next} className="mt-3 h-10 px-4 rounded-full bg-primary text-primary-foreground text-sm font-semibold inline-flex items-center gap-1.5">
                 {i + 1 >= questions.length ? 'See score' : 'Next'} <ArrowRight className="w-4 h-4" />
@@ -181,7 +181,7 @@ export function TrueFalseView({ items, onComplete }: { items: TrueFalseItem[]; o
       <div className="flex flex-col sm:flex-row justify-center gap-3 mt-5">
         {([true, false] as const).map(v => (
           <button key={String(v)} type="button" onClick={() => choose(v)} disabled={picked !== null} aria-pressed={picked === v}
-            className={`h-12 w-full sm:w-36 rounded-2xl border text-[15px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+            className={`h-12 w-full sm:w-36 rounded-2xl border text-[15px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
               picked === null ? 'border-border hover:border-primary/50 hover:bg-primary/5'
               : v === source.answer ? 'border-success/40 bg-success/15 text-success'
               : picked === v ? 'border-[var(--ps-cyan-border)] bg-[var(--ps-tile-wash)] text-[var(--ps-tile-ink)]' : 'border-border opacity-50'}`}>

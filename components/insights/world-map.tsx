@@ -65,11 +65,11 @@ export function WorldMap({
   const path = useMemo(() => geoPath(projection), [projection]);
 
   if (failed) {
-    return <p className="rounded-2xl bg-[#eaf6ff] px-4 py-8 text-sm text-[#11131b]">The map could not load. Country totals are in the table below.</p>;
+    return <p className="rounded-2xl bg-muted px-4 py-8 text-sm text-foreground">The map could not load. Country totals are in the table below.</p>;
   }
 
   return (
-    <svg viewBox="0 0 720 360" role="img" aria-label="World map of grouped student counts" className="h-auto w-full rounded-2xl bg-[#102820]">
+    <svg viewBox="0 0 720 360" role="img" aria-label="World map of grouped student counts" className="h-auto w-full rounded-2xl bg-card">
       <rect width="720" height="360" fill="#102820" />
       {features.map((item) => {
         const count = counts.get(item.code) ?? 0;

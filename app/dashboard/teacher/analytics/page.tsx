@@ -88,7 +88,7 @@ export default function TeacherAnalytics() {
     <div className="max-w-6xl mx-auto px-0 sm:px-2 pb-12 space-y-10">
       {/* Header */}
       <motion.header variants={fadeUp} initial="hidden" animate="visible" custom={0}>
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-success flex items-center gap-2">
+        <p className="text-[12px] font-medium text-success flex items-center gap-2">
           <span className="w-5 h-px bg-success inline-block" /> Student Analytics
         </p>
         <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight mt-3">
@@ -130,7 +130,7 @@ export default function TeacherAnalytics() {
       {/* Per-course breakdown */}
       {courseStats.length > 0 && (
         <motion.section variants={fadeUp} initial="hidden" animate="visible" custom={5}>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-success flex items-center gap-2">
+          <p className="text-[12px] font-medium text-success flex items-center gap-2">
             <span className="w-5 h-px bg-success inline-block" /> Breakdown
           </p>
           <h2 className="font-heading text-3xl text-foreground tracking-tight mt-2 mb-6">Course Performance</h2>
@@ -139,18 +139,18 @@ export default function TeacherAnalytics() {
               <motion.div key={cs.course.id} variants={fadeUp} initial="hidden" animate="visible" custom={6 + i}
                 className="bg-card border border-border rounded-3xl p-5 sm:p-6 relative overflow-hidden card-glow"
               >
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-success to-teal-500" />
+                <div className="absolute top-0 left-0 right-0 h-1 bg-[var(--ps-good)]" />
                 <div className="flex items-start justify-between gap-4 mb-5">
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-success to-teal-600 flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-2xl bg-[var(--ps-good)] flex items-center justify-center shrink-0">
                       <BookOpen className="w-5 h-5 text-white" />
                     </div>
                     <div>
-                      <p className="font-bold text-foreground text-[15px]">{cs.course.title}</p>
+                      <p className="font-semibold text-foreground text-[15px]">{cs.course.title}</p>
                       <p className="text-xs text-muted-foreground mt-0.5">{cs.course.subject}</p>
                     </div>
                   </div>
-                  <Badge className={`rounded-full text-[10px] shrink-0 font-bold ${cs.course.status === 'published' ? 'bg-success/10 text-success border-success/20' : 'bg-[var(--ps-cyan-soft)] text-[var(--ps-cyan-text)] border-[var(--ps-cyan-border)]/20'}`}>
+                  <Badge className={`rounded-full text-[10px] shrink-0 font-semibold ${cs.course.status === 'published' ? 'bg-success/10 text-success border-success/20' : 'bg-[var(--ps-cyan-soft)] text-[var(--ps-cyan-text)] border-[var(--ps-cyan-border)]/20'}`}>
                     {cs.course.status}
                   </Badge>
                 </div>
@@ -164,7 +164,7 @@ export default function TeacherAnalytics() {
                   ].map((stat, j) => (
                     <div key={j} className="bg-muted/50 rounded-2xl p-3.5 text-center">
                       <p className="text-xl font-semibold text-foreground">{stat.value}</p>
-                      <p className="text-[10px] text-muted-foreground mt-1 font-bold uppercase tracking-wide">{stat.label}</p>
+                      <p className="text-[12px] text-muted-foreground mt-1 font-medium">{stat.label}</p>
                     </div>
                   ))}
                 </div>
@@ -177,7 +177,7 @@ export default function TeacherAnalytics() {
       {/* Recent quiz submissions */}
       {recentSubmissions.length > 0 && (
         <motion.section variants={fadeUp} initial="hidden" animate="visible" custom={7 + courseStats.length}>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-success flex items-center gap-2">
+          <p className="text-[12px] font-medium text-success flex items-center gap-2">
             <span className="w-5 h-px bg-success inline-block" /> Activity
           </p>
           <h2 className="font-heading text-3xl text-foreground tracking-tight mt-2 mb-6">Recent Submissions</h2>
@@ -190,16 +190,16 @@ export default function TeacherAnalytics() {
                   <Clock className="w-4 h-4 text-muted-foreground" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-foreground truncate">{sub.lessonTitle}</p>
+                  <p className="text-sm font-semibold text-foreground truncate">{sub.lessonTitle}</p>
                   <p className="text-xs text-muted-foreground mt-0.5">{sub.studentName || 'Student'}</p>
                 </div>
                 <div className="text-right shrink-0">
                   {sub.score !== undefined ? (
-                    <span className={`text-sm font-bold ${(sub.score / sub.maxScore) >= 0.7 ? 'text-success' : 'text-[var(--ps-cyan-text)]'}`}>
+                    <span className={`text-sm font-semibold ${(sub.score / sub.maxScore) >= 0.7 ? 'text-success' : 'text-[var(--ps-cyan-text)]'}`}>
                       {sub.score}/{sub.maxScore}
                     </span>
                   ) : (
-                    <Badge className="rounded-full bg-[var(--ps-cyan-soft)] text-[var(--ps-cyan-text)] border-[var(--ps-cyan-border)]/20 text-[10px] font-bold">Needs grading</Badge>
+                    <Badge className="rounded-full bg-[var(--ps-cyan-soft)] text-[var(--ps-cyan-text)] border-[var(--ps-cyan-border)]/20 text-[10px] font-semibold">Needs grading</Badge>
                   )}
                 </div>
               </motion.div>

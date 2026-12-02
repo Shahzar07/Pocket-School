@@ -16,7 +16,7 @@ export default async function AcademyPage({ params }: { params: Promise<{ slug: 
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-16">
-      <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Academy</p>
+      <p className="text-[12px] font-medium text-muted-foreground">Academy</p>
       <h1 className="mt-2 font-heading text-4xl tracking-[-0.04em] text-foreground">{name || 'Academy'}</h1>
       <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
         This academy runs on Poket School. Home takes a visitor back to the public site, and a signed-in person back to the dashboard.

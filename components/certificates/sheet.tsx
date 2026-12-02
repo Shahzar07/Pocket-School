@@ -116,7 +116,7 @@ export function CertificateSheet({
               ) : (
                 <div className="mb-1 h-px w-4/5" style={{ background: colours.accent }} />
               )}
-              <p className="max-w-full truncate font-bold" style={{ fontSize: typeSize(layout.smallSize, page.height) }}>{person.name}</p>
+              <p className="max-w-full truncate font-semibold" style={{ fontSize: typeSize(layout.smallSize, page.height) }}>{person.name}</p>
               <p className="max-w-full truncate" style={{ color: colours.accent, fontSize: typeSize(layout.tinySize, page.height) }}>{person.title}</p>
             </div>
           );

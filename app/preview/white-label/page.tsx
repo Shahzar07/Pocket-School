@@ -24,7 +24,7 @@ const certificate: CertificateFace = {
 /** Static academy brand. The live login and bar use the same lockup when a host resolves. */
 export default function WhiteLabelPreview() {
   return (
-    <main className="min-h-screen bg-[#F4F7F8]">
+    <main className="min-h-screen bg-muted">
       <div className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2">
           <AcademyLockup name="North Academy" logoUrl={LOGO} accent={ACCENT} tone="light" />
@@ -33,7 +33,7 @@ export default function WhiteLabelPreview() {
       </div>
       <section className="bg-[var(--ps-dark-bg)] px-6 py-10 text-white">
         <AcademyLockup name="North Academy" logoUrl={LOGO} accent={ACCENT} powered />
-        <h1 className="mt-8 text-3xl font-bold">Welcome back to North Academy</h1>
+        <h1 className="mt-8 text-3xl font-semibold">Welcome back to North Academy</h1>
         <p className="mt-2 text-sm text-white/60">Sign in with your academy account.</p>
         <button
           type="button"

@@ -73,13 +73,13 @@ export function NotificationsBell({ tone = 'default' }: { tone?: 'default' | 'on
       <Button
         variant="ghost"
         size="icon"
-        className={`relative ${tone === 'onDark' ? 'text-[#eaf6ff] hover:bg-white/10' : 'text-gray-600'}`}
+        className={`relative h-8 w-8 rounded-lg ${tone === 'onDark' ? 'text-white/90 hover:bg-white/10' : 'text-muted-foreground hover:text-foreground'}`}
         aria-label="Notifications"
         onClick={() => setOpen(o => !o)}
       >
-        <Bell className="w-5 h-5" />
+        <Bell className="h-4 w-4" strokeWidth={1.75} />
         {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-[#096ab7] text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none">
+          <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-primary text-primary-foreground text-[10px] font-medium tabular-nums rounded-full flex items-center justify-center leading-none">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -100,7 +100,7 @@ export function NotificationsBell({ tone = 'default' }: { tone?: 'default' | 'on
             )}
             {groupNotices(notifications).map(group => (
               <section key={group.category} className="border-t border-border">
-                <h2 className="px-4 pt-3 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{group.label}</h2>
+                <h2 className="px-4 pt-3 text-[12px] font-medium text-muted-foreground">{group.label}</h2>
                 {group.items.map(n => (
                   <button
                     key={n.id}

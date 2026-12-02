@@ -182,7 +182,7 @@ export default function CoursesPage() {
       <div className="bg-card border border-border rounded-3xl p-8 text-center max-w-md w-full card-glow">
         <p className="font-heading text-xl text-foreground mb-2">Couldn&apos;t load this page.</p>
         <p className="text-sm text-muted-foreground mb-6 break-words">{error}</p>
-        <Button onClick={load} className="rounded-full h-11 px-6 font-bold">Retry</Button>
+        <Button onClick={load} className="rounded-full h-11 px-6 font-semibold">Retry</Button>
       </div>
     </div>
   );
@@ -197,7 +197,7 @@ export default function CoursesPage() {
         custom={0}
         className="space-y-2 pt-2"
       >
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">
+        <p className="text-[12px] font-medium text-primary">
           Course Library
         </p>
         <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight">
@@ -218,7 +218,7 @@ export default function CoursesPage() {
           className="space-y-5"
         >
           <div className="space-y-1">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Currently Learning</p>
+            <p className="text-[12px] font-medium text-primary">Currently Learning</p>
             <h2 className="font-heading text-3xl text-foreground tracking-tight">Enrolled</h2>
           </div>
           <div className="space-y-4">
@@ -232,12 +232,12 @@ export default function CoursesPage() {
                 className="bg-card border border-border rounded-2xl p-4 flex items-center gap-4 card-glow cursor-pointer group"
                 onClick={() => router.push(`/dashboard/student/courses/${course.id}`)}
               >
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center shrink-0">
                   <BookOpen className="w-6 h-6 text-primary-foreground" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-bold text-foreground truncate group-hover:text-primary transition-colors">
+                    <h3 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors">
                       {course.title}
                     </h3>
                     <Badge className={`text-[10px] rounded-full border shrink-0 ${statusColor(enrollment.progress)}`}>
@@ -257,7 +257,7 @@ export default function CoursesPage() {
                 {enrollment.lastLessonId && enrollment.progress < 100 && (
                   <Button
                     size="sm"
-                    className="rounded-full h-9 px-4 font-bold shrink-0"
+                    className="rounded-full h-9 px-4 font-semibold shrink-0"
                     onClick={event => {
                       event.stopPropagation();
                       router.push(`/dashboard/student/courses/${course.id}/lessons/${enrollment.lastLessonId}`);
@@ -297,7 +297,7 @@ export default function CoursesPage() {
           className="space-y-5"
         >
           <div className="space-y-1">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Discover</p>
+            <p className="text-[12px] font-medium text-primary">Discover</p>
             <h2 className="font-heading text-3xl text-foreground tracking-tight">Available to Join</h2>
           </div>
           <div className="space-y-4">
@@ -314,11 +314,11 @@ export default function CoursesPage() {
                   <BookOpen className="w-6 h-6 text-muted-foreground" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-bold text-foreground mb-0.5">{course.title}</h3>
+                  <h3 className="font-semibold text-foreground mb-0.5">{course.title}</h3>
                   <p className="text-xs text-muted-foreground line-clamp-1">{course.description}</p>
                 </div>
                 <Button
-                  className="rounded-full h-11 px-5 font-bold bg-primary text-primary-foreground shrink-0"
+                  className="rounded-full h-11 px-5 font-semibold bg-primary text-primary-foreground shrink-0"
                   onClick={() => handleEnroll(course.id)}
                   disabled={enrolling === course.id}
                 >

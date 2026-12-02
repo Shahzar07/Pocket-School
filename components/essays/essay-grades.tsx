@@ -22,7 +22,7 @@ export function EssayGrades({ mark }: { mark: EssayMark }) {
 function Score({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-3">
-      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
+      <p className="text-[12px] font-medium text-muted-foreground">{label}</p>
       <p className="mt-1 font-heading text-3xl tracking-[-0.04em]">{value}</p>
     </div>
   );

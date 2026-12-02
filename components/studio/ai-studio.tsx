@@ -155,12 +155,11 @@ const C = {
   dim: 'text-[var(--studio-dim)]',
   faint: 'text-[var(--studio-faint)]',
   accent: 'var(--studio-accent-text)',
-  accentInk: '#203337',
+  accentInk: 'var(--studio-text)',
 };
 const FILL = 'var(--studio-fill)';
-const HERO = 'var(--studio-hero)';
 const PROSE_CLASSES = 'prose prose-sm max-w-none prose-headings:font-heading prose-headings:text-[var(--studio-text)] prose-p:text-[var(--studio-text)] prose-strong:text-[var(--studio-text)] prose-li:text-[var(--studio-text)] prose-a:text-[var(--studio-accent-text)]';
-const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3FE0D0]';
+const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 const MODE_OPTIONS = [
   { id: 'k12', label: 'School' },
@@ -197,7 +196,7 @@ function studioToolLinks(embedded: boolean, role: string | undefined, showTimeta
   return links;
 }
 
-const CHIP = 'rounded-full border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2.5 py-1 text-[11px] font-semibold leading-none text-[var(--studio-text)] hover:border-[#d9efff]';
+const CHIP = 'rounded-full border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2.5 py-1 text-[11px] font-semibold leading-none text-[var(--studio-text)] hover:border-border';
 
 /** Students land on /dashboard. Other roles open their own home. */
 function dashboardHomeHref(role: string | undefined): string {
@@ -238,8 +237,6 @@ function PocoWorking({ creating }: { creating: boolean }) {
       <motion.div
         className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-1"
         style={{ background: FILL }}
-        animate={reduce ? undefined : { rotate: 360, scale: [1, 1.08, 1] }}
-        transition={reduce ? undefined : { rotate: { repeat: Infinity, duration: 3.5, ease: 'linear' }, scale: { repeat: Infinity, duration: 1.6 } }}
       >
         <Asterisk className="w-4 h-4" style={{ color: C.accentInk }} aria-hidden />
       </motion.div>
@@ -705,7 +702,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
   if (!authReady) {
     return (
       <div className={`iris flex ${frame} items-center justify-center ${C.bg}`} style={shellVars}>
-        <Loader2 className="w-6 h-6 animate-spin" style={{ color: C.accent }} />
+        <Loader2 className={`w-5 h-5 animate-spin ${C.dim}`} />
       </div>
     );
   }
@@ -713,69 +710,39 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
   if (!user) {
     return (
       <div className={`iris flex ${frame} items-center justify-center px-5 ${C.bg} ${C.text}`} style={shellVars} data-studio-layout={light ? 'light' : 'dark'} data-studio-theme={light ? 'light' : 'dark'}>
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="w-full max-w-md text-center"
-        >
-          <motion.div
-            initial={{ scale: 0.6, rotate: -30 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ type: 'spring', damping: 14 }}
-            className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-6"
-            style={{ background: FILL, boxShadow: '0 0 48px rgba(63,224,208,0.35)' }}
-          >
-            <Asterisk className="w-8 h-8" style={{ color: C.accentInk }} />
-          </motion.div>
-
-          <h1 className="font-heading text-3xl sm:text-4xl leading-tight mb-3">
-            Sign in to meet <span style={{ color: C.accent }}>ET AI</span>
-          </h1>
-          <p className={`${C.dim} text-[15px] leading-relaxed mb-7`}>
-            ET AI turns any topic into lessons, quizzes, flashcards, mind maps, narrated video and
-            audio, and saves everything to your personal library. Create a free Poket School account to start.
+        <div className="w-full max-w-sm text-center">
+          <div className={`mx-auto mb-5 grid h-10 w-10 place-items-center rounded-[10px] border ${C.borderSoft} ${C.surface}`} aria-hidden>
+            <Asterisk className="h-5 w-5" strokeWidth={1.75} />
+          </div>
+          <h1 className="text-[24px] font-medium leading-tight tracking-[-0.02em]">Sign in to use ET AI</h1>
+          <p className={`${C.dim} mt-2 text-[14px] leading-relaxed`}>
+            Turn any topic into a lesson, quiz, flashcards, a mind map, narrated video or audio. Everything you make is saved to your library.
           </p>
-
-          <div className="flex flex-col sm:flex-row gap-2.5 justify-center mb-8">
+          <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
             <Link
               href="/signup"
-              className="h-11 px-6 rounded-full font-bold text-sm flex items-center justify-center transition-transform hover:scale-105"
-              style={{ background: FILL, color: C.accentInk }}
+              className="flex h-10 items-center justify-center rounded-lg px-5 text-[14px] font-medium transition-opacity hover:opacity-90"
+              style={{ background: 'var(--studio-text)', color: 'var(--studio-surface)' }}
             >
-              Create free account
+              Create a free account
             </Link>
             <Link
               href="/login"
-              className={`h-11 px-6 rounded-full font-semibold text-sm flex items-center justify-center border ${C.border} ${C.surfaceHover} transition-colors`}
+              className={`flex h-10 items-center justify-center rounded-lg border px-5 text-[14px] font-medium ${C.border} ${C.surfaceHover} transition-colors`}
             >
               Sign in
             </Link>
           </div>
-
-          <div className="grid grid-cols-3 gap-2 mb-8">
-            {[
-              { icon: <Video className="w-4 h-4" />, label: 'Video lessons' },
-              { icon: <Headphones className="w-4 h-4" />, label: 'AI audio' },
-              { icon: <ClipboardList className="w-4 h-4" />, label: 'Quizzes' },
-            ].map(f => (
-              <div key={f.label} className={`rounded-2xl border ${C.borderSoft} ${C.surface} py-3 px-2`}>
-                <span className="flex justify-center mb-1.5" style={{ color: C.accent }}>{f.icon}</span>
-                <p className={`text-[11px] ${C.dim}`}>{f.label}</p>
-              </div>
-            ))}
-          </div>
-
-          <Link href="/" className={`text-xs ${C.faint} hover:text-foreground transition-colors inline-flex items-center gap-1.5`}>
-            <ArrowLeft className="w-3.5 h-3.5 ps-dir-icon" /> Back to Poket School
+          <Link href="/" className={`mt-8 inline-flex items-center gap-1.5 text-[13px] ${C.dim} transition-colors hover:text-[var(--studio-text)]`}>
+            <ArrowLeft className="h-4 w-4 ps-dir-icon" strokeWidth={1.75} /> Back to Poket School
           </Link>
-        </motion.div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className={`iris relative flex ${frame} ${C.bg} ${C.text} overflow-hidden ${FOCUS} [&_a]:focus-visible:outline [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-[#d9efff] [&_button]:focus-visible:outline [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-2 [&_button]:focus-visible:outline-[#d9efff] [&_select]:focus-visible:outline [&_select]:focus-visible:outline-2 [&_select]:focus-visible:outline-[#d9efff] [&_input]:focus-visible:outline [&_input]:focus-visible:outline-2 [&_input]:focus-visible:outline-[#d9efff] [&_textarea]:focus-visible:outline [&_textarea]:focus-visible:outline-2 [&_textarea]:focus-visible:outline-[#d9efff]`} style={shellVars} data-studio-layout={light ? 'light' : 'dark'} data-studio-theme={light ? 'light' : 'dark'}>
+    <div className={`iris relative flex ${frame} ${C.bg} ${C.text} overflow-hidden ${FOCUS} [&_a]:focus-visible:outline [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-ring [&_button]:focus-visible:outline [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-2 [&_button]:focus-visible:outline-ring [&_select]:focus-visible:outline [&_select]:focus-visible:outline-2 [&_select]:focus-visible:outline-ring [&_input]:focus-visible:outline [&_input]:focus-visible:outline-2 [&_input]:focus-visible:outline-ring [&_textarea]:focus-visible:outline [&_textarea]:focus-visible:outline-2 [&_textarea]:focus-visible:outline-ring`} style={shellVars} data-studio-layout={light ? 'light' : 'dark'} data-studio-theme={light ? 'light' : 'dark'}>
 
       <ShellSidebar
         open={sidebarOpen}
@@ -845,8 +812,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
 
       {/* ── Main ── */}
       <main className="iris-stage flex min-h-0 min-w-0 flex-1 flex-col">
-        {view === 'chat' ? <div className="iris-glow" aria-hidden /> : null}
-        {view !== 'chat' ? (
+                {view !== 'chat' ? (
           <div className={`flex shrink-0 items-center justify-end overflow-hidden border-b px-2 py-1 ${C.borderSoft}`}>
             <ShellEssentials />
           </div>
@@ -922,22 +888,14 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
               <div className={empty ? 'iris-col pb-5 pt-2' : 'max-w-3xl mx-auto px-4 pb-2 pt-3 sm:px-6'}>
                 {empty ? (
                   <div className="relative text-center" data-testid="studio-greeting">
-                    <div className="iris-orb iris-in" aria-hidden>
-                      <div className="iris-orb__glass">
-                        <div className="iris-orb__core" />
-                        <div className="iris-orb__core iris-orb__core--b" />
-                        <div className="iris-orb__shine" />
-                      </div>
+                    <div className="iris-mark" aria-hidden>
+                      <Asterisk className="h-5 w-5" strokeWidth={1.75} />
                     </div>
-                    <p className="iris-hello iris-in" style={{ animationDelay: '120ms' }}>
+                    <p className="iris-hello iris-in">
                       {greeting()}{firstName ? `, ${firstName}` : ''}
                     </p>
-                    <h1 className="iris-title">
-                      {"What's on your mind?".split(' ').map((word, i) => (
-                        <span key={i}><i style={{ animationDelay: `${220 + i * 70}ms` }}>{word}&nbsp;</i></span>
-                      ))}
-                    </h1>
-                    <p className="iris-sub iris-in" style={{ animationDelay: '520ms' }}>
+                    <h1 className="iris-title">What are you working on?</h1>
+                    <p className="iris-sub iris-in">
                       Ask {teacher.name} anything, or turn a topic into a lesson, quiz, video or flashcards.
                     </p>
                   </div>
@@ -949,7 +907,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
                           <div key={i} className="flex justify-end">
                             <div className={`max-w-[85%] rounded-2xl rounded-br-md px-4 py-3 ${C.raised}`}>
                               {t.skill && (
-                                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider mb-1.5 px-2 py-0.5 rounded-full" style={{ background: 'color-mix(in srgb, var(--secondary-foreground) 16%, transparent)', color: C.accent }}>
+                                <span className="inline-flex items-center gap-1.5 text-[12px] font-medium mb-1.5 px-2 py-0.5 rounded-full" style={{ background: 'color-mix(in srgb, var(--secondary-foreground) 16%, transparent)', color: C.accent }}>
                                   {FORMATS.find(f => f.id === t.skill)?.icon}
                                   {FORMATS.find(f => f.id === t.skill)?.label}
                                 </span>
@@ -963,7 +921,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
                       return (
                         <div key={i} className="flex gap-3">
                           <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-1" style={{ background: FILL }}>
-                            <Asterisk className="w-4 h-4 text-[#11131b]" />
+                            <Asterisk className="w-4 h-4 text-foreground" />
                           </div>
                           <div className="flex-1 min-w-0">
                             {t.kind === 'chat' ? (
@@ -978,7 +936,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
                                 <div className={`rounded-2xl border ${C.borderSoft} ${C.surface} overflow-hidden`}>
                                   <div className={`flex items-center gap-2 px-4 py-2.5 border-b ${C.borderSoft}`}>
                                     <span style={{ color: C.accent }}>{FORMATS.find(f => f.id === t.format)?.icon}</span>
-                                    <span className={`text-[11px] font-bold uppercase tracking-[0.15em] ${C.dim}`}>
+                                    <span className={`text-[12px] font-medium ${C.dim}`}>
                                       {FORMATS.find(f => f.id === t.format)?.label}
                                     </span>
                                   </div>
@@ -1011,7 +969,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
                     {streamText ? (
                       <div className="flex gap-3" data-assistant="1" data-streaming="1">
                         <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-1" style={{ background: FILL }}>
-                          <Asterisk className="w-4 h-4 text-[#11131b]" />
+                          <Asterisk className="w-4 h-4 text-foreground" />
                         </div>
                         <div className={PROSE_CLASSES}><MathMarkdown>{streamText}</MathMarkdown></div>
                       </div>
@@ -1025,9 +983,9 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
 
             {/* ── Composer ── */}
             <div className={empty ? 'shrink-0' : 'shrink-0 px-4 pb-3 pt-1 sm:px-6'} data-studio-composer="1">
-              <div className={empty ? 'iris-col iris-in' : 'max-w-3xl mx-auto'} style={empty ? { animationDelay: '600ms' } : undefined}>
+              <div className={empty ? 'iris-col iris-in' : 'max-w-3xl mx-auto'} >
                 <div
-                  className={`iris-composer rounded-3xl border ${dragOver ? 'border-[#d9efff]' : C.border} ${C.surface} shadow-[0_8px_30px_rgba(63,224,208,0.12)] focus-within:border-[#d9efff] transition-colors`}
+                  className={`iris-composer rounded-3xl border ${dragOver ? 'border-border' : C.border} ${C.surface} focus-within:border-border transition-colors`}
                   onDragOver={(event) => { event.preventDefault(); setDragOver(true); }}
                   onDragLeave={() => setDragOver(false)}
                   onDrop={(event) => {
@@ -1039,7 +997,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
                   {/* Selected skill chip */}
                   {activeFormat && (
                     <div className="px-4 pt-3 -mb-1">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full" style={{ background: 'color-mix(in srgb, var(--secondary-foreground) 16%, transparent)', color: C.accent }}>
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full" style={{ background: 'color-mix(in srgb, var(--secondary-foreground) 16%, transparent)', color: C.accent }}>
                         {activeFormat.icon} {activeFormat.label}
                         <button type="button" onClick={() => setSkill(null)} className="hover:text-foreground ml-0.5" aria-label="Back to chat"><X className="w-3 h-3" /></button>
                       </span>
@@ -1067,7 +1025,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
                   ) : null}
                   <div className="flex items-center gap-1.5 px-3 pb-3 flex-wrap">
                     <HandwritingCapture disabled={busy} onText={text => setInput(current => current.trim() ? `${current.trim()}\n${text}` : text)} />
-                    <button type="button" onClick={() => void startRecording()} aria-pressed={recording} aria-label={ET_COPY.mic} data-mic="1" className={`flex h-9 w-9 items-center justify-center rounded-full border ${recording ? 'border-[#d9efff] bg-[#d9efff] text-[#11131b]' : 'border-[#3A3733] text-[var(--studio-accent-text)]'}`}>
+                    <button type="button" onClick={() => void startRecording()} aria-pressed={recording} aria-label={ET_COPY.mic} data-mic="1" className={`flex h-9 w-9 items-center justify-center rounded-full border ${recording ? 'border-border bg-secondary text-foreground' : 'border-[#3A3733] text-[var(--studio-accent-text)]'}`}>
                       <Mic className="h-4 w-4" aria-hidden />
                     </button>
                     <button type="button" onClick={() => fileRef.current?.click()} aria-label={ET_COPY.photo} data-attach="1" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#3A3733] text-[var(--studio-accent-text)]">
@@ -1099,7 +1057,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
                             transition={{ duration: 0.12 }}
                             className={`absolute bottom-full mb-2 left-0 w-[290px] sm:w-[330px] rounded-2xl border ${C.border} bg-card shadow-2xl p-2 z-30`}
                           >
-                            <p className={`px-2 pt-1 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] ${C.faint}`}>ET AI&apos;s skills</p>
+                            <p className={`px-2 pt-1 pb-2 text-[12px] font-medium ${C.faint}`}>ET AI&apos;s skills</p>
                             <div className="grid grid-cols-2 gap-1 max-h-72 overflow-y-auto">
                               <button
                                 onClick={() => { setSkill(null); setSkillsOpen(false); inputRef.current?.focus(); }}
@@ -1170,7 +1128,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
                       onClick={() => submit()}
                       disabled={busy || (!input.trim() && !pendingImage)}
                       type="button"
-                      className="w-9 h-9 rounded-full flex items-center justify-center text-[#11131b] disabled:opacity-30 transition-all hover:scale-105 active:scale-95 motion-reduce:transform-none"
+                      className="w-9 h-9 rounded-full flex items-center justify-center text-foreground disabled:opacity-30 transition-all hover:scale-105 active:scale-95 motion-reduce:transform-none"
                       style={{ background: FILL }}
                       aria-label="Send"
                     >
@@ -1197,7 +1155,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
                         aria-label={s.label}
                         onClick={() => { setSkill(s.format); submit(s.text, s.format); }}
                         className="iris-card iris-in"
-                        style={{ animationDelay: `${700 + i * 70}ms` }}
+                       
                       >
                         <span className={`iris-card__icon iris-card__icon--${i}`}>
                           {format ? format.icon : <MessageSquare className="h-4 w-4" />}
@@ -1210,7 +1168,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
                     );
                   })}
                 </div>
-                <div className="iris-chips iris-in" style={{ animationDelay: '980ms' }} data-studio-tools="chips">
+                <div className="iris-chips iris-in" data-studio-tools="chips">
                   {studioToolLinks(embedded, profile?.role, timetableGate !== 'hidden').map((link) => (
                     <Link key={link.label} href={link.href} className={CHIP}>{link.label}</Link>
                   ))}
@@ -1226,10 +1184,10 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
                   <button type="button" className={CHIP} onClick={() => setView('tools')}>All tools</button>
                 </div>
                 {recentChats.length > 0 ? (
-                  <section className="iris-recent iris-in" style={{ animationDelay: '1080ms' }} aria-label="Recent conversations">
+                  <section className="iris-recent iris-in" aria-label="Recent conversations">
                     <div className="iris-recent__head">
                       <span>Recent Conversations</span>
-                      <button type="button" className="iris-more" onClick={() => setSidebarOpen(true)}>See More →</button>
+                      <button type="button" className="iris-more" onClick={() => setSidebarOpen(true)}>See all</button>
                     </div>
                     <div className="iris-recent__list">
                       {recentChats.map(item => (
@@ -1265,19 +1223,19 @@ function AllToolsView({
   onEssays: () => void;
   onDesk: (tool: DeskToolId) => void;
 }) {
-  const card = 'block rounded-2xl border border-[#D5DEDE] bg-white px-4 py-4 text-left text-sm font-semibold text-[#11131b] shadow-sm transition hover:border-[#d9efff]';
+  const card = 'block rounded-2xl border border-border bg-white px-4 py-4 text-left text-sm font-semibold text-foreground shadow-sm transition hover:border-border';
   return (
-    <div className="flex-1 overflow-y-auto bg-[#f8fafc] text-[#11131b]" data-studio-view="tools">
+    <div className="flex-1 overflow-y-auto bg-muted text-foreground" data-studio-view="tools">
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#11131b]">All ET AI Studio tools</p>
-        <h1 className="mt-2 font-heading text-3xl tracking-tight text-[#11131b]">What should ET AI make today</h1>
-        <p className="mt-2 max-w-xl text-sm text-[#11131b]">
+        <p className="text-xs font-medium text-foreground">All ET AI Studio tools</p>
+        <h1 className="mt-2 font-heading text-3xl tracking-tight text-foreground">What should ET AI make today</h1>
+        <p className="mt-2 max-w-xl text-sm text-foreground">
           The chat is the home. These cards open the same tools, desks, planner, and library.
         </p>
         <div className="mt-6 flex flex-wrap gap-2">
-          <button type="button" onClick={onChat} className="rounded-full px-4 py-2 text-sm font-bold" style={{ background: FILL, color: C.accentInk }}>Back to chat</button>
-          <button type="button" onClick={onLibrary} className="rounded-full border border-[#D5DEDE] bg-white px-4 py-2 text-sm font-semibold text-[#11131b]">Library</button>
-          <button type="button" onClick={onEssays} className="rounded-full border border-[#D5DEDE] bg-white px-4 py-2 text-sm font-semibold text-[#11131b]">ET Essays</button>
+          <button type="button" onClick={onChat} className="rounded-full px-4 py-2 text-sm font-semibold" style={{ background: FILL, color: C.accentInk }}>Back to chat</button>
+          <button type="button" onClick={onLibrary} className="rounded-full border border-border bg-white px-4 py-2 text-sm font-semibold text-foreground">Library</button>
+          <button type="button" onClick={onEssays} className="rounded-full border border-border bg-white px-4 py-2 text-sm font-semibold text-foreground">ET Essays</button>
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {links.map((link) => (
@@ -1308,7 +1266,7 @@ function LibraryView({ user, library, loading, onDelete, onNew }: {
           </div>
           <button
             onClick={onNew}
-            className="flex items-center gap-2 px-4 py-2 rounded-full text-[#11131b] text-sm font-semibold transition-transform hover:scale-105"
+            className="flex items-center gap-2 px-4 py-2 rounded-full text-foreground text-sm font-semibold transition-transform hover:scale-105"
             style={{ background: FILL }}
           >
             <Plus className="w-4 h-4" /> New chat
@@ -1352,7 +1310,7 @@ function LibraryView({ user, library, loading, onDelete, onNew }: {
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
                       {fmt && <span style={{ color: C.accent }}>{fmt.icon}</span>}
-                      <span className={`text-[11px] font-bold uppercase tracking-[0.15em] ${C.dim}`}>{fmt?.label ?? item.type}</span>
+                      <span className={`text-[12px] font-medium ${C.dim}`}>{fmt?.label ?? item.type}</span>
                     </div>
                     <button type="button" onClick={() => onDelete(item)} className={`${C.faint} hover:text-[var(--ps-tile-ink)] transition-colors`} aria-label="Delete from library">
                       <Trash2 className="w-4 h-4" />
@@ -1471,7 +1429,7 @@ function StudioFlashcards({ cards }: { cards: { question?: string; answer?: stri
             aria-pressed={flipped}
             className="flex min-h-32 flex-col rounded-xl border border-border bg-muted p-4 text-left transition-colors hover:border-[var(--ps-cyan-border)]"
           >
-            <span className={`mb-2 text-[10px] font-semibold uppercase tracking-widest ${flipped ? 'text-[#166534] dark:text-[#86EFAC]' : 'text-[var(--studio-accent-text)]'}`}>
+            <span className={`mb-2 text-[12px] font-medium ${flipped ? 'text-[#166534] dark:text-[#86EFAC]' : 'text-[var(--studio-accent-text)]'}`}>
               {flipped ? 'Answer' : 'Question'}
             </span>
             <span className="flex-1 text-sm text-foreground">{flipped ? item.answer : item.question}</span>
@@ -1513,7 +1471,7 @@ function GenerationOutput({ format, data }: { format: FormatId; data: any }) {
       <div className="space-y-2">
         {data.map((g: any, i: number) => (
           <div key={i} className={card}>
-            <p className="text-sm font-bold mb-1 text-[var(--studio-accent-text)]">{g.term}</p>
+            <p className="text-sm font-semibold mb-1 text-[var(--studio-accent-text)]">{g.term}</p>
             <p className="text-xs text-foreground">{g.definition}</p>
           </div>
         ))}
@@ -1531,7 +1489,7 @@ function GenerationOutput({ format, data }: { format: FormatId; data: any }) {
       <div className="space-y-4">
         <VideoPlayer script={data} />
         <details className="rounded-xl bg-muted border border-border overflow-hidden">
-          <summary className="cursor-pointer select-none px-4 py-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
+          <summary className="cursor-pointer select-none px-4 py-3 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors">
             View storyboard &amp; script
           </summary>
           <div className="px-4 pb-4">

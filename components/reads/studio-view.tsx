@@ -438,7 +438,7 @@ export function StudioView() {
           <button
             type="button"
             data-new-book="1"
-            className="h-10 w-full rounded-full bg-[#d9efff] text-sm font-semibold text-[#11131b]"
+            className="h-10 w-full rounded-full bg-secondary text-sm font-semibold text-foreground"
             onClick={() => {
               const created = blankCraftBook();
               setBooks(list => [created, ...list]);
@@ -457,7 +457,7 @@ export function StudioView() {
               className={`w-full rounded-2xl border px-3 py-3 text-left ${item.id === book.id ? 'border-foreground bg-card' : 'border-border'}`}
             >
               <span className="block text-sm font-semibold">{item.title}</span>
-              <span className="mt-1 inline-flex rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">{item.status}</span>
+              <span className="mt-1 inline-flex rounded-full bg-muted px-2 py-0.5 text-[12px] font-medium">{item.status}</span>
             </button>
           ))}
         </aside>
@@ -576,7 +576,7 @@ export function StudioView() {
                 <label className="flex items-start gap-3 text-sm font-semibold">
                   <input
                     type="checkbox"
-                    className="mt-1 size-5 shrink-0 accent-[#096ab7]"
+                    className="mt-1 size-5 shrink-0 accent-primary"
                     checked={book.showcase?.featured === true}
                     onChange={event => update({
                       showcase: {
@@ -647,12 +647,12 @@ export function StudioView() {
                 <button type="button" onClick={() => downloadBook(book, 'pdf')} className="h-10 rounded-full border border-border px-4 text-sm font-semibold">Download PDF</button>
                 <button type="button" onClick={() => downloadBook(book, 'epub')} className="h-10 rounded-full border border-border px-4 text-sm font-semibold">Download EPUB</button>
                 {isPictureBook(book) ? (
-                  <button type="button" onClick={() => void writeStory()} className="h-10 rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] px-4 text-sm font-bold text-[var(--ps-cyan-ink)]">Write story</button>
+                  <button type="button" onClick={() => void writeStory()} className="h-10 rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] px-4 text-sm font-semibold text-[var(--ps-cyan-ink)]">Write story</button>
                 ) : (
-                  <button type="button" onClick={() => void generate()} className="h-10 rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] px-4 text-sm font-bold text-[var(--ps-cyan-ink)]">{t('reads.studio.generate')}</button>
+                  <button type="button" onClick={() => void generate()} className="h-10 rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] px-4 text-sm font-semibold text-[var(--ps-cyan-ink)]">{t('reads.studio.generate')}</button>
                 )}
-                {book.status === 'draft' && <button type="button" onClick={() => setStatus('review')} className="h-10 rounded-full bg-foreground px-4 text-sm font-bold text-background">{t('reads.studio.toReview')}</button>}
-                {book.status === 'review' && <button type="button" onClick={() => setStatus('published')} className="h-10 rounded-full bg-foreground px-4 text-sm font-bold text-background">{t('reads.studio.publish')}</button>}
+                {book.status === 'draft' && <button type="button" onClick={() => setStatus('review')} className="h-10 rounded-full bg-foreground px-4 text-sm font-semibold text-background">{t('reads.studio.toReview')}</button>}
+                {book.status === 'review' && <button type="button" onClick={() => setStatus('published')} className="h-10 rounded-full bg-foreground px-4 text-sm font-semibold text-background">{t('reads.studio.publish')}</button>}
                 {book.status === 'review' && <button type="button" onClick={() => setStatus('draft')} className="h-10 rounded-full border border-border px-4 text-sm font-semibold">{t('reads.studio.back')}</button>}
                 {book.status === 'published' && <button type="button" onClick={() => setStatus('review')} className="h-10 rounded-full border border-border px-4 text-sm font-semibold">{t('reads.studio.unpublish')}</button>}
               </div>
@@ -670,7 +670,7 @@ export function StudioView() {
                       {version.status !== 'approved' && (
                         <button
                           type="button"
-                          className="h-9 rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] px-3 text-[12px] font-bold text-[var(--ps-cyan-ink)]"
+                          className="h-9 rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] px-3 text-[12px] font-semibold text-[var(--ps-cyan-ink)]"
                           onClick={() => update({
                             languageVersions: (book.languageVersions ?? []).map(v => v.language === version.language ? { ...v, status: 'approved' } : v),
                           })}
@@ -783,7 +783,7 @@ export function StudioView() {
                 <div className="rounded-2xl border border-border p-3">
                   <p className="text-sm font-semibold">One illustration per page</p>
                   <p className="mt-1 text-sm text-muted-foreground">ET AI keeps the same child, clothes, and colours. The style stays with this book. Without an image key, each page is drawn here and costs nothing.</p>
-                  <button type="button" className="mt-3 h-10 rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] px-4 text-sm font-bold text-[var(--ps-cyan-ink)]" onClick={() => void illustratePages()}>
+                  <button type="button" className="mt-3 h-10 rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] px-4 text-sm font-semibold text-[var(--ps-cyan-ink)]" onClick={() => void illustratePages()}>
                     Illustrate every page
                   </button>
                 </div>
@@ -916,7 +916,7 @@ export function StudioView() {
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  className="h-10 rounded-full bg-foreground px-4 text-sm font-bold text-background"
+                  className="h-10 rounded-full bg-foreground px-4 text-sm font-semibold text-background"
                   onClick={() => {
                     const screen = screenCoverAge(book.ageRating, `${book.title}\n${book.blurb}\n${book.coverBrief?.prompt ?? ''}`);
                     update({
@@ -952,9 +952,9 @@ export function StudioView() {
         </section>
       </div>
       {studentPreview && (
-        <div className="fixed inset-0 z-50 overflow-auto bg-[#eaf6ff]" data-student-preview="1">
-          <div className="sticky top-0 z-10 flex items-center justify-end gap-2 bg-[#eaf6ff]/95 p-3">
-            <button type="button" onClick={() => setStudentPreview(false)} className="h-11 rounded-full bg-[#096ab7] px-4 text-sm font-bold text-white">{PREVIEW.closeStudent}</button>
+        <div className="fixed inset-0 z-50 overflow-auto bg-muted" data-student-preview="1">
+          <div className="sticky top-0 z-10 flex items-center justify-end gap-2 bg-muted/95 p-3">
+            <button type="button" onClick={() => setStudentPreview(false)} className="h-11 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">{PREVIEW.closeStudent}</button>
           </div>
           <Reader key={book.id} bookId={book.id} preview />
         </div>
@@ -1007,7 +1007,7 @@ function ReadAloud({ text }: { text: string }) {
     <div className="rounded-2xl border border-border p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-semibold">Read this chapter aloud</p>
-        <button type="button" onClick={play} className="h-9 rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] px-3 text-sm font-bold text-[var(--ps-cyan-ink)]">{on ? 'Stop' : 'Play'}</button>
+        <button type="button" onClick={play} className="h-9 rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] px-3 text-sm font-semibold text-[var(--ps-cyan-ink)]">{on ? 'Stop' : 'Play'}</button>
       </div>
       <p className="mt-1 text-xs text-muted-foreground">This browser’s voice. No speech key, and nothing is charged.</p>
       {words.length > 0 && (
@@ -1029,11 +1029,11 @@ function seriesStyleId(book: Book, books: Book[]): string | undefined {
 
 function OriginBadge({ origin }: { origin: 'ai' | 'human' | 'import' }) {
   const label = origin === 'ai' ? 'AI' : origin === 'import' ? 'Imported' : 'Human';
-  return <span className="ml-2 inline-flex rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">{label}</span>;
+  return <span className="ml-2 inline-flex rounded-full bg-muted px-2 py-0.5 text-[12px] font-medium">{label}</span>;
 }
 
 function Step({ active, label }: { active: boolean; label: string }) {
-  return <span className={`rounded-full px-3 py-1 text-[12px] font-bold ${active ? 'bg-foreground text-background' : 'bg-muted text-muted-foreground'}`}>{label}</span>;
+  return <span className={`rounded-full px-3 py-1 text-[12px] font-semibold ${active ? 'bg-foreground text-background' : 'bg-muted text-muted-foreground'}`}>{label}</span>;
 }
 
 const BOOK_STEP_IDS = ['details', 'create', 'write', 'import', 'pictures', 'cover', 'preview'] as const;

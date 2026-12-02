@@ -488,7 +488,7 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
             <div className="rounded-3xl border p-8" style={{ borderColor: theme.muted }}>
               <h2 className="font-heading text-[32px]">{chapter.title}</h2>
               <p className="mt-4 leading-relaxed">{t('reads.reader.locked')}</p>
-              <Link href={`/reads/book/${book.id}`} className="mt-6 inline-flex h-11 items-center rounded-full bg-foreground px-5 text-sm font-bold text-background">
+              <Link href={`/reads/book/${book.id}`} className="mt-6 inline-flex h-11 items-center rounded-full bg-foreground px-5 text-sm font-semibold text-background">
                 {t('reads.reader.lockedCta')}
               </Link>
             </div>
@@ -618,7 +618,7 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
                 </div>
                 <form className="mt-3 flex gap-2" onSubmit={e => { e.preventDefault(); if (question.trim()) void ask(question); }}>
                   <input value={question} onChange={e => setQuestion(e.target.value)} placeholder={t('reads.reader.askPlaceholder')} className="h-11 flex-1 rounded-full border bg-transparent px-3 text-sm" style={{ borderColor: theme.muted }} />
-                  <button type="submit" className="h-11 rounded-full bg-foreground px-4 text-sm font-bold text-background" disabled={asking}>{t('reads.reader.askSend')}</button>
+                  <button type="submit" className="h-11 rounded-full bg-foreground px-4 text-sm font-semibold text-background" disabled={asking}>{t('reads.reader.askSend')}</button>
                 </form>
                 {answer && <p className="mt-3 text-sm leading-relaxed" role="status">{answer}</p>}
               </div>
@@ -629,7 +629,7 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
 
       <footer className="fixed inset-x-0 bottom-0 z-20 border-t px-3 py-3 sm:px-6" style={{ background: theme.bg, borderColor: theme.paper }}>
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2">
-          <button type="button" onClick={prev} className="h-12 rounded-full px-4 text-sm font-bold" aria-label={t('reads.reader.prev')}>{t('reads.reader.prev')}</button>
+          <button type="button" onClick={prev} className="h-12 rounded-full px-4 text-sm font-semibold" aria-label={t('reads.reader.prev')}>{t('reads.reader.prev')}</button>
           <div className="flex items-center gap-1">
             <Tool label={marked ? t('reads.reader.bookmarked') : t('reads.reader.bookmark')} onClick={() => book && setMarks(toggleBookmark(profile.id, { bookId: book.id, chapterIndex, pageIndex }))}>
               <Bookmark className="h-5 w-5" fill={marked ? 'currentColor' : 'none'} />
@@ -639,7 +639,7 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
               {listening ? <Pause className="h-5 w-5" /> : <Headphones className="h-5 w-5" />}
             </Tool>
           </div>
-          <button type="button" onClick={next} className="h-12 rounded-full px-4 text-sm font-bold" aria-label={t('reads.reader.next')}>{t('reads.reader.next')}</button>
+          <button type="button" onClick={next} className="h-12 rounded-full px-4 text-sm font-semibold" aria-label={t('reads.reader.next')}>{t('reads.reader.next')}</button>
         </div>
         <p className="sr-only">{QUIET_LABEL}</p>
       </footer>

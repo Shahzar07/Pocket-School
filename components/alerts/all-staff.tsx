@@ -48,7 +48,7 @@ export function WidenAllStaff({ source, sourceId }: { source: 'case' | 'emergenc
 
   return (
     <section className="rounded-2xl border border-border bg-card p-4 grid gap-3">
-      <h2 className="font-bold">Widen to all staff</h2>
+      <h2 className="font-semibold">Widen to all staff</h2>
       <p className="text-sm text-muted-foreground">One tap tells every staff member. Private report details stay off the staff banner.</p>
       <label className="grid gap-1 text-sm font-semibold">Alert type
         <select className="min-h-12 rounded-xl border px-3" value={type} onChange={event => setType(event.target.value as AllStaffType)} aria-label="All-staff alert type">
@@ -66,7 +66,7 @@ export function WidenAllStaff({ source, sourceId }: { source: 'case' | 'emergenc
           <textarea className="min-h-24 rounded-xl border px-3 py-2" value={publicDescription} onChange={event => setPublicDescription(event.target.value)} aria-label="Description staff may see" />
         </label>
       ) : null}
-      <button type="button" className="min-h-12 rounded-xl bg-primary text-primary-foreground font-bold" disabled={pending} onClick={() => void widen()}>
+      <button type="button" className="min-h-12 rounded-xl bg-primary text-primary-foreground font-semibold" disabled={pending} onClick={() => void widen()}>
         {pending ? 'Sending' : 'Widen to all staff'}
       </button>
       {message ? <p className="text-sm font-semibold">{message}</p> : null}
@@ -105,9 +105,9 @@ export function AllStaffBanner() {
       <AlertCard tone="critical" title={alert.typeLabel} detail={`${alert.location}. ${alert.instruction}`} />
       {alert.publicDescription ? <p className="text-sm">{alert.publicDescription}</p> : null}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="min-h-12 rounded-xl bg-primary px-4 text-primary-foreground font-bold" onClick={() => void checkIn('safe')}>I am safe</button>
-        <button type="button" className="min-h-12 rounded-xl border px-4 font-bold" onClick={() => void checkIn('need_help')}>Need help</button>
-        <Link href="/dashboard/staff/roll-call" className="min-h-12 inline-flex items-center rounded-xl border px-4 font-bold">Roll-call</Link>
+        <button type="button" className="min-h-12 rounded-xl bg-primary px-4 text-primary-foreground font-semibold" onClick={() => void checkIn('safe')}>I am safe</button>
+        <button type="button" className="min-h-12 rounded-xl border px-4 font-semibold" onClick={() => void checkIn('need_help')}>Need help</button>
+        <Link href="/dashboard/staff/roll-call" className="min-h-12 inline-flex items-center rounded-xl border px-4 font-semibold">Roll-call</Link>
       </div>
       {message ? <p className="text-sm font-semibold">{message}</p> : null}
     </div>
@@ -170,7 +170,7 @@ export function RollCallBoard({ sample }: { sample?: RollCallPayload }) {
         </ul>
       ) : null}
       {payload?.canClear && payload.alert?.status === 'open' ? (
-        <button type="button" className="min-h-12 rounded-xl bg-primary px-4 text-primary-foreground font-bold" onClick={() => void clear()}>Send all clear</button>
+        <button type="button" className="min-h-12 rounded-xl bg-primary px-4 text-primary-foreground font-semibold" onClick={() => void clear()}>Send all clear</button>
       ) : null}
     </DashPage>
   );
@@ -191,8 +191,8 @@ export function AllStaffSample() {
     <div className="grid gap-4">
       <AlertCard tone="critical" title={alert.typeLabel} detail={`${alert.location}. ${alert.instruction}`} />
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="min-h-12 rounded-xl bg-primary px-4 text-primary-foreground font-bold">I am safe</button>
-        <button type="button" className="min-h-12 rounded-xl border px-4 font-bold">Need help</button>
+        <button type="button" className="min-h-12 rounded-xl bg-primary px-4 text-primary-foreground font-semibold">I am safe</button>
+        <button type="button" className="min-h-12 rounded-xl border px-4 font-semibold">Need help</button>
       </div>
       <RollCallBoard sample={{
         alert,
@@ -201,7 +201,7 @@ export function AllStaffSample() {
         canClear: true,
       }} />
       <section className="rounded-2xl border border-border bg-card p-4 grid gap-2">
-        <h2 className="font-bold">Widen to all staff</h2>
+        <h2 className="font-semibold">Widen to all staff</h2>
         <p className="text-sm">Location in school: Block B, first floor. Reason recorded in the audit.</p>
       </section>
     </div>

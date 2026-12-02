@@ -33,7 +33,7 @@ export function YearbookFlipbook({
     <div className="mx-auto w-full max-w-sm">
       <article className={`flex min-h-80 flex-col justify-between rounded-3xl p-5 shadow-sm ${index === 0 ? COVER[template] : 'bg-white text-ink'}`}>
         <div>
-          <p className="text-xs uppercase tracking-wide opacity-80">{academy || 'Poket School'}</p>
+          <p className="text-xs opacity-80">{academy || 'Poket School'}</p>
           <h2 className="mt-3 text-2xl font-semibold">{page?.heading}</h2>
           <ul className="mt-4 space-y-2 text-sm">
             {page?.lines.map((line) => <li key={line}>{line}</li>)}

@@ -17,7 +17,7 @@ interface PartnerRow {
 
 interface OfferRow { id: string; title: string; ageMin: number; category: string; status: string }
 
-const fieldClass = 'mt-1 min-h-11 w-full rounded-xl border border-[#D5E6EA] bg-white px-3 text-sm text-[#11131b]';
+const fieldClass = 'mt-1 min-h-11 w-full rounded-xl border border-border bg-white px-3 text-sm text-foreground';
 const emptyPartner = { id: '', name: '', logo: '', category: 'study', contact: '', status: 'pending', ageMin: 0, offersNote: '' };
 
 export default function PartnerReviewPage() {
@@ -74,42 +74,42 @@ export default function PartnerReviewPage() {
         description="Add a merchant, then approve, suspend, or archive them. Offers stay in review until a staff member approves them."
       />
       <Panel>
-        <h2 className="font-heading text-xl text-[#11131b]">How this desk works</h2>
-        <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-[#11131b]">
+        <h2 className="font-heading text-xl text-foreground">How this desk works</h2>
+        <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-foreground">
           <li>Add the merchant with a name, logo, category, offers, age limit, and contact.</li>
           <li>Approve them when the offer is safe. Under-18 offers cannot use alcohol, vape, tobacco, gambling, or adult categories.</li>
           <li>Suspend a live merchant to stop new redemptions, or archive them when the partnership ends.</li>
           <li>A partner login can edit only their own record. They cannot approve themselves.</li>
         </ol>
         {!own ? (
-          <button type="button" className="mt-4 rounded-full border border-[#096ab7] bg-[#d9efff] px-4 py-2 text-sm font-semibold text-[#11131b]" onClick={() => { setForm(emptyPartner); setOpen(true); }}>Add partner</button>
+          <button type="button" className="mt-4 rounded-full border border-primary bg-secondary px-4 py-2 text-sm font-semibold text-foreground" onClick={() => { setForm(emptyPartner); setOpen(true); }}>Add partner</button>
         ) : (
-          <button type="button" className="mt-4 rounded-full border border-[#096ab7] bg-[#d9efff] px-4 py-2 text-sm font-semibold text-[#11131b]" onClick={() => partners[0] && edit(partners[0])}>Update your record</button>
+          <button type="button" className="mt-4 rounded-full border border-primary bg-secondary px-4 py-2 text-sm font-semibold text-foreground" onClick={() => partners[0] && edit(partners[0])}>Update your record</button>
         )}
       </Panel>
       {open ? (
         <Panel>
           <form className="grid gap-3 sm:grid-cols-2" onSubmit={(event) => { event.preventDefault(); void save(); }}>
-            <label className="text-sm text-[#11131b]">Name
+            <label className="text-sm text-foreground">Name
               <input required className={fieldClass} aria-label="Partner name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
             </label>
-            <label className="text-sm text-[#11131b]">Contact
+            <label className="text-sm text-foreground">Contact
               <input required className={fieldClass} aria-label="Partner contact" value={form.contact} onChange={(event) => setForm({ ...form, contact: event.target.value })} />
             </label>
-            <label className="text-sm text-[#11131b]">Logo URL
+            <label className="text-sm text-foreground">Logo URL
               <input className={fieldClass} aria-label="Partner logo" placeholder="https://" value={form.logo} onChange={(event) => setForm({ ...form, logo: event.target.value })} />
             </label>
-            <label className="text-sm text-[#11131b]">Category
+            <label className="text-sm text-foreground">Category
               <input className={fieldClass} aria-label="Partner category" value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} />
             </label>
-            <label className="text-sm text-[#11131b] sm:col-span-2">Offers
+            <label className="text-sm text-foreground sm:col-span-2">Offers
               <textarea className={fieldClass} aria-label="Partner offers" rows={3} value={form.offersNote} onChange={(event) => setForm({ ...form, offersNote: event.target.value })} />
             </label>
-            <label className="text-sm text-[#11131b]">Age restriction
+            <label className="text-sm text-foreground">Age restriction
               <input className={fieldClass} aria-label="Age restriction" type="number" min={0} value={form.ageMin} onChange={(event) => setForm({ ...form, ageMin: Number(event.target.value) })} />
             </label>
             {own ? null : (
-              <label className="text-sm text-[#11131b]">Status
+              <label className="text-sm text-foreground">Status
                 <select aria-label="Partner status" className={fieldClass} value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })}>
                   <option value="pending">Pending</option>
                   <option value="approved">Approved</option>
@@ -120,54 +120,54 @@ export default function PartnerReviewPage() {
               </label>
             )}
             <div className="flex gap-2 sm:col-span-2">
-              <button type="button" className="rounded-full border border-[#D5E6EA] px-4 py-2 text-sm" onClick={() => setOpen(false)}>Cancel</button>
-              <button type="submit" className="rounded-full border border-[#096ab7] bg-[#d9efff] px-4 py-2 text-sm font-semibold text-[#11131b]">Save partner</button>
+              <button type="button" className="rounded-full border border-border px-4 py-2 text-sm" onClick={() => setOpen(false)}>Cancel</button>
+              <button type="submit" className="rounded-full border border-primary bg-secondary px-4 py-2 text-sm font-semibold text-foreground">Save partner</button>
             </div>
           </form>
         </Panel>
       ) : null}
       <Panel>
-        <h2 className="font-heading text-xl text-[#11131b]">{own ? 'Your merchant record' : 'Merchants'}</h2>
+        <h2 className="font-heading text-xl text-foreground">{own ? 'Your merchant record' : 'Merchants'}</h2>
         <ul className="mt-3 space-y-3">
           {partners.map((partner) => (
-            <li key={partner.id} className="flex flex-wrap items-center justify-between gap-3 text-sm text-[#11131b]">
+            <li key={partner.id} className="flex flex-wrap items-center justify-between gap-3 text-sm text-foreground">
               <span>
                 {partner.logo ? <img src={partner.logo} alt="" className="mr-2 inline h-8 w-8 rounded-full object-cover" /> : null}
                 {partner.name} · {partner.contact} · {partner.category} · {partner.status}
               </span>
               <span className="flex flex-wrap gap-2">
-                <button type="button" className="rounded-full border border-[#096ab7] px-3 py-1.5 text-xs font-semibold text-[#096ab7]" onClick={() => edit(partner)}>Edit</button>
+                <button type="button" className="rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-primary" onClick={() => edit(partner)}>Edit</button>
                 {own ? null : (
                   <>
-                    <button type="button" className="rounded-full border border-[#096ab7] bg-[#d9efff] px-3 py-1.5 text-xs font-semibold text-[#11131b]" onClick={() => act('approve-partner', partner.id)}>Approve</button>
-                    <button type="button" className="rounded-full border border-[#e5ebf2] px-3 py-1.5 text-xs font-semibold text-[#096ab7]" onClick={() => act('suspend-partner', partner.id)}>Suspend</button>
-                    <button type="button" className="rounded-full border border-[#e5ebf2] px-3 py-1.5 text-xs font-semibold text-[#096ab7]" onClick={() => act('archive-partner', partner.id)}>Archive</button>
+                    <button type="button" className="rounded-full border border-primary bg-secondary px-3 py-1.5 text-xs font-semibold text-foreground" onClick={() => act('approve-partner', partner.id)}>Approve</button>
+                    <button type="button" className="rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-primary" onClick={() => act('suspend-partner', partner.id)}>Suspend</button>
+                    <button type="button" className="rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-primary" onClick={() => act('archive-partner', partner.id)}>Archive</button>
                   </>
                 )}
               </span>
             </li>
           ))}
-          {partners.length === 0 ? <li className="text-sm text-[#626976]">No merchants yet. Add one to start the review.</li> : null}
+          {partners.length === 0 ? <li className="text-sm text-muted-foreground">No merchants yet. Add one to start the review.</li> : null}
         </ul>
       </Panel>
       {own ? null : (
         <Panel>
-          <h2 className="font-heading text-xl text-[#11131b]">Offers</h2>
+          <h2 className="font-heading text-xl text-foreground">Offers</h2>
           <ul className="mt-3 space-y-3">
             {offers.map((offer) => (
-              <li key={offer.id} className="flex flex-wrap items-center justify-between gap-3 text-sm text-[#11131b]">
+              <li key={offer.id} className="flex flex-wrap items-center justify-between gap-3 text-sm text-foreground">
                 <span>{offer.title} · {offer.category} · age {offer.ageMin} · {offer.status}</span>
                 <span className="flex gap-2">
-                  <button type="button" className="rounded-full border border-[#096ab7] bg-[#d9efff] px-3 py-1.5 text-xs font-semibold text-[#11131b]" onClick={() => act('approve-offer', offer.id)}>Approve</button>
-                  <button type="button" className="rounded-full border border-[#e5ebf2] px-3 py-1.5 text-xs font-semibold text-[#096ab7]" onClick={() => act('reject-offer', offer.id)}>Reject</button>
+                  <button type="button" className="rounded-full border border-primary bg-secondary px-3 py-1.5 text-xs font-semibold text-foreground" onClick={() => act('approve-offer', offer.id)}>Approve</button>
+                  <button type="button" className="rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-primary" onClick={() => act('reject-offer', offer.id)}>Reject</button>
                 </span>
               </li>
             ))}
-            {offers.length === 0 ? <li className="text-sm text-[#626976]">No offers yet.</li> : null}
+            {offers.length === 0 ? <li className="text-sm text-muted-foreground">No offers yet.</li> : null}
           </ul>
         </Panel>
       )}
-      {note ? <p className="text-sm text-[#11131b]">{note}</p> : null}
+      {note ? <p className="text-sm text-foreground">{note}</p> : null}
     </DashPage>
   );
 }

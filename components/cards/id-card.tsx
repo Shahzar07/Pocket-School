@@ -54,11 +54,11 @@ function Header({ view }: { view: IdCardView }) {
         </div>
       )}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[2.7cqw] font-black uppercase leading-none tracking-[0.04em]">{view.brand.institutionName}</p>
+        <p className="truncate text-[2.7cqw] font-medium leading-none">{view.brand.institutionName}</p>
         <p className="mt-[0.7cqw] truncate text-[1.7cqw] font-medium leading-tight text-white">{view.brand.tagline}</p>
       </div>
-      <div className="shrink-0 rounded-full bg-[#d9efff] px-[1.8cqw] py-[0.85cqw]">
-        <p className="text-[1.85cqw] font-black tracking-[0.03em] text-[#11131b]">{CARD_BADGE}</p>
+      <div className="shrink-0 rounded-full bg-secondary px-[1.8cqw] py-[0.85cqw]">
+        <p className="text-[1.85cqw] font-semibold tracking-[0.03em] text-foreground">{CARD_BADGE}</p>
       </div>
     </header>
   );
@@ -66,8 +66,8 @@ function Header({ view }: { view: IdCardView }) {
 
 function Footer({ motto }: { motto: string }) {
   return (
-    <footer className="absolute inset-x-0 bottom-0 flex h-[8.75%] items-center justify-center bg-[#d9efff] px-[3cqw]">
-      <p className="truncate text-[2.35cqw] font-bold text-[#11131b]">{motto}</p>
+    <footer className="absolute inset-x-0 bottom-0 flex h-[8.75%] items-center justify-center bg-secondary px-[3cqw]">
+      <p className="truncate text-[2.35cqw] font-semibold text-foreground">{motto}</p>
     </footer>
   );
 }
@@ -75,8 +75,8 @@ function Footer({ motto }: { motto: string }) {
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <p className="text-[1.55cqw] font-bold uppercase leading-none tracking-[0.08em] text-[#096ab7]">{label}</p>
-      <p className="mt-[0.35cqw] truncate text-[2.35cqw] font-bold leading-tight text-[#11131b]">{value || '—'}</p>
+      <p className="text-[1.55cqw] font-medium leading-none text-primary">{label}</p>
+      <p className="mt-[0.35cqw] truncate text-[2.35cqw] font-semibold leading-tight text-foreground">{value || '—'}</p>
     </div>
   );
 }
@@ -89,7 +89,7 @@ export function IdCard({ view, side = 'front' }: { view: IdCardView; side?: 'fro
 
   return (
     <article
-      className="relative w-full overflow-hidden border border-[#096ab7] bg-[#F3FEFE]"
+      className="relative w-full overflow-hidden border border-border bg-[#F3FEFE]"
       style={{ aspectRatio: String(CARD_RATIO), containerType: 'inline-size', borderRadius: '3.41cqw' }}
       aria-label={`${view.fullName}, ${CARD_BADGE}`}
     >
@@ -98,15 +98,15 @@ export function IdCard({ view, side = 'front' }: { view: IdCardView; side?: 'fro
         <>
           <div className="absolute inset-x-0 grid grid-cols-[27%_1fr_16%] gap-[2cqw] px-[2.4cqw] py-[1.6cqw]" style={{ top: '15.21%', bottom: '14.85%' }}>
             <div className="flex min-h-0 flex-col">
-              <div className="relative aspect-square w-full overflow-hidden rounded-[1.8cqw] border-[0.7cqw] border-[#096ab7] bg-white">
+              <div className="relative aspect-square w-full overflow-hidden rounded-[1.8cqw] border-[0.7cqw] border-border bg-white">
                 {view.photoUrl ? (
                   <img src={view.photoUrl} alt="" className="h-full w-full object-cover" />
                 ) : (
-                  <div className="flex h-full items-center justify-center text-[11cqw] font-black text-[#096ab7]">{initial}</div>
+                  <div className="flex h-full items-center justify-center text-[11cqw] font-semibold text-primary">{initial}</div>
                 )}
                 <span
                   aria-hidden
-                  className="absolute right-[7%] top-[7%] h-[14%] w-[24%] rounded-[0.45cqw] border border-[#096ab7]/30"
+                  className="absolute right-[7%] top-[7%] h-[14%] w-[24%] rounded-[0.45cqw] border border-border/30"
                   style={{ background: 'linear-gradient(135deg, #FFFFFF 0%, #d9efff 40%, #F4FEFF 62%, #8FD0E4 100%)' }}
                 />
               </div>
@@ -125,22 +125,22 @@ export function IdCard({ view, side = 'front' }: { view: IdCardView; side?: 'fro
             <div className="flex min-h-0 flex-col items-center justify-between py-[0.2cqw]">
               <div className="relative flex h-[12.2cqw] w-[12.2cqw] items-center justify-center rounded-full" style={{ boxShadow: 'inset 0 0 0 0.42cqw #d9efff' }}>
                 <span className="absolute inset-[0.95cqw] rounded-full" style={{ boxShadow: 'inset 0 0 0 0.28cqw #096ab7' }} aria-hidden />
-                <span className="text-[2.5cqw] font-black text-[#096ab7]">{mark}</span>
+                <span className="text-[2.5cqw] font-semibold text-primary">{mark}</span>
               </div>
               <div className="w-full overflow-hidden rounded-[1.4cqw] bg-white p-[0.7cqw] [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: qr }} />
             </div>
           </div>
-          <div className="absolute inset-x-0 flex items-center border-t border-[#096ab7]/30 px-[2.4cqw]" style={{ bottom: '8.75%', height: '6.1%' }}>
-            <p className="truncate text-[1.7cqw] font-bold text-[#11131b]">{SAFELINE_ROW}</p>
+          <div className="absolute inset-x-0 flex items-center border-t border-border/30 px-[2.4cqw]" style={{ bottom: '8.75%', height: '6.1%' }}>
+            <p className="truncate text-[1.7cqw] font-semibold text-foreground">{SAFELINE_ROW}</p>
           </div>
         </>
       ) : (
         <div className="absolute inset-x-0 grid grid-cols-[1fr_30%] items-center gap-[3cqw] px-[3.2cqw]" style={{ top: '15.21%', bottom: '8.75%' }}>
           <div className="flex flex-col gap-[1.5cqw]">
-            <p className="text-[2.05cqw] leading-snug text-[#11131b]">{BACK_TERMS}</p>
-            <p className="text-[2.2cqw] font-bold leading-snug text-[#11131b]">If found, please return to {view.brand.institutionName}.</p>
-            <p className="text-[2.05cqw] leading-snug text-[#11131b]">{BACK_SAFELINE}</p>
-            <p className="text-[2.15cqw] font-bold text-[#096ab7]">{VERIFY_LABEL}</p>
+            <p className="text-[2.05cqw] leading-snug text-foreground">{BACK_TERMS}</p>
+            <p className="text-[2.2cqw] font-semibold leading-snug text-foreground">If found, please return to {view.brand.institutionName}.</p>
+            <p className="text-[2.05cqw] leading-snug text-foreground">{BACK_SAFELINE}</p>
+            <p className="text-[2.15cqw] font-semibold text-primary">{VERIFY_LABEL}</p>
           </div>
           <div className="overflow-hidden rounded-[1.8cqw] bg-white p-[1.2cqw] [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: qr }} />
         </div>
@@ -148,8 +148,8 @@ export function IdCard({ view, side = 'front' }: { view: IdCardView; side?: 'fro
       <Footer motto={view.brand.motto} />
       {view.sample ? (
         <>
-          <p className="absolute left-[2.6cqw] top-[18%] z-20 rounded-full border border-[#096ab7] bg-[#d9efff] px-[1.4cqw] py-[0.3cqw] text-[1.55cqw] font-semibold text-[#11131b]">Sample card</p>
-          <p aria-hidden className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-[12cqw] font-black uppercase tracking-[0.28em] text-[#11131b]" style={{ opacity: 0.18 }}>SAMPLE</p>
+          <p className="absolute left-[2.6cqw] top-[18%] z-20 rounded-full border border-primary bg-secondary px-[1.4cqw] py-[0.3cqw] text-[1.55cqw] font-semibold text-foreground">Sample card</p>
+          <p aria-hidden className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-[12cqw] font-medium text-foreground" style={{ opacity: 0.18 }}>SAMPLE</p>
         </>
       ) : null}
     </article>

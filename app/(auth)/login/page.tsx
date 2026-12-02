@@ -36,9 +36,9 @@ export default function LoginPage() {
   const linkColor = branding.isWhiteLabel && /^#[0-9a-fA-F]{6}$/.test(branding.secondaryColor ?? '') ? branding.secondaryColor ?? accent : accent;
   const buttonStyle = accent ? { background: accent, color: accentInk(accent) } : undefined;
   const buttonClass = accent
-    ? 'w-full h-12 rounded-2xl font-semibold text-base transition-all mt-2'
-    : 'w-full h-12 rounded-2xl bg-primary text-primary-foreground hover:brightness-110 font-semibold text-base shadow-lg shadow-blue-900/30 transition-all mt-2';
-  const linkClass = linkColor ? 'font-semibold' : 'text-primary font-semibold hover:text-foreground transition-colors';
+    ? 'w-full h-10 rounded-lg font-medium text-sm transition-opacity mt-2'
+    : 'w-full h-10 rounded-lg bg-foreground text-background hover:opacity-90 font-medium text-sm transition-opacity mt-2';
+  const linkClass = linkColor ? 'font-medium' : 'text-primary font-medium hover:underline underline-offset-4';
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [linkedInEnabled, setLinkedInEnabled] = useState(false);
@@ -313,7 +313,7 @@ export default function LoginPage() {
       {step === 'credentials' && (
         <>
           <div className="mb-6">
-            <h2 className="text-3xl font-bold text-foreground mb-2">{branding.loginHeadline || t('authForm.welcome')}</h2>
+            <h2 className="text-2xl font-medium text-foreground mb-1">{branding.loginHeadline || t('authForm.welcome')}</h2>
             <p className="text-muted-foreground text-sm">{branding.loginBody || branding.tagline || t('authForm.details')}</p>
             {institution?.signupPolicy === 'invite' && (
               <p className="mt-3 text-sm text-muted-foreground">This academy adds people by invitation.</p>
@@ -336,7 +336,7 @@ export default function LoginPage() {
             </svg>
             </span>
             <span className="pk-quick__label">{t('authForm.google')}</span>
-            <span className="pk-pill">Fastest</span>
+
           </button>
           {linkedInNote ? <p className="mb-4 text-sm text-foreground">{linkedInNote}</p> : null}
           {linkedInEnabled ? (
@@ -352,14 +352,14 @@ export default function LoginPage() {
 
           <form onSubmit={handleEmailSignIn} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-muted-foreground text-xs font-semibold uppercase tracking-wider">{t('authForm.email')}</Label>
+              <Label htmlFor="email" className="text-foreground text-[13px] font-medium">{t('authForm.email')}</Label>
               <div className="pk-control">
               <Mail aria-hidden />
               <Input
                 id="email"
                 type="email"
                 placeholder="name@example.com"
-                className="h-12 rounded-2xl bg-muted border-border text-foreground placeholder:text-muted-foreground transition-all"
+                className="h-10 rounded-lg bg-card border-border text-foreground placeholder:text-muted-foreground transition-all"
                 style={accent ? { outlineColor: accent } : undefined}
                 value={email}
                 onChange={e => setEmail(e.target.value)}
@@ -369,7 +369,7 @@ export default function LoginPage() {
             </div>
             <div className="space-y-1.5">
               <div className="flex justify-between items-center">
-                <Label htmlFor="password" className="text-muted-foreground text-xs font-semibold uppercase tracking-wider">{t('authForm.password')}</Label>
+                <Label htmlFor="password" className="text-foreground text-[13px] font-medium">{t('authForm.password')}</Label>
                 <Link href="/forgot-password" className={`text-xs font-medium ${linkClass}`} style={linkColor ? { color: linkColor } : undefined}>
                   {t('authForm.forgot')}
                 </Link>
@@ -380,7 +380,7 @@ export default function LoginPage() {
                 id="password"
                 type={showPassword ? 'text' : 'password'}
                 placeholder="••••••••"
-                className="h-12 rounded-2xl bg-muted border-border text-foreground placeholder:text-muted-foreground transition-all"
+                className="h-10 rounded-lg bg-card border-border text-foreground placeholder:text-muted-foreground transition-all"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 disabled={loading}
@@ -407,10 +407,10 @@ export default function LoginPage() {
             </Link>
           </p>
           {!branding.isWhiteLabel && (
-            <p className="mt-4 text-center text-sm text-muted-foreground">
-              <Link href="/institutions/login" className={linkClass} style={linkColor ? { color: linkColor } : undefined}>Institution admin sign-in</Link>
+            <p className="mt-4 text-center text-[13px] text-muted-foreground">
+              <Link href="/institutions/login" className="hover:text-foreground">School admin sign-in</Link>
               {' · '}
-              <Link href="/institutions/register" className={linkClass} style={linkColor ? { color: linkColor } : undefined}>For Schools & Organisations</Link>
+              <Link href="/institutions/register" className="hover:text-foreground">For schools and organisations</Link>
             </p>
           )}
         </>
@@ -419,7 +419,7 @@ export default function LoginPage() {
       {step === 'twofa' && (
         <>
           <div className="mb-8">
-            <h2 className="text-3xl font-bold text-foreground mb-2">{t('authForm.checkEmail')}</h2>
+            <h2 className="text-2xl font-medium text-foreground mb-1">{t('authForm.checkEmail')}</h2>
             <p className="text-muted-foreground text-sm">
               {t('authForm.codeSent')} <span className="text-foreground font-semibold">{email}</span>.
             </p>
@@ -428,14 +428,14 @@ export default function LoginPage() {
           {codeSent && (
             <form onSubmit={verifyTwoFa} className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="2fa-code" className="text-muted-foreground text-xs font-semibold uppercase tracking-wider">{t('authForm.codeLabel')}</Label>
+                <Label htmlFor="2fa-code" className="text-foreground text-[13px] font-medium">{t('authForm.codeLabel')}</Label>
                 <Input
                   id="2fa-code"
                   type="text"
                   inputMode="numeric"
                   maxLength={6}
                   placeholder="123456"
-                  className="h-14 rounded-2xl bg-muted border-border text-foreground text-center text-2xl tracking-[0.5em] font-bold placeholder:text-muted-foreground"
+                  className="h-12 rounded-lg bg-card border-border text-foreground text-center text-2xl tracking-[0.5em] font-semibold placeholder:text-muted-foreground"
                   value={code}
                   onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
                   autoFocus

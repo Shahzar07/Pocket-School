@@ -80,7 +80,7 @@ export function InstitutionDirectory({
     <div className="space-y-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Organisation management</p>
+          <p className="text-[12px] font-medium text-primary">Organisation management</p>
           <h1 className="font-heading text-4xl tracking-tight mt-2">Institutions</h1>
           <p className="text-sm text-muted-foreground mt-2 max-w-xl">
             {superAdmin
@@ -110,7 +110,7 @@ export function InstitutionDirectory({
             </Button>
           </div>
         )}
-        {formError && !creating ? <p className="text-sm text-[#11131b]">{formError}</p> : null}
+        {formError && !creating ? <p className="text-sm text-foreground">{formError}</p> : null}
       </header>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -121,7 +121,7 @@ export function InstitutionDirectory({
           ['Leads', leads.length],
         ].map(([label, value]) => (
           <div key={String(label)} className="rounded-2xl border border-border bg-card p-4">
-            <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
+            <p className="text-xs text-muted-foreground">{label}</p>
             <p className="font-heading text-3xl mt-1">{value}</p>
           </div>
         ))}
@@ -189,7 +189,7 @@ export function InstitutionDirectory({
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground">
+                  <tr className="text-left text-[12px] text-muted-foreground">
                     <th className="py-2 pr-3">
                       <input aria-label="Select all institutions" type="checkbox" checked={allChecked} onChange={() => setSelected(allChecked ? [] : visible.map((row) => row.id))} />
                     </th>
@@ -249,7 +249,7 @@ export function InstitutionDirectory({
           <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
             {LEAD_COLUMNS.map((status) => (
               <div key={status} className="rounded-2xl border border-border bg-card p-3 min-h-36">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{status}</p>
+                <p className="text-[12px] font-medium text-muted-foreground">{status}</p>
                 <ul className="mt-2 space-y-2">
                   {leads.filter((lead) => lead.status === status).map((lead) => (
                     <li key={lead.id} className="rounded-xl bg-muted/40 p-2 text-sm">
@@ -371,7 +371,7 @@ export function InstitutionDirectory({
               Seats
               <Input type="number" min={1} value={profile.seatCount || ''} onChange={(event) => setProfile({ ...profile, seatCount: Number(event.target.value) })} className="mt-1 h-11 rounded-xl" />
             </label>
-            {formError ? <p className="text-sm text-[#11131b]">{formError}</p> : null}
+            {formError ? <p className="text-sm text-foreground">{formError}</p> : null}
             <div className="flex gap-2">
               <Button type="button" variant="outline" className="flex-1 rounded-full" onClick={() => { if (confirmIfDirty(formDirty)) closeCreate(); }}>Cancel</Button>
               <Button type="submit" className="flex-1 rounded-full" disabled={busy}>Create</Button>

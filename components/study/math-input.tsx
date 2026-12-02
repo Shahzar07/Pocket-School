@@ -71,7 +71,7 @@ export function MathInput({ value, onChange, onSubmit, placeholder, disabled }: 
       </div>
       {hasMath && value.trim() && (
         <div className="rounded-xl bg-muted/50 border border-border px-4 py-2.5 text-sm">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mr-2">Preview</span>
+          <span className="text-[12px] font-medium text-muted-foreground mr-2">Preview</span>
           <span className="prose prose-sm max-w-none inline-block align-middle [&_p]:my-0"><MathMarkdown>{value}</MathMarkdown></span>
         </div>
       )}

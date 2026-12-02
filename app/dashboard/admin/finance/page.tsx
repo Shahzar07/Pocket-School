@@ -128,7 +128,7 @@ export default function FinancePage() {
         <input aria-label="Checkout to refund" value={refundId} onChange={(event) => setRefundId(event.target.value)} placeholder="chk_…" className="h-10 rounded-xl border border-border px-3 text-sm" />
         <button
           type="button"
-          className="h-10 px-4 rounded-full bg-foreground text-background text-sm font-bold"
+          className="h-10 px-4 rounded-full bg-foreground text-background text-sm font-semibold"
           onClick={() => void authedFetch('/api/payments/refund', {
             method: 'POST',
             body: JSON.stringify({ checkoutId: refundId }),

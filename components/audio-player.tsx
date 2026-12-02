@@ -98,7 +98,7 @@ export function AudioPlayer({ script, title }: { script: string; title?: string 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={handlePlayPause} className="rounded-xl gap-2 bg-gradient-to-r from-blue-600 to-[#d9efff] text-white">
+        <Button onClick={handlePlayPause} className="rounded-lg gap-2 bg-foreground text-background hover:bg-foreground/90">
           {!playing || paused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
           {!playing ? 'Play' : paused ? 'Resume' : 'Pause'}
         </Button>
@@ -125,7 +125,7 @@ export function AudioPlayer({ script, title }: { script: string; title?: string 
       <div className="bg-muted/40 border border-border rounded-2xl p-5 text-sm leading-7">
         <div className="flex items-center gap-2 mb-3 text-muted-foreground">
           <Headphones className="w-4 h-4" />
-          <span className="text-xs font-semibold uppercase tracking-wider">{title ?? 'Audio Summary'}</span>
+          <span className="text-xs font-medium">{title ?? 'Audio Summary'}</span>
         </div>
         <p>
           {sentences.map((s, i) => (

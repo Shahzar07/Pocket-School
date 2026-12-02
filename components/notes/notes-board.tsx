@@ -91,17 +91,17 @@ export function NotesBoard({
         description="Sticky notes sync across web and the app. They stay on your account until you share one."
       />
       <form
-        className="rounded-[24px] border border-[#e5ebf2] bg-white/80 p-4 shadow-[0_12px_30px_rgba(32,51,55,0.06)] backdrop-blur"
+        className="rounded-[24px] border border-border bg-white/80 p-4 shadow-[0_12px_30px_rgba(32,51,55,0.06)] backdrop-blur"
         onSubmit={(event) => { event.preventDefault(); void add(); }}
       >
-        <label className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#096ab7]" htmlFor="note-draft">Quick add</label>
+        <label className="text-[12px] font-medium text-primary" htmlFor="note-draft">Quick add</label>
         <textarea
           id="note-draft"
           value={draft}
           maxLength={2000}
           onChange={(event) => setDraft(event.target.value)}
           placeholder="Write a note"
-          className="mt-2 min-h-20 w-full resize-none rounded-2xl border border-[#e5ebf2] bg-white px-3 py-2 text-sm text-[#11131b]"
+          className="mt-2 min-h-20 w-full resize-none rounded-2xl border border-border bg-white px-3 py-2 text-sm text-foreground"
         />
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {NOTE_COLOURS.map((item) => (
@@ -120,17 +120,17 @@ export function NotesBoard({
             value={board}
             maxLength={80}
             onChange={(event) => setBoard(event.target.value)}
-            className="rounded-full border border-[#e5ebf2] px-3 py-1.5 text-sm text-[#11131b]"
+            className="rounded-full border border-border px-3 py-1.5 text-sm text-foreground"
           />
           <button
             type="button"
             aria-pressed={checklist}
             onClick={() => setChecklist((value) => !value)}
-            className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${checklist ? 'border-[#096ab7] bg-[#d9efff] text-[#11131b]' : 'border-[#e5ebf2] text-[#096ab7]'}`}
+            className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${checklist ? 'border-primary bg-secondary text-foreground' : 'border-border text-primary'}`}
           >
             Checklist
           </button>
-          <button type="submit" className="inline-flex items-center gap-1 rounded-full border border-[#096ab7] bg-[#d9efff] px-4 py-1.5 text-sm font-semibold text-[#11131b]">
+          <button type="submit" className="inline-flex items-center gap-1 rounded-full border border-primary bg-secondary px-4 py-1.5 text-sm font-semibold text-foreground">
             <Plus className="h-4 w-4" aria-hidden />
             Add note
           </button>
@@ -139,29 +139,29 @@ export function NotesBoard({
 
       <div className="flex flex-wrap items-center gap-2">
         <label className="relative min-w-48 flex-1">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#096ab7]" aria-hidden />
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-primary" aria-hidden />
           <input
             aria-label="Search notes"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search"
-            className="w-full rounded-full border border-[#e5ebf2] bg-white py-2 pl-9 pr-3 text-sm text-[#11131b]"
+            className="w-full rounded-full border border-border bg-white py-2 pl-9 pr-3 text-sm text-foreground"
           />
         </label>
-        <select aria-label="Filter by board" value={boardFilter} onChange={(event) => setBoardFilter(event.target.value)} className="rounded-full border border-[#e5ebf2] bg-white px-3 py-2 text-sm text-[#11131b]">
+        <select aria-label="Filter by board" value={boardFilter} onChange={(event) => setBoardFilter(event.target.value)} className="rounded-full border border-border bg-white px-3 py-2 text-sm text-foreground">
           <option value="all">All boards</option>
           {boards.map((name) => <option key={name} value={name}>{name}</option>)}
         </select>
-        <select aria-label="Filter by link" value={link} onChange={(event) => setLink(event.target.value as NoteLinkType | 'all')} className="rounded-full border border-[#e5ebf2] bg-white px-3 py-2 text-sm text-[#11131b]">
+        <select aria-label="Filter by link" value={link} onChange={(event) => setLink(event.target.value as NoteLinkType | 'all')} className="rounded-full border border-border bg-white px-3 py-2 text-sm text-foreground">
           {LINKS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
         </select>
-        <button type="button" aria-pressed={trash} onClick={() => setTrash((value) => !value)} className={`rounded-full border px-3 py-2 text-sm font-semibold ${trash ? 'border-[#096ab7] bg-[#d9efff] text-[#11131b]' : 'border-[#e5ebf2] text-[#096ab7]'}`}>
+        <button type="button" aria-pressed={trash} onClick={() => setTrash((value) => !value)} className={`rounded-full border px-3 py-2 text-sm font-semibold ${trash ? 'border-primary bg-secondary text-foreground' : 'border-border text-primary'}`}>
           Trash
         </button>
       </div>
 
-      {notice ? <p className="text-sm text-[#11131b]">{notice}</p> : null}
-      {shown.length === 0 ? <p className="text-sm text-[#626976]">{trash ? 'Trash is empty. Deleted notes stay for 30 days.' : 'No notes on this board yet.'}</p> : null}
+      {notice ? <p className="text-sm text-foreground">{notice}</p> : null}
+      {shown.length === 0 ? <p className="text-sm text-muted-foreground">{trash ? 'Trash is empty. Deleted notes stay for 30 days.' : 'No notes on this board yet.'}</p> : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {shown.map((item, index) => {
@@ -186,12 +186,12 @@ export function NotesBoard({
                   type="button"
                   draggable={!trash}
                   aria-label="Drag to reorder"
-                  className="cursor-grab text-[#096ab7]"
+                  className="cursor-grab text-primary"
                   onDragStart={() => setDragId(item.id)}
                 >
                   <GripVertical className="h-4 w-4" aria-hidden />
                 </button>
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#096ab7]">{item.board}</p>
+                <p className="text-[12px] font-medium text-primary">{item.board}</p>
                 <button type="button" aria-label={item.pinned ? 'Unpin note' : 'Pin note'} aria-pressed={item.pinned} onClick={() => { void onPatch(item.id, { pinned: !item.pinned }); }}>
                   <Pin className="h-4 w-4" style={{ color: item.pinned ? '#096ab7' : '#626976' }} />
                 </button>
@@ -204,7 +204,7 @@ export function NotesBoard({
                 onBlur={(event) => {
                   if (event.target.value !== item.text) void onPatch(item.id, { text: event.target.value });
                 }}
-                className="min-h-24 w-full resize-none bg-transparent text-sm text-[#11131b] outline-none"
+                className="min-h-24 w-full resize-none bg-transparent text-sm text-foreground outline-none"
               />
               {(item.checklist ?? []).length > 0 ? (
                 <ul className="mt-2 space-y-1">
@@ -212,39 +212,39 @@ export function NotesBoard({
                     <li key={check.id}>
                       <button
                         type="button"
-                        className="flex items-start gap-2 text-left text-sm text-[#11131b]"
+                        className="flex items-start gap-2 text-left text-sm text-foreground"
                         onClick={() => {
                           const checklist = (item.checklist ?? []).map((row) => row.id === check.id ? { ...row, done: !row.done } : row);
                           void onPatch(item.id, { checklist });
                         }}
                       >
-                        <span className="mt-0.5 grid h-4 w-4 place-items-center rounded border border-[#096ab7]">{check.done ? <Check className="h-3 w-3" /> : null}</span>
+                        <span className="mt-0.5 grid h-4 w-4 place-items-center rounded border border-border">{check.done ? <Check className="h-3 w-3" /> : null}</span>
                         <span className={check.done ? 'line-through opacity-70' : ''}>{check.text}</span>
                       </button>
                     </li>
                   ))}
                 </ul>
               ) : null}
-              <p className="mt-3 text-[11px] uppercase tracking-[0.12em] text-[#096ab7]">
+              <p className="mt-3 text-[12px] text-primary">
                 {item.linkedTo.type === 'none' ? 'Not linked' : item.linkedTo.type}
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <label className="text-[11px] text-[#096ab7]">
+                <label className="text-[11px] text-primary">
                   Remind
                   <input
                     aria-label="Reminder"
                     type="datetime-local"
-                    className="ml-2 rounded-full border border-[#096ab7]/30 bg-white/70 px-2 py-1 text-[11px] text-[#11131b]"
+                    className="ml-2 rounded-full border border-border/30 bg-white/70 px-2 py-1 text-[11px] text-foreground"
                     onChange={(event) => {
                       const value = event.target.value ? new Date(event.target.value).getTime() : null;
                       void onPatch(item.id, { remindAt: value });
                     }}
                   />
                 </label>
-                <button type="button" className="text-[#096ab7]" aria-label={trash ? 'Restore note' : 'Move to trash'} onClick={() => { void onPatch(item.id, { deletedAt: trash ? null : now }); }}>
+                <button type="button" className="text-primary" aria-label={trash ? 'Restore note' : 'Move to trash'} onClick={() => { void onPatch(item.id, { deletedAt: trash ? null : now }); }}>
                   <Trash2 className="h-4 w-4" />
                 </button>
-                <label className="inline-flex items-center gap-1 text-[11px] text-[#11131b]">
+                <label className="inline-flex items-center gap-1 text-[11px] text-foreground">
                   <input
                     type="checkbox"
                     checked={selected.includes(item.id)}
@@ -255,14 +255,14 @@ export function NotesBoard({
               </div>
               {onShare ? (
                 <div className="mt-3">
-                  <p className="text-[11px] text-[#626976]">Sharing is off until you choose a study group.</p>
+                  <p className="text-[11px] text-muted-foreground">Sharing is off until you choose a study group.</p>
                   {item.share?.status === 'live' ? (
-                    <button type="button" className="mt-1 text-xs font-semibold text-[#096ab7]" onClick={() => { void onUnshare?.(item.id); }}>Stop sharing</button>
+                    <button type="button" className="mt-1 text-xs font-semibold text-primary" onClick={() => { void onUnshare?.(item.id); }}>Stop sharing</button>
                   ) : (
                     <select
                       aria-label="Share with a study group"
                       defaultValue=""
-                      className="mt-1 w-full rounded-full border border-[#e5ebf2] bg-white/80 px-2 py-1 text-xs text-[#11131b]"
+                      className="mt-1 w-full rounded-full border border-border bg-white/80 px-2 py-1 text-xs text-foreground"
                       onChange={(event) => {
                         const spaceId = event.target.value;
                         if (!spaceId) return;
@@ -290,7 +290,7 @@ export function NotesBoard({
             <button
               key={action}
               type="button"
-              className="rounded-full border border-[#096ab7] bg-[#d9efff] px-4 py-2 text-sm font-semibold text-[#11131b]"
+              className="rounded-full border border-primary bg-secondary px-4 py-2 text-sm font-semibold text-foreground"
               onClick={() => {
                 if (selected.length === 0) {
                   setNote('Choose at least one note first.');
@@ -307,15 +307,15 @@ export function NotesBoard({
       {answer?.cards.length ? (
         <ul className="grid gap-2 sm:grid-cols-2">
           {answer.cards.map((card) => (
-            <li key={card.front} className="rounded-2xl border border-[#e5ebf2] bg-white p-3 text-sm text-[#11131b]">
+            <li key={card.front} className="rounded-2xl border border-border bg-white p-3 text-sm text-foreground">
               <p className="font-semibold">{card.front}</p>
-              <p className="mt-1 text-[#096ab7]">{card.back}</p>
+              <p className="mt-1 text-primary">{card.back}</p>
             </li>
           ))}
         </ul>
       ) : null}
-      {answer?.text ? <p className="rounded-2xl bg-white p-4 text-sm text-[#11131b]">{answer.text}</p> : null}
-      {note ? <p className="text-sm text-[#11131b]">{note}</p> : null}
+      {answer?.text ? <p className="rounded-2xl bg-white p-4 text-sm text-foreground">{answer.text}</p> : null}
+      {note ? <p className="text-sm text-foreground">{note}</p> : null}
     </DashPage>
   );
 }

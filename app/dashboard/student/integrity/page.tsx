@@ -30,15 +30,15 @@ export default function StudentIntegrityPage() {
       <IntegrityNotice />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div className="rounded-2xl border border-border p-4" style={{ background: 'linear-gradient(160deg, color-mix(in srgb, var(--ps-tile-ink) 16%, var(--card)), var(--card))' }}>
-          <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--ps-tile-ink)' }}>Open reviews</p>
+          <p className="text-[12px] font-medium" style={{ color: 'var(--ps-tile-ink)' }}>Open reviews</p>
           <p className="mt-1 text-3xl font-semibold tabular-nums">{cases.length}</p>
         </div>
         <div className="rounded-2xl border border-border p-4" style={{ background: 'linear-gradient(160deg, color-mix(in srgb, var(--ps-emerald) 16%, var(--card)), var(--card))' }}>
-          <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--ps-emerald)' }}>Appeals sent</p>
+          <p className="text-[12px] font-medium" style={{ color: 'var(--ps-emerald)' }}>Appeals sent</p>
           <p className="mt-1 text-3xl font-semibold tabular-nums">{cases.filter(item => item.appealStatus === 'submitted').length}</p>
         </div>
         <div className="rounded-2xl border border-border p-4" style={{ background: 'linear-gradient(160deg, color-mix(in srgb, var(--ps-cyan-text) 16%, var(--card)), var(--card))' }}>
-          <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--ps-cyan-text)' }}>Waiting</p>
+          <p className="text-[12px] font-medium" style={{ color: 'var(--ps-cyan-text)' }}>Waiting</p>
           <p className="mt-1 text-3xl font-semibold tabular-nums">{cases.filter(item => item.decision === 'pending' || item.decision == null).length}</p>
         </div>
       </div>

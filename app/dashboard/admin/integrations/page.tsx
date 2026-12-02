@@ -68,7 +68,7 @@ export default function IntegrationsPage() {
           <input aria-label="Monthly cap in dollars" value={cap} onChange={(event) => setCap(event.target.value)} className="h-10 rounded-xl border border-border px-3 text-sm" placeholder="40" />
           <button
             type="button"
-            className="h-10 px-4 rounded-full bg-primary text-primary-foreground text-sm font-bold"
+            className="h-10 px-4 rounded-full bg-primary text-primary-foreground text-sm font-semibold"
             onClick={() => void authedFetch('/api/payments/admin-integrations', {
               method: 'POST',
               body: JSON.stringify({ action: 'cap', provider: 'openrouter', monthlyUsd: Number(cap) }),

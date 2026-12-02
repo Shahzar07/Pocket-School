@@ -69,7 +69,7 @@ function Drawer({ title, children }: { title: string; children: React.ReactNode 
   const [open, setOpen] = useState(false);
   return (
     <section className="border-t border-border pt-2">
-      <button type="button" onClick={() => setOpen(value => !value)} className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+      <button type="button" onClick={() => setOpen(value => !value)} className="text-[12px] font-medium text-muted-foreground">
         {open ? '▾' : '▸'} {title}
       </button>
       {open && <div className="mt-2 space-y-2">{children}</div>}
@@ -197,7 +197,7 @@ export function AllocationPanel({
       />
 
       <section className="space-y-1">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Exclude</p>
+        <p className="text-[12px] font-medium text-muted-foreground">Exclude</p>
         {POLICY_AUDIENCES.map(audience => (
           <label key={audience} className="flex items-center justify-between gap-2 text-xs py-0.5 cursor-pointer">
             <span>{POLICY_AUDIENCE_LABELS[audience]}</span>
@@ -240,7 +240,7 @@ export function AllocationPanel({
       </Drawer>
 
       <Drawer title="Programme, place and language">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Programme</p>
+        <p className="text-[12px] font-medium text-muted-foreground">Programme</p>
         <div className="flex flex-wrap gap-1">
           {PROGRAMMES.map(programme => (
             <button key={programme.value} type="button" className={`px-2 py-1 rounded-full text-[11px] ${(policy.programmeIds ?? []).includes(programme.value) ? 'bg-foreground text-background' : 'bg-muted'}`} onClick={() => {
@@ -268,7 +268,7 @@ export function AllocationPanel({
             });
           }} />
         </label>
-        <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Level</p>
+        <p className="text-[12px] font-medium text-muted-foreground">Level</p>
         <div className="flex flex-wrap gap-1">
           {allocationYearsFor(policy.programmeIds ?? []).map(year => (
             <button key={year} type="button" className={`px-2 py-1 rounded-full text-[11px] ${(policy.yearGroups ?? []).includes(year) ? 'bg-foreground text-background' : 'bg-muted'}`} onClick={() => {
@@ -332,7 +332,7 @@ export function AllocationPanel({
       </Drawer>
 
       <section className="rounded-xl border border-border p-3 space-y-2">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Preview as</p>
+        <p className="text-[12px] font-medium text-muted-foreground">Preview as</p>
         <div className="flex flex-wrap gap-1">
           {PREVIEW_ROLES.map(item => (
             <button key={item.id} type="button" onClick={() => setRole(item.id)} className={`px-2 py-1 rounded-full text-[11px] font-semibold ${role === item.id ? 'bg-foreground text-background' : 'bg-muted text-muted-foreground'}`}>
@@ -373,10 +373,10 @@ export function AllocationPanel({
       </section>
 
       <section className="grid grid-cols-2 gap-2 text-xs">
-        <p className="rounded-xl border border-border p-2"><span className="block text-[10px] uppercase tracking-widest text-muted-foreground">Views</span>{product.viewCount ?? 0}</p>
-        <p className="rounded-xl border border-border p-2"><span className="block text-[10px] uppercase tracking-widest text-muted-foreground">Enrolments</span>{product.enrollmentCount ?? 0}</p>
-        <p className="rounded-xl border border-border p-2"><span className="block text-[10px] uppercase tracking-widest text-muted-foreground">Completions</span>{product.completionCount ?? 0}</p>
-        <p className="rounded-xl border border-border p-2"><span className="block text-[10px] uppercase tracking-widest text-muted-foreground">Revenue</span>{product.revenueTotal ?? 0}</p>
+        <p className="rounded-xl border border-border p-2"><span className="block text-[12px] text-muted-foreground">Views</span>{product.viewCount ?? 0}</p>
+        <p className="rounded-xl border border-border p-2"><span className="block text-[12px] text-muted-foreground">Enrolments</span>{product.enrollmentCount ?? 0}</p>
+        <p className="rounded-xl border border-border p-2"><span className="block text-[12px] text-muted-foreground">Completions</span>{product.completionCount ?? 0}</p>
+        <p className="rounded-xl border border-border p-2"><span className="block text-[12px] text-muted-foreground">Revenue</span>{product.revenueTotal ?? 0}</p>
       </section>
     </div>
   );

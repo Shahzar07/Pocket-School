@@ -99,6 +99,15 @@ export const DASHBOARD_PAGES: DashboardPage[] = [
     ownerKeys: 'OPENROUTER_API_KEY for live replies.',
   },
   {
+    path: '/dashboard/studio/tools',
+    title: 'AI Studio',
+    purpose: 'Every AI tool a role may open, grouped by job, with one box to ask ET AI. Opens outside the dashboard frame.',
+    audience: ['everyone'],
+    overlaps: 'The dashboard sidebar no longer lists AI tools; this page and the header link replace it.',
+    decision: 'Keep. AI tools live in their own workspace, not in the dashboard.',
+    ownerKeys: 'None.',
+  },
+  {
     path: '/dashboard/studio/et',
     title: 'ET AI',
     purpose: 'A full-page chat with ET AI for study help, drafts, and explanations. Teachers and school timetablers can ask it to draft a timetable and confirm before it changes the week.',

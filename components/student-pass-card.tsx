@@ -29,7 +29,7 @@ export function StudentPassCard({
   const download = async () => {
     if (!joinUrl) return;
     const QRCode = (await import('qrcode')).default;
-    const dataUrl = await QRCode.toDataURL(joinUrl, { margin: 1, width: 640, color: { dark: '#203337', light: '#FFFFFF' } });
+    const dataUrl = await QRCode.toDataURL(joinUrl, { margin: 1, width: 640, color: { dark: '#15171B', light: '#FFFFFF' } });
     const anchor = document.createElement('a');
     anchor.href = dataUrl;
     anchor.download = `${code || 'poket-student'}.png`;
@@ -37,35 +37,49 @@ export function StudentPassCard({
   };
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-[#096ab7]/50 bg-[#11131b] text-white shadow-[0_18px_40px_-24px_rgba(26,60,52,0.8)]">
-      <div className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-[#096ab7]/40 blur-2xl" aria-hidden />
-      <div className="pointer-events-none absolute -left-8 bottom-0 h-28 w-28 rounded-full bg-[#3C8DFF]/30 blur-2xl" aria-hidden />
-      <div className="relative grid gap-5 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#096ab7]">Student pass</p>
-          <h2 className="mt-1 font-heading text-2xl tracking-tight">{name || 'Student'}</h2>
-          <p className="mt-1 text-sm text-white/75">{level || 'Learner'}</p>
-          <p className="mt-4 font-mono text-2xl font-semibold tracking-[0.12em] text-[#eaf6ff]">{code || 'PS-••••-••••'}</p>
-          <p className="mt-2 max-w-md text-xs leading-relaxed text-white/70">
-            A parent scans this code to ask for a link. You confirm it, unless you are under 13, in which case your institution admin confirms.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <button type="button" onClick={() => void copy(code, 'code')} disabled={!code} className="inline-flex h-10 items-center gap-2 rounded-full border border-[#096ab7] bg-[#d9efff] px-4 text-sm font-semibold text-[#11131b] disabled:opacity-50">
-              {copied === 'code' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-              {copied === 'code' ? 'Copied' : 'Copy number'}
-            </button>
-            <button type="button" onClick={() => void copy(joinUrl, 'link')} disabled={!joinUrl} className="inline-flex h-10 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold text-white disabled:opacity-50">
-              {copied === 'link' ? <Check className="h-4 w-4" /> : <QrCode className="h-4 w-4" />}
-              {copied === 'link' ? 'Copied' : 'Copy link'}
-            </button>
-            <button type="button" onClick={() => void download()} disabled={!joinUrl} className="inline-flex h-10 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold text-white disabled:opacity-50">
-              <Download className="h-4 w-4" /> Download QR
-            </button>
+    <section className="rounded-xl border border-border bg-card p-5" aria-label="Student pass">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="text-[14px] font-semibold text-foreground">Student pass</h2>
+        <span className="text-[12px] text-muted-foreground">For parent links</span>
+      </div>
+      {/* The pass is drawn as the physical card it stands for. It keeps its own ink in both themes. */}
+      <div
+        className="relative overflow-hidden rounded-[14px] p-5 text-[#f3f4f6] shadow-[0_1px_2px_rgba(0,0,0,0.12),0_12px_28px_-12px_rgba(0,0,0,0.45)]"
+        style={{ background: 'linear-gradient(160deg, #23262c 0%, #16181c 100%)', aspectRatio: '1.586 / 1' }}
+      >
+        <div aria-hidden className="absolute inset-y-0 start-0 w-1 bg-[#4b9be6]" />
+        <div className="flex h-full flex-col justify-between gap-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[12px] text-[#9aa0aa]">Poket School</p>
+              <p className="mt-2 truncate text-[18px] font-semibold leading-tight">{name || 'Student'}</p>
+              <p className="mt-0.5 truncate text-[13px] text-[#b6bbc4]">{level || 'Learner'}</p>
+            </div>
+            <div className="grid h-[76px] w-[76px] shrink-0 place-items-center rounded-lg bg-white p-1.5">
+              {joinUrl ? <QRCodeSVG value={joinUrl} size={64} fgColor="#15171b" bgColor="#FFFFFF" /> : <QrCode className="h-8 w-8 text-[#15171b]/30" />}
+            </div>
+          </div>
+          <div>
+            <p className="text-[11px] text-[#9aa0aa]">Student number</p>
+            <p className="mt-0.5 font-mono text-[17px] tracking-[0.08em] tabular-nums">{code || 'PS-····-····'}</p>
           </div>
         </div>
-        <div className="flex h-[148px] w-[148px] items-center justify-center rounded-2xl bg-white p-2 shadow-lg">
-          {joinUrl ? <QRCodeSVG value={joinUrl} size={128} fgColor="#203337" bgColor="#FFFFFF" /> : <QrCode className="h-10 w-10 text-[#11131b]/30" />}
-        </div>
+      </div>
+      <p className="mt-4 text-[13px] leading-relaxed text-muted-foreground">
+        A parent scans this code to ask for a link. You confirm it, or your institution admin does if you are under 13.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" onClick={() => void copy(code, 'code')} disabled={!code} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50">
+          {copied === 'code' ? <Check className="h-4 w-4" strokeWidth={1.75} /> : <Copy className="h-4 w-4" strokeWidth={1.75} />}
+          {copied === 'code' ? 'Copied' : 'Copy number'}
+        </button>
+        <button type="button" onClick={() => void copy(joinUrl, 'link')} disabled={!joinUrl} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50">
+          {copied === 'link' ? <Check className="h-4 w-4" strokeWidth={1.75} /> : <QrCode className="h-4 w-4" strokeWidth={1.75} />}
+          {copied === 'link' ? 'Copied' : 'Copy link'}
+        </button>
+        <button type="button" onClick={() => void download()} disabled={!joinUrl} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50">
+          <Download className="h-4 w-4" strokeWidth={1.75} /> QR code
+        </button>
       </div>
     </section>
   );

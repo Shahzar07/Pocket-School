@@ -101,7 +101,7 @@ export default function TeacherLiveClassesPage() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
       <div className="bg-card border border-border rounded-2xl p-10 text-center space-y-4">
         <Video className="w-10 h-10 mx-auto text-[var(--ps-cyan-text)]" />
-        <p className="font-bold text-xl text-foreground">Couldn&apos;t load live classes</p>
+        <p className="font-semibold text-xl text-foreground">Couldn&apos;t load live classes</p>
         <p className="text-sm text-muted-foreground">Something went wrong while fetching your data. Please try again.</p>
         <Button variant="outline" className="rounded-xl" onClick={load}>Retry</Button>
       </div>
@@ -117,7 +117,7 @@ export default function TeacherLiveClassesPage() {
 
       {/* Schedule new */}
       <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
-        <h2 className="font-bold text-foreground">Schedule a New Class</h2>
+        <h2 className="font-semibold text-foreground">Schedule a New Class</h2>
         {courses.length === 0 ? (
           <p className="text-sm text-muted-foreground">Create a course first to schedule live classes.</p>
         ) : (
@@ -155,7 +155,7 @@ export default function TeacherLiveClassesPage() {
 
       {/* Upcoming classes */}
       <div className="space-y-3">
-        <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-widest">Scheduled Classes ({classes.length})</h2>
+        <h2 className="text-sm font-medium text-muted-foreground">Scheduled Classes ({classes.length})</h2>
         {classes.length === 0 ? (
           <div className="text-center py-16 text-muted-foreground">
             <Video className="w-12 h-12 mx-auto mb-3 opacity-30" />
@@ -194,7 +194,7 @@ export default function TeacherLiveClassesPage() {
                   <Badge className={`rounded-full text-[10px] capitalize ${STATUS_STYLES[cls.status]}`}>{cls.status}</Badge>
                   {cls.status === 'scheduled' && (
                     <Button size="sm" onClick={() => handleStatusChange(cls, 'live')} disabled={updatingId === cls.id}
-                      className="rounded-full gap-1.5 text-xs font-bold bg-[#096ab7] hover:bg-[#096ab7] text-white"
+                      className="rounded-full gap-1.5 text-xs font-semibold bg-primary hover:bg-primary text-primary-foreground"
                     >
                       {updatingId === cls.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Radio className="w-3.5 h-3.5" />}
                       Go Live
@@ -202,7 +202,7 @@ export default function TeacherLiveClassesPage() {
                   )}
                   {cls.status === 'live' && (
                     <Button size="sm" variant="outline" onClick={() => handleStatusChange(cls, 'ended')} disabled={updatingId === cls.id}
-                      className="rounded-full gap-1.5 text-xs font-bold"
+                      className="rounded-full gap-1.5 text-xs font-semibold"
                     >
                       {updatingId === cls.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Video className="w-3.5 h-3.5" />}
                       End

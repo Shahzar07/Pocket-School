@@ -217,7 +217,7 @@ function TileButton({ label, hint, category, badge, onSelect }: CareerTile & { o
         {hint ? <span className="mt-0.5 block text-xs text-muted-foreground">{hint}</span> : null}
       </span>
       {badge && badge > 0 ? (
-        <span className="absolute end-3 top-3 grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">
+        <span className="absolute end-3 top-3 grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
           {badge > 9 ? '9+' : badge}
         </span>
       ) : null}
@@ -238,7 +238,7 @@ function SectionButton({
       <span style={{ color: STYLE[category].ink }}><CategoryIcon category={category} /></span>
       {collapsed ? <span className="sr-only">{label}</span> : <span className="truncate">{label}</span>}
       {!collapsed && badge && badge > 0 ? (
-        <span className="ms-auto grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">{badge > 9 ? '9+' : badge}</span>
+        <span className="ms-auto grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">{badge > 9 ? '9+' : badge}</span>
       ) : null}
     </button>
   );
@@ -252,7 +252,7 @@ function TabButton({
       <span style={{ color: STYLE[category].ink }}><CategoryIcon category={category} /></span>
       {label}
       {badge && badge > 0 ? (
-        <span className="absolute end-2 top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">{badge > 9 ? '9+' : badge}</span>
+        <span className="absolute end-2 top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">{badge > 9 ? '9+' : badge}</span>
       ) : null}
     </button>
   );

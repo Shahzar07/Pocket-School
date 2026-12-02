@@ -125,7 +125,7 @@ export default function CourseDetailPage() {
       <div className="bg-card border border-border rounded-3xl p-8 text-center max-w-md w-full card-glow">
         <p className="font-heading text-xl text-foreground mb-2">Couldn&apos;t load this page.</p>
         <p className="text-sm text-muted-foreground mb-6 break-words">{error}</p>
-        <Button onClick={load} className="rounded-full h-11 px-6 font-bold">Retry</Button>
+        <Button onClick={load} className="rounded-full h-11 px-6 font-semibold">Retry</Button>
       </div>
     </div>
   );
@@ -162,7 +162,7 @@ export default function CourseDetailPage() {
         <div className="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full bg-white/10 blur-[60px]" />
         <div className="pointer-events-none absolute -bottom-20 -left-12 w-72 h-72 rounded-full bg-white/10 blur-[70px]" />
         <div className="relative z-10">
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary-foreground/70 mb-3">
+          <p className="text-[12px] font-medium text-primary-foreground/70 mb-3">
             {course.subject ?? t('courseUi.subjectFallback')}
           </p>
           <h1 className="font-heading text-3xl sm:text-4xl font-semibold tracking-tight mb-3">{courseCopy.values.title || course.title}</h1>
@@ -179,7 +179,7 @@ export default function CourseDetailPage() {
             <div>
               <div className="flex justify-between text-xs text-primary-foreground/80 mb-2">
                 <span>{t('courseUi.lessonsComplete', { done: completedIds.size, total: totalLessons })}</span>
-                <span className="font-bold">{enrollment.progress}%</span>
+                <span className="font-semibold">{enrollment.progress}%</span>
               </div>
               <div className="h-2 bg-primary-foreground/20 rounded-full overflow-hidden">
                 <div className="h-full bg-primary-foreground rounded-full transition-all" style={{ width: `${enrollment.progress}%` }} />
@@ -208,7 +208,7 @@ export default function CourseDetailPage() {
             >
               <div>
                 <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                  <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
+                  <span className="text-xs font-medium text-muted-foreground">
                     {isCurriculum ? `Module ${mod.module.unitNumber ?? modIndex + 1}` : `Module ${modIndex + 1}`}
                   </span>
                   {isCurriculum && mod.module.term && (
@@ -225,7 +225,7 @@ export default function CourseDetailPage() {
                     </Badge>
                   )}
                 </div>
-                <h3 className="font-bold text-foreground">{mod.module.title}</h3>
+                <h3 className="font-semibold text-foreground">{mod.module.title}</h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {unitLocked
                     ? `Pass the previous module's unit test (≥${resolvePassMark(course, modules[modIndex - 1]?.module)}%) to unlock`
@@ -291,7 +291,7 @@ export default function CourseDetailPage() {
                     </button>
                     {review?.locked && (
                       <div className="px-5 pb-4">
-                        <p className="text-xs font-bold text-foreground mb-2">Review these lessons</p>
+                        <p className="text-xs font-semibold text-foreground mb-2">Review these lessons</p>
                         <div className="space-y-1">
                           {review.pendingLessonIds.map(id => {
                             const item = mod.lessons.find(row => row.id === id);

@@ -53,7 +53,7 @@ export default async function BlogIndex({
     <main id="content" className="min-h-screen bg-background text-foreground" data-theme-surface="page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(blogLd) }} />
       <section className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6">
-        <p className="text-xs font-bold tracking-[0.22em] text-primary">POKET SCHOOL</p>
+        <p className="text-xs font-semibold tracking-[0.22em] text-primary">POKET SCHOOL</p>
         <h1 className="mt-3 max-w-3xl font-heading text-4xl tracking-tight sm:text-6xl">The journal</h1>
         <p className="mt-4 max-w-2xl text-base leading-7 text-foreground/75">
           Notes on learning with ET AI. Pathways stay named Primary, Secondary, IGCSE, and A-Level.
@@ -69,7 +69,7 @@ export default async function BlogIndex({
             className="min-h-12 flex-1 rounded-full border border-border bg-card px-5 text-sm text-foreground outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           />
           {category !== 'All' ? <input type="hidden" name="category" value={category} /> : null}
-          <button type="submit" className="min-h-12 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground">
+          <button type="submit" className="min-h-12 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">
             Search
           </button>
         </form>
@@ -97,20 +97,20 @@ export default async function BlogIndex({
               <CardThumb post={featured} className="h-56 sm:h-72" />
             </Link>
             <div className="p-6 sm:p-8">
-              <p className="text-xs font-bold tracking-[0.18em] text-primary">FEATURED · {featured.category}</p>
+              <p className="text-xs font-semibold tracking-[0.18em] text-primary">FEATURED · {featured.category}</p>
               <h2 className="mt-2 font-heading text-3xl tracking-tight sm:text-4xl">
                 <Link href={`/blog/${featured.slug}`}>{featured.title}</Link>
               </h2>
               <p className="mt-3 max-w-2xl text-foreground/75">{featured.excerpt}</p>
               <p className="mt-3 text-sm text-foreground/60">{essayMeta(featured)}</p>
-              <Link href={`/blog/${featured.slug}`} className="mt-5 inline-flex min-h-11 items-center text-sm font-bold text-primary">
+              <Link href={`/blog/${featured.slug}`} className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-primary">
                 {BLOG_PUBLIC.read}
               </Link>
             </div>
           </article>
         ) : (
           <section className="mt-8 rounded-[2rem] border border-dashed border-border bg-card/70 px-6 py-10 sm:px-10">
-            <p className="text-xs font-bold tracking-[0.18em] text-[var(--ps-cyan-text)]">FEATURED</p>
+            <p className="text-xs font-semibold tracking-[0.18em] text-[var(--ps-cyan-text)]">FEATURED</p>
             <h2 className="mt-2 font-heading text-3xl tracking-tight">The next essay is still on the desk</h2>
             <p className="mt-3 max-w-xl text-foreground/75">
               Published essays will appear here. The six drafts on the admin desk stay unpublished until a super admin publishes them.
@@ -126,7 +126,7 @@ export default async function BlogIndex({
                   <CardThumb post={post} className="h-44" />
                 </Link>
                 <div className="p-5">
-                  <p className="text-xs font-bold tracking-wider text-primary">{post.category}</p>
+                  <p className="text-xs font-semibold tracking-wider text-primary">{post.category}</p>
                   <h2 className="mt-2 font-heading text-2xl tracking-tight">
                     <Link href={`/blog/${post.slug}`}>{post.title}</Link>
                   </h2>

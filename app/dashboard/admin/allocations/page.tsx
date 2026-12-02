@@ -60,18 +60,18 @@ export default function AccessAllocationPage() {
   return (
     <div className="max-w-6xl mx-auto px-0 sm:px-2 pb-12 space-y-8">
       <motion.header variants={fadeUp} initial="hidden" animate="visible">
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#096ab7]">Access control</p>
-        <h1 className="font-heading text-4xl sm:text-5xl text-[#11131b] tracking-tight mt-3">
+        <p className="text-[12px] font-medium text-primary">Access control</p>
+        <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight mt-3">
           Allocations
         </h1>
         <p className="text-muted-foreground mt-2 text-[15px]">
           Give a course or a plan to a school, a class, or a person. Seat rows are listed here. A single email grant is in the people search.
         </p>
         <p className="mt-3 text-sm">
-          <Link href="/dashboard/admin/access" className="font-semibold text-[#096ab7] underline">Roles and institution admins</Link>
+          <Link href="/dashboard/admin/access" className="font-semibold text-primary underline">Roles and institution admins</Link>
         </p>
         <p className="mt-3 text-sm">
-          <Link href="/dashboard/admin/access" className="font-semibold text-[#096ab7] underline">Roles and institution admins</Link>
+          <Link href="/dashboard/admin/access" className="font-semibold text-primary underline">Roles and institution admins</Link>
         </p>
       </motion.header>
 
@@ -195,7 +195,7 @@ function PeoplePanel({ courses }: { courses: Course[] }) {
           placeholder="Find someone by email address"
           className="rounded-full h-11"
         />
-        <Button onClick={search} disabled={searching} className="rounded-full h-11 px-5 font-bold">
+        <Button onClick={search} disabled={searching} className="rounded-full h-11 px-5 font-semibold">
           {searching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
           <span className="ml-2 hidden sm:inline">Search</span>
         </Button>
@@ -206,14 +206,14 @@ function PeoplePanel({ courses }: { courses: Course[] }) {
       {found && (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="font-bold text-foreground">{found.data.name}</p>
+            <p className="font-semibold text-foreground">{found.data.name}</p>
             <Badge variant="outline" className="rounded-full text-[10px] capitalize">{found.data.role}</Badge>
             <span className="text-sm text-muted-foreground">{found.data.email}</span>
           </div>
 
           {/* Tier */}
           <div>
-            <p className="text-sm font-bold text-foreground mb-1">Access tier</p>
+            <p className="text-sm font-semibold text-foreground mb-1">Access tier</p>
             <p className="text-xs text-muted-foreground mb-3">
               Gate 1. Content is shown when the person&apos;s tier is at least the course&apos;s minimum.
             </p>
@@ -226,7 +226,7 @@ function PeoplePanel({ courses }: { courses: Course[] }) {
                   title={t.blurb}
                   className={`px-3 h-9 rounded-full text-xs font-semibold border transition-colors disabled:opacity-50 ${
                     currentTier === t.tier
-                      ? 'bg-[#d9efff] text-[#11131b] border-[#096ab7]'
+                      ? 'bg-secondary text-foreground border-primary'
                       : 'border-border text-muted-foreground hover:bg-muted'
                   }`}
                 >
@@ -243,7 +243,7 @@ function PeoplePanel({ courses }: { courses: Course[] }) {
 
           {/* Add-ons */}
           <div className="border-t border-border pt-5">
-            <p className="text-sm font-bold text-foreground mb-1">Add-ons</p>
+            <p className="text-sm font-semibold text-foreground mb-1">Add-ons</p>
             <p className="text-xs text-muted-foreground mb-3">
               Sold on top of a plan. Granting one here is how a paid add-on is activated.
             </p>
@@ -285,7 +285,7 @@ function PeoplePanel({ courses }: { courses: Course[] }) {
 
           {/* Grant a course */}
           <div className="border-t border-border pt-5">
-            <p className="text-sm font-bold text-foreground mb-1">Grant a course</p>
+            <p className="text-sm font-semibold text-foreground mb-1">Grant a course</p>
             <p className="text-xs text-muted-foreground mb-3">
               {ALLOC_KINDS.find(k => k.id === kind)?.help}
             </p>
@@ -314,7 +314,7 @@ function PeoplePanel({ courses }: { courses: Course[] }) {
               >
                 {ALLOC_KINDS.map(k => <option key={k.id} value={k.id}>{k.label}</option>)}
               </select>
-              <Button onClick={grant} disabled={!courseId || saving === 'grant'} className="rounded-full h-10 px-4 font-bold">
+              <Button onClick={grant} disabled={!courseId || saving === 'grant'} className="rounded-full h-10 px-4 font-semibold">
                 {saving === 'grant' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                 <span className="ml-1.5">Grant</span>
               </Button>
@@ -323,7 +323,7 @@ function PeoplePanel({ courses }: { courses: Course[] }) {
 
           {/* Current allocations */}
           <div className="border-t border-border pt-5">
-            <p className="text-sm font-bold text-foreground mb-3">
+            <p className="text-sm font-semibold text-foreground mb-3">
               Course allocations ({courseAllocations.length})
             </p>
             {courseAllocations.length === 0 ? (
@@ -437,7 +437,7 @@ function CouponPanel({ courses, adminName }: { courses: Course[]; adminName: str
       <motion.section variants={fadeUp} initial="hidden" animate="visible" custom={1}
         className="bg-card border border-border rounded-3xl p-6 sm:p-7 space-y-4 card-glow">
         <div>
-          <p className="text-sm font-bold text-foreground">Issue a code</p>
+          <p className="text-sm font-semibold text-foreground">Issue a code</p>
           <p className="text-xs text-muted-foreground mt-0.5">
             A 100% code grants the course outright until it expires. Anything less is a checkout discount.
           </p>
@@ -499,7 +499,7 @@ function CouponPanel({ courses, adminName }: { courses: Course[]; adminName: str
             />
           </div>
           <div className="flex items-end">
-            <Button onClick={create} disabled={creating} className="rounded-full h-10 px-5 font-bold w-full">
+            <Button onClick={create} disabled={creating} className="rounded-full h-10 px-5 font-semibold w-full">
               {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Ticket className="w-4 h-4" />}
               <span className="ml-2">Create code</span>
             </Button>
@@ -509,7 +509,7 @@ function CouponPanel({ courses, adminName }: { courses: Course[]; adminName: str
 
       <motion.section variants={fadeUp} initial="hidden" animate="visible" custom={2}
         className="bg-card border border-border rounded-3xl p-6 sm:p-7 card-glow">
-        <p className="text-sm font-bold text-foreground mb-4">Codes ({codes.length})</p>
+        <p className="text-sm font-semibold text-foreground mb-4">Codes ({codes.length})</p>
 
         {loading ? (
           <div className="h-24 grid place-items-center"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /></div>
@@ -519,14 +519,14 @@ function CouponPanel({ courses, adminName }: { courses: Course[]; adminName: str
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[720px]">
               <thead className="border-b border-border">
-                <tr className="text-left text-[11px] uppercase tracking-wide text-muted-foreground">
-                  <th className="py-2 pr-4 font-bold">Code</th>
-                  <th className="py-2 pr-4 font-bold">Course</th>
-                  <th className="py-2 pr-4 font-bold">Discount</th>
-                  <th className="py-2 pr-4 font-bold">Used</th>
-                  <th className="py-2 pr-4 font-bold">Expires</th>
-                  <th className="py-2 pr-4 font-bold">Status</th>
-                  <th className="py-2 font-bold text-right">Actions</th>
+                <tr className="text-left text-[12px] text-muted-foreground">
+                  <th className="py-2 pr-4 font-semibold">Code</th>
+                  <th className="py-2 pr-4 font-semibold">Course</th>
+                  <th className="py-2 pr-4 font-semibold">Discount</th>
+                  <th className="py-2 pr-4 font-semibold">Used</th>
+                  <th className="py-2 pr-4 font-semibold">Expires</th>
+                  <th className="py-2 pr-4 font-semibold">Status</th>
+                  <th className="py-2 font-semibold text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -535,7 +535,7 @@ function CouponPanel({ courses, adminName }: { courses: Course[]; adminName: str
                   const spent = c.usedCount >= c.maxUses;
                   return (
                     <tr key={c.code}>
-                      <td className="py-3 pr-4 font-mono font-bold tracking-wider">{c.code}</td>
+                      <td className="py-3 pr-4 font-mono font-semibold tracking-wider">{c.code}</td>
                       <td className="py-3 pr-4 max-w-[16rem] truncate text-muted-foreground">
                         {c.courseTitle || courses.find(x => x.id === c.courseId)?.title || c.courseId}
                       </td>

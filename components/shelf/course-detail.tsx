@@ -39,7 +39,7 @@ export function CourseCatalogueDetail({ seedKey }: { seedKey: string }) {
           <img src={course.image} alt="" className="aspect-[16/10] w-full object-cover" />
         </div>
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--ps-cyan-text)]">
+          <p className="text-[12px] font-medium text-[var(--ps-cyan-text)]">
             {course.subject} · {course.level}
           </p>
           <h1 className="mt-2 font-heading text-[42px] leading-[0.98] tracking-[-0.04em] sm:text-[56px]">{course.title}</h1>
@@ -50,7 +50,7 @@ export function CourseCatalogueDetail({ seedKey }: { seedKey: string }) {
             <span className="text-[12px] text-muted-foreground">{course.durationHours}h · {course.ownerName}</span>
           </div>
           <div className="mt-6 flex flex-wrap gap-2">
-            <a href="#preview" className="inline-flex h-11 items-center rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] px-5 text-sm font-bold text-[var(--ps-cyan-ink)]">
+            <a href="#preview" className="inline-flex h-11 items-center rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] px-5 text-sm font-semibold text-[var(--ps-cyan-ink)]">
               {t('reads.market.preview')}
             </a>
             <button

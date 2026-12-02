@@ -140,7 +140,7 @@ export function FormatPreview({ format, outputs, embedded = false }: { format: s
       <div className="space-y-4">
         <VideoPlayer script={value} />
         <details className="rounded-xl border border-border overflow-hidden">
-          <summary className="cursor-pointer select-none px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors">
+          <summary className="cursor-pointer select-none px-4 py-3 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors">
             View storyboard &amp; script
           </summary>
           <div className="px-4 pb-4">
@@ -225,7 +225,7 @@ export function FormatPreview({ format, outputs, embedded = false }: { format: s
       <div className="grid sm:grid-cols-2 gap-3">
         {slides.map((s, i) => (
           <div key={i} className="bg-muted/40 rounded-xl p-3 text-sm">
-            <p className="font-bold text-foreground mb-1">{s.title}</p>
+            <p className="font-semibold text-foreground mb-1">{s.title}</p>
             {s.bullets.length > 0 && (
               <ul className="list-disc list-inside text-muted-foreground space-y-0.5">
                 {s.bullets.map((b, j) => <li key={j}>{b}</li>)}
@@ -242,7 +242,7 @@ export function FormatPreview({ format, outputs, embedded = false }: { format: s
       <div className="space-y-2">
         {(value as { term: string; definition: string }[]).map((g, i) => (
           <div key={i} className="bg-muted/40 rounded-xl p-3 text-sm">
-            <p className="font-bold text-foreground">{g.term}</p>
+            <p className="font-semibold text-foreground">{g.term}</p>
             <p className="text-muted-foreground mt-0.5">{g.definition}</p>
           </div>
         ))}

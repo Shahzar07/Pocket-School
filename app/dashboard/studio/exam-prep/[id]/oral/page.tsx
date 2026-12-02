@@ -202,7 +202,7 @@ export default function OralExamPage({ params }: { params: Promise<{ id: string 
                   animate={speaking || listening ? { scale: [1, 1.35 + i * 0.12], opacity: [0.5, 0] } : { scale: 1, opacity: 0.15 }}
                   transition={{ repeat: speaking || listening ? Infinity : 0, duration: 1.6, delay: i * 0.4 }} />
               ))}
-              <span className={`absolute inset-0 rounded-full grid place-items-center text-3xl font-bold ${listening ? 'bg-[#096ab7] text-white' : 'bg-primary text-primary-foreground'}`}>
+              <span className={`absolute inset-0 rounded-full grid place-items-center text-3xl font-semibold ${listening ? 'bg-primary text-primary-foreground' : 'bg-primary text-primary-foreground'}`}>
                 {listening ? <Mic className="w-10 h-10" /> : speaking ? <Volume2 className="w-10 h-10" /> : live !== null ? <Loader2 className="w-10 h-10 animate-spin" /> : 'ET AI'}
               </span>
             </div>
@@ -213,7 +213,7 @@ export default function OralExamPage({ params }: { params: Promise<{ id: string 
             {!typing ? (
               <div className="mt-6 flex flex-col items-center gap-3">
                 {listening ? (
-                  <button onClick={stopListening} className="h-12 px-6 rounded-full bg-[#096ab7] text-white font-semibold inline-flex items-center gap-2"><Square className="w-4 h-4" /> I&apos;ve finished my answer</button>
+                  <button onClick={stopListening} className="h-12 px-6 rounded-full bg-primary text-primary-foreground font-semibold inline-flex items-center gap-2"><Square className="w-4 h-4" /> I&apos;ve finished my answer</button>
                 ) : (
                   <button onClick={listen} disabled={examinerBusy && !speaking} className="h-12 px-6 rounded-full bg-primary text-primary-foreground font-semibold inline-flex items-center gap-2 disabled:opacity-40"><Mic className="w-4 h-4" /> {speaking ? 'Interrupt and answer' : 'Answer'}</button>
                 )}
@@ -237,14 +237,14 @@ export default function OralExamPage({ params }: { params: Promise<{ id: string 
             <div className="space-y-3 min-h-[300px]">
               {lines.map((l, i) => (
                 <motion.div key={i} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className={`flex ${l.role === 'student' ? 'justify-end' : 'gap-2.5'}`}>
-                  {l.role === 'examiner' && <span className="h-7 px-1.5 rounded-full bg-primary text-primary-foreground text-[9px] font-bold inline-flex items-center justify-center shrink-0 tracking-tight">ET AI</span>}
+                  {l.role === 'examiner' && <span className="h-7 px-1.5 rounded-full bg-primary text-primary-foreground text-[9px] font-semibold inline-flex items-center justify-center shrink-0 tracking-tight">ET AI</span>}
                   <p className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed ${l.role === 'student' ? 'bg-foreground text-background rounded-tr-md' : 'bg-primary/[0.06] border border-primary/15 rounded-tl-md'}`}>{l.text}</p>
                 </motion.div>
               ))}
               <AnimatePresence>
                 {live !== null && (
                   <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex gap-2.5">
-                    <span className="h-7 px-1.5 rounded-full bg-primary text-primary-foreground text-[9px] font-bold inline-flex items-center justify-center shrink-0 tracking-tight">ET AI</span>
+                    <span className="h-7 px-1.5 rounded-full bg-primary text-primary-foreground text-[9px] font-semibold inline-flex items-center justify-center shrink-0 tracking-tight">ET AI</span>
                     <p className="max-w-[85%] rounded-2xl rounded-tl-md bg-primary/[0.06] border border-primary/15 px-4 py-2.5 text-[14px]">{live || <Loader2 className="w-4 h-4 animate-spin text-primary" />}</p>
                   </motion.div>
                 )}
@@ -269,7 +269,7 @@ export default function OralExamPage({ params }: { params: Promise<{ id: string 
         <div className="grid lg:grid-cols-12 gap-5">
           <Panel className="lg:col-span-4 text-center">
             <GraduationCap className="w-7 h-7 text-primary mx-auto" />
-            <motion.p initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="font-heading text-[96px] leading-none mt-2 bg-gradient-to-b from-primary to-success bg-clip-text text-transparent">{gradeFor(prep.gradeScale, grade.percent)}</motion.p>
+            <motion.p initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="font-heading text-[96px] leading-none mt-2 bg-[var(--ps-good)]">{gradeFor(prep.gradeScale, grade.percent)}</motion.p>
             <p className="font-semibold text-[18px] tabular-nums">{grade.percent}%</p>
             <p className="text-[14px] text-muted-foreground mt-3">{grade.summary}</p>
             <Link href={`/dashboard/studio/exam-prep/${prep.id}`} className="mt-5 inline-flex h-10 px-4 rounded-full border border-border text-sm font-semibold items-center">Back to my plan</Link>
@@ -290,11 +290,11 @@ export default function OralExamPage({ params }: { params: Promise<{ id: string 
             <Panel>
               <div className="grid sm:grid-cols-2 gap-5">
                 <div>
-                  <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-success mb-2">Strengths</p>
+                  <p className="text-[12px] font-medium text-success mb-2">Strengths</p>
                   <ul className="space-y-1.5">{grade.strengths.map((s, i) => <li key={i} className="flex gap-2 text-[14px]"><CheckCircle2 className="w-4 h-4 text-success shrink-0 mt-0.5" />{s}</li>)}</ul>
                 </div>
                 <div>
-                  <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-[var(--ps-tile-ink)] mb-2">Work on</p>
+                  <p className="text-[12px] font-medium text-[var(--ps-tile-ink)] mb-2">Work on</p>
                   <ul className="space-y-2">{grade.gaps.map((g, i) => <li key={i} className="flex gap-2 text-[14px]"><AlertTriangle className="w-4 h-4 text-[var(--ps-cyan-text)] shrink-0 mt-0.5" /><span><span className="font-semibold">{g.topic}:</span> {g.fix}</span></li>)}</ul>
                 </div>
               </div>

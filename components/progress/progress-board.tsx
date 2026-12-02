@@ -11,7 +11,7 @@ const LIGHT: Record<AlertSeverity, string> = {
   low: 'bg-[var(--ps-cyan)]',
   medium: 'bg-[var(--ps-tile-ink)]',
   high: 'bg-[var(--ps-tile-ink)]',
-  critical: 'bg-[#096ab7]',
+  critical: 'bg-primary',
 };
 
 const WORD: Record<AlertSeverity, string> = {
@@ -226,7 +226,7 @@ function AlertCard({
           <h2 className="mt-1 font-heading text-xl tracking-[-0.03em]">{mode === 'student' ? alert.plan.studentIntro : alert.title}</h2>
           {mode !== 'student' && <p className="mt-1 text-sm text-muted-foreground">{alert.studentName} · {alert.level || 'Level'} · {alert.courseTitle}</p>}
         </div>
-        <p className="text-xs uppercase tracking-wide text-muted-foreground">{alert.status}</p>
+        <p className="text-xs text-muted-foreground">{alert.status}</p>
       </div>
       {mode === 'parent' && alert.plan.parentGuide && <p className="mt-3 text-sm leading-relaxed">{alert.plan.parentGuide}</p>}
       {alert.accountability && (

@@ -27,7 +27,7 @@ export function AcademyWelcome({
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 space-y-8">
       <header className="space-y-3">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Academy</p>
+        <p className="text-xs font-medium text-primary">Academy</p>
         <h1 className="font-heading text-5xl">{branding.displayName}</h1>
         <p className="max-w-xl text-muted-foreground">{branding.tagline || branding.loginBody || 'Sign in to your academy.'}</p>
         <p className="text-sm text-muted-foreground">{address}</p>

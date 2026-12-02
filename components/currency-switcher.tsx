@@ -17,7 +17,7 @@ export function CurrencySwitcher({ tone = 'default' }: { tone?: 'default' | 'onD
         aria-label={t('switcher.currency')}
         value={options.some(option => option.code === currency) ? currency : 'USD'}
         onChange={event => setCurrency(event.target.value)}
-        className={`h-9 rounded-xl border bg-transparent px-2 text-sm font-semibold ${
+        className={`h-8 rounded-lg border bg-transparent px-2 text-[13px] font-medium ${
           tone === 'onDark'
             ? 'border-white/25 text-white'
             : 'border-border text-foreground'

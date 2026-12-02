@@ -18,7 +18,7 @@ function Block({ block }: { block: LegalBlock }) {
     case 'p':
       return <p className="text-[15px] text-muted-foreground leading-[1.75] mb-3">{block.text}</p>;
     case 'sub':
-      return <h3 className="text-[15px] font-bold text-foreground mt-5 mb-2">{block.text}</h3>;
+      return <h3 className="text-[15px] font-semibold text-foreground mt-5 mb-2">{block.text}</h3>;
     case 'ul':
       return (
         <ul className="list-disc pl-5 mb-3 space-y-1.5">
@@ -74,7 +74,7 @@ function Block({ block }: { block: LegalBlock }) {
     case 'contact':
       return (
         <div className="rounded-2xl border border-border bg-card p-5 mt-4">
-          <p className="font-bold text-sm text-foreground mb-2">{block.title}</p>
+          <p className="font-semibold text-sm text-foreground mb-2">{block.title}</p>
           {block.rows.map((r, i) => (
             <p key={i} className="text-sm text-muted-foreground leading-relaxed">
               {r.label}:{' '}
@@ -105,7 +105,7 @@ function LegalInner() {
           <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-5 transition-colors">
             <ArrowLeft className="w-4 h-4" /> Back to Poket School
           </Link>
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground px-2 mb-2">Documents</p>
+          <p className="text-[12px] font-medium text-muted-foreground px-2 mb-2">Documents</p>
           <nav className="space-y-0.5">
             {LEGAL_DOCS.map(d => (
               <button
@@ -119,7 +119,7 @@ function LegalInner() {
               </button>
             ))}
           </nav>
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground px-2 mt-6 mb-2">Contact</p>
+          <p className="text-[12px] font-medium text-muted-foreground px-2 mt-6 mb-2">Contact</p>
           <div className="space-y-0.5">
             {[
               { label: 'Legal', mail: 'legal@poketschool.ai' },
@@ -144,7 +144,7 @@ function LegalInner() {
           <header className="mb-8 pb-6 border-b border-border">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary mb-2 flex items-center gap-1.5">
+                <p className="text-[12px] font-medium text-primary mb-2 flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5" /> Legal Document
                 </p>
                 <h1 className="font-heading text-3xl sm:text-4xl text-foreground leading-tight">{doc.title}</h1>

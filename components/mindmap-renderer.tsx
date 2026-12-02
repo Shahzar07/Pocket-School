@@ -68,7 +68,7 @@ export function MindmapRenderer({ content, dark = false, compact = false }: Mind
     if (pointers.current.size < 2) pinch.current = null;
   };
 
-  const panel = dark ? 'border-white/10 bg-[#1c1915]' : 'border-border bg-[#eaf6ff]';
+  const panel = dark ? 'border-white/10 bg-[#1c1915]' : 'border-border bg-muted';
   const button = dark
     ? 'border-white/15 text-slate-200 hover:bg-white/10'
     : 'border-border bg-white/80 text-foreground hover:bg-white';
@@ -76,7 +76,7 @@ export function MindmapRenderer({ content, dark = false, compact = false }: Mind
   return (
     <div className={`rounded-3xl border ${panel} overflow-hidden`}>
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-        <p className={`text-[11px] font-semibold uppercase tracking-widest ${dark ? 'text-slate-400' : 'text-muted-foreground'}`}>
+        <p className={`text-[12px] font-medium ${dark ? 'text-slate-400' : 'text-muted-foreground'}`}>
           Mind map
         </p>
         <div className="flex items-center gap-1">

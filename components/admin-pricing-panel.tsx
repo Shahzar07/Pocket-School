@@ -228,7 +228,7 @@ export function AdminPricingPanel() {
       </div>
 
       <div className="space-y-3">
-        <h3 className="text-sm font-bold text-foreground">Plans, in USD</h3>
+        <h3 className="text-sm font-semibold text-foreground">Plans, in USD</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -273,7 +273,7 @@ export function AdminPricingPanel() {
       </div>
 
       <div className="space-y-3">
-        <h3 className="text-sm font-bold text-foreground">Family bundle discount</h3>
+        <h3 className="text-sm font-semibold text-foreground">Family bundle discount</h3>
         <p className="text-xs text-muted-foreground">
           Blank means no discount. An example an admin may enter is 10% off the second child and 15% off the third and later. Those figures are not charged until they are saved here.
         </p>
@@ -300,7 +300,7 @@ export function AdminPricingPanel() {
       </div>
 
       <div className="space-y-3">
-        <h3 className="text-sm font-bold text-foreground">Poket Reads, monthly USD</h3>
+        <h3 className="text-sm font-semibold text-foreground">Poket Reads, monthly USD</h3>
         <p className="text-xs text-muted-foreground">Checkout uses the annual amount on the plan row. The published prices are Poket Reads $4.99 a month or $49.99 a year, and Poket Reads Family $7.99 a month or $79.99 a year, until a super admin changes them.</p>
         {draft.reads.map(plan => (
           <label key={plan.id} className="flex items-center gap-3 text-sm">
@@ -314,7 +314,7 @@ export function AdminPricingPanel() {
       </div>
 
       <div className="space-y-3">
-        <h3 className="text-sm font-bold text-foreground">Add-ons, monthly USD</h3>
+        <h3 className="text-sm font-semibold text-foreground">Add-ons, monthly USD</h3>
         {draft.addons.map(addon => (
           <label key={addon.id} className="flex items-center gap-3 text-sm">
             <span className="w-40">{labelFor(addon.id)}</span>
@@ -334,7 +334,7 @@ export function AdminPricingPanel() {
       </div>
 
       <div className="space-y-4">
-        <h3 className="text-sm font-bold text-foreground">Currencies</h3>
+        <h3 className="text-sm font-semibold text-foreground">Currencies</h3>
         {draft.currencies.map(currency => (
           <CurrencyRow
             key={currency.code}
@@ -361,13 +361,13 @@ export function AdminPricingPanel() {
         </div>
       </div>
 
-      <Button onClick={save} disabled={saving} className="rounded-full h-11 px-5 font-bold border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] text-[var(--ps-cyan-ink)] gap-2">
+      <Button onClick={save} disabled={saving} className="rounded-full h-11 px-5 font-semibold border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] text-[var(--ps-cyan-ink)] gap-2">
         {saving && <Loader2 className="w-4 h-4 animate-spin" />}
         Save pricing
       </Button>
 
       <div className="space-y-2">
-        <h3 className="text-sm font-bold text-foreground">Audit log</h3>
+        <h3 className="text-sm font-semibold text-foreground">Audit log</h3>
         {auditError && (
           <p className="text-sm text-muted-foreground">The audit log is not readable from this session.</p>
         )}
@@ -411,7 +411,7 @@ function CurrencyRow({
   return (
     <div className="rounded-2xl border border-border p-4 space-y-3">
       <div className="flex flex-wrap items-center gap-3">
-        <p className="font-bold w-14">{currency.code}</p>
+        <p className="font-semibold w-14">{currency.code}</p>
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"

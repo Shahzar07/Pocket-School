@@ -77,7 +77,7 @@ export function StandUp() {
           </ul>
           <p className="mt-3 text-sm text-primary">Other countries stay blank until an official page is checked. This page does not invent a number.</p>
         </article>
-        <a className="inline-flex min-h-12 items-center justify-center rounded-xl px-4 text-base font-bold" style={cyanButton} href={join}>{BULLYING_JOIN_CTA}</a>
+        <a className="inline-flex min-h-12 items-center justify-center rounded-xl px-4 text-base font-semibold" style={cyanButton} href={join}>{BULLYING_JOIN_CTA}</a>
         <GetInvolvedLink />
         <p>Referral code {SAMPLE_BULLYING_CODE}</p>
         <p className="text-sm text-primary">This page shows no reports, names, or evidence.</p>

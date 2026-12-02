@@ -124,7 +124,7 @@ export function AllocationPicker({
 
       {groups.map(group => (
         <div key={group} className="space-y-1">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">{group}</p>
+          <p className="text-[12px] font-medium text-muted-foreground">{group}</p>
           {filtered.filter(option => option.group === group).map(option => (
             <label key={option.token} className="flex cursor-pointer items-center justify-between gap-2 py-0.5 text-sm">
               <span className="min-w-0 truncate">

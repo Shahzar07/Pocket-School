@@ -30,14 +30,14 @@ export default async function CardSharePage({ params }: { params: Promise<{ shar
   await recordCardView(shareId).catch(() => undefined);
 
   return (
-    <main className="min-h-screen bg-[#f8fafc] px-4 py-12 text-[#11131b]">
+    <main className="min-h-screen bg-muted px-4 py-12 text-foreground">
       <div className="mx-auto flex max-w-3xl flex-col gap-8">
         <MemberCardFace card={card} />
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="max-w-md text-sm text-[#11131b]">Join Poket School and start with a free member card of your own.</p>
+          <p className="max-w-md text-sm text-foreground">Join Poket School and start with a free member card of your own.</p>
           <Link
             href={card.joinPath}
-            className="inline-flex items-center rounded-full border border-[#096ab7] bg-[#d9efff] px-5 py-3 text-sm font-semibold text-[#11131b]"
+            className="inline-flex items-center rounded-full border border-primary bg-secondary px-5 py-3 text-sm font-semibold text-foreground"
           >
             Join Poket School
           </Link>

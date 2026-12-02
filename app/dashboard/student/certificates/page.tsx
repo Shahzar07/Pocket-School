@@ -94,7 +94,7 @@ export default function StudentCertificatesPage() {
     <div className="max-w-6xl mx-auto px-0 sm:px-2 pb-12 space-y-10">
       <CertificateCelebration award={celebration} onClose={() => setCelebration(null)} />
       <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0}>
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Recognition</p>
+        <p className="text-[12px] font-medium text-primary">Recognition</p>
         <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight mt-1.5">
           My <span className="gradient-text italic">Certificates</span>
         </h1>
@@ -132,7 +132,7 @@ export default function StudentCertificatesPage() {
             Pass the course final assessment, and pass every unit. A unit on its own does not award a certificate.
           </p>
           <Link href="/dashboard/student/courses">
-            <Button className="mt-6 rounded-full h-11 px-5 font-bold bg-primary text-primary-foreground border-0 hover:opacity-90 transition-opacity">
+            <Button className="mt-6 rounded-full h-11 px-5 font-semibold bg-primary text-primary-foreground border-0 hover:opacity-90 transition-opacity">
               Browse Courses
             </Button>
           </Link>

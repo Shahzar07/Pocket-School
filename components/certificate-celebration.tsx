@@ -9,7 +9,7 @@ import { CertificateDocument } from '@/components/certificate-document';
 import type { CertificateAward } from '@/lib/certificates';
 
 const CONFETTI = [
-  'bg-primary', 'bg-[#096ab7]', 'bg-[#096ab7]', 'bg-[#81B29A]', 'bg-[#096ab7]', 'bg-white',
+  'bg-primary', 'bg-primary', 'bg-primary', 'bg-[#81B29A]', 'bg-primary', 'bg-white',
 ];
 
 export function CertificateCelebration({
@@ -29,9 +29,9 @@ export function CertificateCelebration({
         aria-labelledby="certificate-celebration-title"
         initial={{ opacity: 0, y: 24, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        className="relative w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[#f7fbfc] shadow-2xl"
+        className="relative w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-3xl bg-muted shadow-2xl"
       >
-        <CloseControl onClose={onClose} className="absolute top-2 right-2 z-10 text-[#11131b]" />
+        <CloseControl onClose={onClose} className="absolute top-2 right-2 z-10 text-foreground" />
         <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
           {CONFETTI.concat(CONFETTI, CONFETTI).map((color, index) => (
             <motion.span
@@ -50,18 +50,18 @@ export function CertificateCelebration({
               <Award className="w-5 h-5 text-primary-foreground" />
             </div>
             <div>
-              <p id="certificate-celebration-title" className="font-heading text-2xl text-[#1c2b30]">Module complete</p>
-              <p className="text-sm text-[#526066]">{award.moduleTitle} · {award.courseTitle}</p>
+              <p id="certificate-celebration-title" className="font-heading text-2xl text-foreground">Module complete</p>
+              <p className="text-sm text-muted-foreground">{award.moduleTitle} · {award.courseTitle}</p>
             </div>
           </div>
           <CertificateDocument certificate={award} />
           <div className="flex flex-wrap gap-2 mt-4">
             <Link href="/dashboard/student/certificates" onClick={onClose}>
-              <Button className="rounded-full h-11 px-5 font-bold bg-primary text-primary-foreground border-0">
+              <Button className="rounded-full h-11 px-5 font-semibold bg-primary text-primary-foreground border-0">
                 View my certificates
               </Button>
             </Link>
-            <Button type="button" variant="outline" className="rounded-full h-11 px-5 font-bold" onClick={onClose}>
+            <Button type="button" variant="outline" className="rounded-full h-11 px-5 font-semibold" onClick={onClose}>
               Keep learning
             </Button>
           </div>

@@ -160,7 +160,7 @@ export default function PricingPage() {
                     type="button"
                     onClick={() => setBilling(b)}
                     aria-pressed={active}
-                    className={`relative text-xs sm:text-sm font-bold px-5 sm:px-6 py-2.5 rounded-full transition-colors ${
+                    className={`relative text-xs sm:text-sm font-semibold px-5 sm:px-6 py-2.5 rounded-full transition-colors ${
                       active ? 'text-white' : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
@@ -227,7 +227,7 @@ export default function PricingPage() {
       <section id="addons" className="bg-card pb-20 lg:pb-24 scroll-mt-24">
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-8">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#096ab7]">Add-ons</p>
+            <p className="text-[12px] font-medium text-primary">Add-ons</p>
             <h2 className="font-heading text-3xl sm:text-4xl text-slate-900 tracking-tight mt-2">
               Bought on top of a plan
             </h2>
@@ -248,7 +248,7 @@ export default function PricingPage() {
                 <Video className="w-7 h-7 text-primary-foreground" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-bold text-lg text-slate-900">{a.name}</h3>
+                <h3 className="font-semibold text-lg text-slate-900">{a.name}</h3>
                 <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{a.blurb}</p>
                 {a.requiresLabel ? <p className="text-xs text-muted-foreground mt-2">{a.requiresLabel}</p> : (
                 <p className="text-xs text-muted-foreground mt-2">
@@ -264,7 +264,7 @@ export default function PricingPage() {
                   type="button"
                   onClick={() => checkout('addon', a.id)}
                   disabled={Boolean(a.priceNote) || checkingOut === `addon:${a.id}`}
-                  className="mt-3 inline-flex items-center justify-center h-10 px-5 rounded-full bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition-colors disabled:opacity-60"
+                  className="mt-3 inline-flex items-center justify-center h-10 px-5 rounded-full bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors disabled:opacity-60"
                 >
                   {checkingOut === `addon:${a.id}` ? 'Starting checkout…' : (a.priceNote ? a.priceNote : 'Subscribe')}
                 </button>
@@ -285,7 +285,7 @@ export default function PricingPage() {
               whileInView="visible"
               viewport={{ once: true, margin: '-60px' }}
             >
-              <p className="text-xs font-bold tracking-[0.2em] text-primary mb-4">THE SPARKS SYSTEM</p>
+              <p className="text-xs font-semibold tracking-[0.2em] text-primary mb-4">THE SPARKS SYSTEM</p>
               <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl tracking-tight text-foreground leading-[1.05] mb-5">
                 What exactly is a{' '}
                 <span className="ps-ink-gradient">
@@ -337,7 +337,7 @@ export default function PricingPage() {
               custom={1}
               className="space-y-4"
             >
-              <p className="text-sm font-bold text-foreground mb-1">Sparks are spent on</p>
+              <p className="text-sm font-semibold text-foreground mb-1">Sparks are spent on</p>
               {SPARK_USES.map((u) => (
                 <div
                   key={u.title}
@@ -354,7 +354,7 @@ export default function PricingPage() {
               ))}
               <div className="rounded-2xl border border-dashed border-primary/30 bg-muted p-5">
                 <p className="text-sm text-foreground leading-relaxed">
-                  <span className="font-bold">Never expire mid-cycle.</span> Unused monthly Sparks reset
+                  <span className="font-semibold">Never expire mid-cycle.</span> Unused monthly Sparks reset
                   each billing period, but purchased top-up Sparks roll over for as long as your account
                   is active.
                 </p>
@@ -378,7 +378,7 @@ export default function PricingPage() {
               whileInView="visible"
               viewport={{ once: true, margin: '-60px' }}
             >
-              <p className="text-xs font-bold tracking-[0.25em] text-[#8bc9f5] mb-5">FOR INSTITUTIONS</p>
+              <p className="text-xs font-semibold tracking-[0.25em] text-primary mb-5">FOR INSTITUTIONS</p>
               <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl tracking-tight text-white leading-[1.05] mb-5">
                 Schools, colleges and
                 <br />
@@ -392,7 +392,7 @@ export default function PricingPage() {
               </p>
               <a
                 href="mailto:institutions@poketschool.ai?subject=Institutional%20Pricing%20Enquiry"
-                className="inline-flex items-center gap-2 rounded-full h-12 px-7 text-sm font-bold bg-primary hover:bg-[#096ab7] text-primary-foreground shadow-xl shadow-primary/40 transition-colors"
+                className="inline-flex items-center gap-2 rounded-full h-12 px-7 text-sm font-semibold bg-primary hover:bg-primary text-primary-foreground shadow-xl shadow-primary/40 transition-colors"
               >
                 <Building2 className="w-4 h-4" />
                 Talk to us
@@ -416,7 +416,7 @@ export default function PricingPage() {
                   key={f.label}
                   className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-primary/20 text-[#8bc9f5] flex items-center justify-center mb-3">
+                  <div className="w-9 h-9 rounded-xl bg-primary/20 text-primary flex items-center justify-center mb-3">
                     {f.icon}
                   </div>
                   <p className="text-sm font-semibold text-white mb-1">{f.label}</p>
@@ -525,7 +525,7 @@ function PlanCard({
     >
       {plan.popular && (
         <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#096ab7] bg-[#d9efff] text-[#11131b] text-[11px] font-medium">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-primary bg-secondary text-foreground text-[11px] font-medium">
             <Sparkles className="w-3 h-3 text-foreground" />
             For your next chapter
           </span>
@@ -556,7 +556,7 @@ function PlanCard({
 
         <div className="mt-2 h-5">
           {!isFree && !priceUnset && billing === 'annual' && saving > 0 && (
-            <p className="text-xs font-bold text-success">
+            <p className="text-xs font-semibold text-success">
               Save {formatMoney(saving, currency)}
             </p>
           )}
@@ -572,7 +572,7 @@ function PlanCard({
         {isFree ? (
           <Link
             href="/signup"
-            className="mt-6 w-full inline-flex items-center justify-center gap-2 h-12 rounded-full text-sm font-bold transition-all bg-[#11131b] hover:bg-[#096ab7] text-white"
+            className="mt-6 w-full inline-flex items-center justify-center gap-2 h-12 rounded-full text-sm font-semibold transition-all bg-foreground hover:bg-primary text-background"
           >
             {plan.cta}
             <ArrowRight className="w-4 h-4" />
@@ -582,10 +582,10 @@ function PlanCard({
             type="button"
             onClick={onCheckout}
             disabled={checkingOut || priceUnset}
-            className={`mt-6 w-full inline-flex items-center justify-center gap-2 h-12 rounded-full text-sm font-bold transition-all disabled:opacity-60 ${
+            className={`mt-6 w-full inline-flex items-center justify-center gap-2 h-12 rounded-full text-sm font-semibold transition-all disabled:opacity-60 ${
               plan.popular
                 ? 'bg-foreground hover:opacity-90 text-background'
-                : 'bg-[#11131b] hover:bg-[#096ab7] text-white'
+                : 'bg-[#11131b] hover:bg-primary text-white'
             }`}
           >
             {priceUnset ? 'Price not set' : checkingOut ? 'Starting checkout…' : plan.cta}
@@ -604,7 +604,7 @@ function PlanCard({
               <li key={f} className="flex items-start gap-2.5">
                 <span
                   className={`mt-0.5 w-4 h-4 shrink-0 rounded-full flex items-center justify-center ${
-                    plan.popular ? 'bg-primary' : 'bg-[#eaf6ff]'
+                    plan.popular ? 'bg-primary' : 'bg-muted'
                   }`}
                 >
                   <Check className={`w-2.5 h-2.5 ${plan.popular ? 'text-primary-foreground' : 'text-primary'}`} strokeWidth={3.5} />
@@ -616,7 +616,7 @@ function PlanCard({
         </div>
 
         <div className="mt-auto pt-6">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-md border border-[var(--ps-cyan-border)]/30 bg-[var(--ps-cyan-soft)] text-[var(--ps-cyan-text)]">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-md border border-[var(--ps-cyan-border)]/30 bg-[var(--ps-cyan-soft)] text-[var(--ps-cyan-text)]">
             <Zap className="w-3 h-3 fill-current" />
             {sparksLine}
           </span>
@@ -643,7 +643,7 @@ function PricingFaq() {
           viewport={{ once: true, margin: '-60px' }}
           className="text-center mb-10"
         >
-          <p className="text-xs font-bold tracking-[0.2em] uppercase text-primary mb-4">{t('landing.faq.pricingEyebrow')}</p>
+          <p className="text-xs font-medium text-primary mb-4">{t('landing.faq.pricingEyebrow')}</p>
           <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl tracking-tight text-foreground leading-[1.05]">
             {t('landing.faq.pricingTitle')}
           </h2>

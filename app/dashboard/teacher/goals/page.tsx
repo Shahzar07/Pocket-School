@@ -84,7 +84,7 @@ export default function TeacherGoalsPage() {
           ['parent', 'Parent'],
           ['institution', 'School'],
         ] as const).map(([value, label]) => (
-          <button key={value} type="button" className={`h-9 rounded-full px-3 text-sm font-semibold ${source === value ? 'bg-[#d9efff] text-[#11131b]' : 'border border-[#e5ebf2] text-[#096ab7]'}`} onClick={() => setSource(value)}>{label}</button>
+          <button key={value} type="button" className={`h-9 rounded-full px-3 text-sm font-semibold ${source === value ? 'bg-secondary text-foreground' : 'border border-border text-primary'}`} onClick={() => setSource(value)}>{label}</button>
         ))}
       </div>
       {goals.length > 0 && (

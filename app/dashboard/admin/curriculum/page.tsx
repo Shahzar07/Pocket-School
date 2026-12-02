@@ -470,7 +470,7 @@ export default function AdminCurriculumPage() {
     <div className="max-w-6xl mx-auto space-y-8">
       <div data-cms-list="1" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-foreground flex items-center gap-2">
+          <h1 className="text-3xl font-semibold text-foreground flex items-center gap-2">
             <Layers className="w-7 h-7 text-blue-600" /> Curriculum CMS
           </h1>
           <p className="text-muted-foreground mt-1">
@@ -496,7 +496,7 @@ export default function AdminCurriculumPage() {
               <Wand2 className="w-4 h-4" />
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">1 · Course builder</p>
+              <p className="text-[12px] font-medium text-muted-foreground">1 · Course builder</p>
               <h2 className="font-semibold text-foreground leading-tight">AI Course Architect</h2>
             </div>
           </div>
@@ -579,7 +579,7 @@ export default function AdminCurriculumPage() {
                 className="space-y-4"
               >
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                  <span className="font-bold text-foreground text-sm">Proposed structure</span>
+                  <span className="font-semibold text-foreground text-sm">Proposed structure</span>
                   <span>{archOutline.length} modules</span>
                   <span>{lessonCount} lessons</span>
                   <span>≈ {plannedWeeks} weeks planned</span>
@@ -588,7 +588,7 @@ export default function AdminCurriculumPage() {
                 <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
                   {archOutline.map((m, mi) => (
                     <div key={mi} className="rounded-xl border border-border p-4">
-                      <p className="font-bold text-foreground text-sm">
+                      <p className="font-semibold text-foreground text-sm">
                         Module {mi + 1}: {m.title}
                       </p>
                       {m.description && (
@@ -651,7 +651,7 @@ export default function AdminCurriculumPage() {
                   <div className="space-y-1.5">
                     <div className="h-2 rounded-full bg-muted overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-[#096ab7] to-teal-500 transition-all duration-300"
+                        className="h-full bg-[var(--ps-good)] transition-all duration-300"
                         style={{ width: `${Math.round((archProgress.done / Math.max(1, archProgress.total)) * 100)}%` }}
                       />
                     </div>
@@ -675,7 +675,7 @@ export default function AdminCurriculumPage() {
       <Card className="p-6 rounded-2xl">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">2 · Taxonomy</p>
+            <p className="text-[12px] font-medium text-muted-foreground">2 · Taxonomy</p>
             <h2 className="font-semibold text-foreground">Programmes ({visibleProgrammes.length}{programmeFiltering ? ` of ${programmes.length}` : ''})</h2>
           </div>
           <Button size="sm" variant="outline" className="gap-1.5 rounded-xl"
@@ -846,7 +846,7 @@ export default function AdminCurriculumPage() {
       <Card className="p-6 rounded-2xl">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">3 · Subjects</p>
+            <p className="text-[12px] font-medium text-muted-foreground">3 · Subjects</p>
             <h2 className="font-semibold text-foreground">Subjects ({visibleSubjects.length})</h2>
           </div>
           <Button size="sm" variant="outline" className="gap-1.5 rounded-xl" onClick={() => setShowModuleForm(o => !o)}>

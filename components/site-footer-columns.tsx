@@ -18,10 +18,10 @@ export function FooterColumns({ tone }: { tone: 'ink' | 'glass' }) {
   const { t } = useTranslation();
   const linkClass = tone === 'glass'
     ? 'text-xs text-white/75 hover:text-white'
-    : 'block max-w-full break-words text-[13px] text-[#11131b] hover:text-[#096ab7] dark:text-[#E7F4F2] dark:hover:text-[#d9efff]';
+    : 'block max-w-full break-words text-[13px] text-foreground hover:text-primary dark:hover:text-foreground';
   const titleClass = tone === 'glass'
     ? 'text-sm font-semibold text-white'
-    : 'text-sm font-semibold text-[#11131b] dark:text-[#d9efff]';
+    : 'text-sm font-semibold text-foreground';
   return (
     <div data-footer-columns className="contents">
       {FOOTER_COLUMNS.map((column) => (
@@ -38,7 +38,7 @@ export function FooterColumns({ tone }: { tone: 'ink' | 'glass' }) {
           </div>
           <details className={tone === 'glass'
             ? 'rounded-2xl border border-white/20 bg-white/5 px-4 py-2 md:hidden'
-            : 'rounded-2xl border border-[#096ab7]/15 bg-white px-4 py-2 md:hidden dark:border-[#d9efff]/25 dark:bg-[#1A1918]'}>
+            : 'rounded-2xl border border-border/15 bg-white px-4 py-2 md:hidden dark:border-border/25 dark:bg-[#1A1918]'}>
             <summary className={`cursor-pointer py-2 ${titleClass}`}>{t(column.titleKey)}</summary>
             <ul className="space-y-2 pb-3">
               {column.links.map((link) => (
@@ -58,7 +58,7 @@ export function FooterLegalRow({ tone }: { tone: 'ink' | 'glass' }) {
   const { t } = useTranslation();
   const className = tone === 'glass'
     ? 'text-xs text-white/70 hover:text-white'
-    : 'text-xs font-semibold text-[#096ab7] hover:text-[#11131b] dark:text-[#d9efff] dark:hover:text-[#E7F4F2]';
+    : 'text-xs font-semibold text-primary hover:text-foreground dark:text-foreground dark:hover:text-foreground';
   return (
     <ul data-footer-legal className="flex flex-wrap gap-x-4 gap-y-2">
       {FOOTER_LEGAL.map((link) => (

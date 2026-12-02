@@ -186,7 +186,7 @@ export function LanguageSwitcher({ tone = 'default', compact = false, dense = fa
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
-        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-sm font-medium transition-colors ${
+        className={`flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px] font-medium transition-colors ${
           tone === 'onDark'
             ? 'text-white/90 hover:bg-white/10'
             : 'text-muted-foreground hover:bg-muted'
@@ -195,11 +195,10 @@ export function LanguageSwitcher({ tone = 'default', compact = false, dense = fa
         aria-label={t('switcher.change')}
         aria-expanded={open}
       >
-        <Globe className="w-4 h-4" />
+        <Globe className="h-4 w-4" strokeWidth={1.75} />
         {compact ? <span className="sr-only">{current.label}</span> : dense ? (
           <>
-            <span className="sm:hidden">{current.flag}</span>
-            <span className="hidden sm:inline">{current.flag} {current.code.toUpperCase()}</span>
+            <span>{current.code.toUpperCase()}</span>
           </>
         ) : (
           <>
@@ -228,7 +227,7 @@ export function LanguageSwitcher({ tone = 'default', compact = false, dense = fa
           </div>
           {groups.map((group) => (
             <div key={group.region}>
-              <p className="px-4 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <p className="px-4 pt-3 pb-1 text-[12px] font-medium text-muted-foreground">
                 {t(`switcher.region.${REGION_KEY[group.region]}`)}
               </p>
               {group.languages.map((lang) => (

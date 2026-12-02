@@ -105,7 +105,7 @@ export default function ResourcesPage() {
         className="pt-2 flex flex-col sm:flex-row sm:items-end justify-between gap-6"
       >
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary flex items-center gap-2">
+          <p className="text-[12px] font-medium text-primary flex items-center gap-2">
             <span className="w-5 h-px bg-primary inline-block" /> Knowledge base
           </p>
           <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight mt-3">
@@ -115,7 +115,7 @@ export default function ResourcesPage() {
         </div>
         {canCreate && (
           <Button onClick={() => setShowCreate(true)}
-            className="rounded-full h-11 px-5 gap-2 font-bold bg-primary hover:opacity-90 text-primary-foreground shrink-0"
+            className="rounded-full h-11 px-5 gap-2 font-semibold bg-primary hover:opacity-90 text-primary-foreground shrink-0"
           >
             <Plus className="w-4 h-4" /> Add Resource
           </Button>
@@ -157,7 +157,7 @@ export default function ResourcesPage() {
             </Select>
           </div>
           <Textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Description (optional)" className="rounded-xl text-sm resize-none min-h-20 bg-muted/50" />
-          <Button onClick={handleCreate} disabled={saving} className="w-full rounded-full h-11 font-bold bg-primary text-primary-foreground gap-2">
+          <Button onClick={handleCreate} disabled={saving} className="w-full rounded-full h-11 font-semibold bg-primary text-primary-foreground gap-2">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Library className="w-4 h-4" />}
             Add Resource
           </Button>
@@ -208,7 +208,7 @@ export default function ResourcesPage() {
                 )}
               </div>
               <div className="flex-1">
-                <h3 className="font-bold text-foreground leading-tight">{r.title}</h3>
+                <h3 className="font-semibold text-foreground leading-tight">{r.title}</h3>
                 {r.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{r.description}</p>}
               </div>
               {(r.price ?? 0) > 0 && (

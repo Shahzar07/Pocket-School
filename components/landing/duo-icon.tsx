@@ -8,7 +8,7 @@ export function DuoIcon({ icon: Icon, label }: { icon: LucideIcon; label?: strin
       role={named ? 'img' : undefined}
       aria-hidden={named ? undefined : true}
       aria-label={label}
-      className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#F4F6F6] text-[#5F7074] dark:bg-[#17282D] dark:text-[#93A7AB]"
+      className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground dark:bg-card"
     >
       <Icon size={16} strokeWidth={1.5} />
     </span>

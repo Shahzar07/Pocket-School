@@ -50,7 +50,7 @@ export function CalendarTools({
   return (
     <section className="bg-card border border-border rounded-3xl p-6 space-y-4">
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">Academic calendar</p>
+        <p className="text-[12px] font-medium text-primary">Academic calendar</p>
         <h2 className="font-heading text-2xl text-foreground">Import, pace, then publish</h2>
         <p className="text-sm text-muted-foreground mt-1">
           Templates, ICS, CSV, and pasted text stay as drafts until you publish them. A PDF or photo is pasted as text first so you can correct the dates.

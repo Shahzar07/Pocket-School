@@ -5,7 +5,7 @@ import { ManageSubscription } from '@/components/billing/manage-subscription';
 export default function PayFixPage() {
   return (
     <main className="mx-auto max-w-lg space-y-4 px-4 py-16">
-      <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Billing</p>
+      <p className="text-[12px] font-medium text-primary">Billing</p>
       <h1 className="font-heading text-4xl text-foreground">Update a payment</h1>
       <p className="text-sm text-muted-foreground">
         Stripe subscribers open the customer portal. Apple and Google subscriptions are managed in the store. A child does not enter payment details here.

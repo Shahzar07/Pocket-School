@@ -104,7 +104,7 @@ export function ReadsHome() {
       {profile.kind === 'parent' ? <FamilyReport /> : (
         <div className="flex flex-wrap items-center gap-3">
           <div className="rounded-2xl border border-border bg-card px-4 py-3 shadow-[var(--shadow-card)]">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">{t('reads.home.streak', { count: streak })}</p>
+            <p className="text-[12px] font-medium text-muted-foreground">{t('reads.home.streak', { count: streak })}</p>
             <p className="mt-1 text-sm text-foreground">{t('reads.home.goalCategory')}</p>
             {awards.xp > 0 && <p className="text-[12px] text-muted-foreground">{t('reads.home.xp', { count: awards.xp })}</p>}
           </div>
@@ -192,7 +192,7 @@ function FamilyReport() {
   });
   return (
     <section className="rounded-[28px] border border-border bg-card p-6 shadow-[var(--shadow-card)]">
-      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--ps-cyan-text)]">{t('reads.library.family')}</p>
+      <p className="text-[12px] font-medium text-[var(--ps-cyan-text)]">{t('reads.library.family')}</p>
       <h2 className="mt-2 font-heading text-[32px] tracking-[-0.04em]">{t('reads.library.familyLead')}</h2>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         <Report name="Aisha" minutes={aisha.readingMinutes} finished={aisha.booksFinished} tint="var(--ps-cyan)" ink />
@@ -207,7 +207,7 @@ function Report({ name, minutes, finished, tint, ink = false }: { name: string; 
   return (
     <div className="rounded-2xl border border-border p-4">
       <div className="flex items-center gap-3">
-        <span className={`grid h-10 w-10 place-items-center rounded-full text-sm font-bold ${ink ? 'text-[var(--ps-cyan-ink)]' : 'text-primary-foreground'}`} style={{ background: tint }}>{name.slice(0, 1)}</span>
+        <span className={`grid h-10 w-10 place-items-center rounded-full text-sm font-semibold ${ink ? 'text-[var(--ps-cyan-ink)]' : 'text-primary-foreground'}`} style={{ background: tint }}>{name.slice(0, 1)}</span>
         <div>
           <p className="font-semibold">{name}</p>
           <p className="text-sm text-muted-foreground">{t('reads.board.minutes', { count: minutes })} · {t('reads.library.finished', { count: finished })}</p>

@@ -170,7 +170,7 @@ export default function MockExamPage({ params }: { params: Promise<{ id: string 
         <div className="grid lg:grid-cols-12 gap-5 items-start">
           <Panel className="lg:col-span-9">
             <div className="flex items-center justify-between gap-3 mb-4">
-              <span className="text-[12px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Question {current + 1} of {questions.length} · {q.marks} mark{q.marks === 1 ? '' : 's'}</span>
+              <span className="text-[12px] font-medium text-muted-foreground">Question {current + 1} of {questions.length} · {q.marks} mark{q.marks === 1 ? '' : 's'}</span>
               <button onClick={() => setFlags(f => ({ ...f, [q.id]: !f[q.id] }))} className={`h-8 px-3 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5 border ${flags[q.id] ? 'border-[var(--ps-cyan-border)] bg-[var(--ps-cyan-soft)] text-[var(--ps-cyan-text)]' : 'border-border'}`}><Flag className="w-3.5 h-3.5" /> {flags[q.id] ? 'Flagged' : 'Flag'}</button>
             </div>
             <div className="text-[17px] leading-relaxed text-foreground [&_p]:my-1.5"><MathMarkdown>{q.question}</MathMarkdown></div>
@@ -179,7 +179,7 @@ export default function MockExamPage({ params }: { params: Promise<{ id: string 
                 {q.options.map((o, k) => (
                   <button key={k} onClick={() => setAnswers(a => ({ ...a, [q.id]: o }))}
                     className={`w-full text-left rounded-2xl border px-4 py-3 flex items-center gap-3 ${answers[q.id] === o ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40'}`}>
-                    <span className={`w-7 h-7 rounded-full grid place-items-center text-[13px] font-bold ${answers[q.id] === o ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>{String.fromCharCode(65 + k)}</span>
+                    <span className={`w-7 h-7 rounded-full grid place-items-center text-[13px] font-semibold ${answers[q.id] === o ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>{String.fromCharCode(65 + k)}</span>
                     <span className="[&_p]:my-0"><MathMarkdown>{o}</MathMarkdown></span>
                   </button>
                 ))}
@@ -207,7 +207,7 @@ export default function MockExamPage({ params }: { params: Promise<{ id: string 
               <div className="grid grid-cols-5 gap-1.5 mt-4">
                 {questions.map((x, i) => (
                   <button key={x.id} onClick={() => setCurrent(i)}
-                    className={`h-9 rounded-lg text-[13px] font-bold tabular-nums relative ${i === current ? 'ring-2 ring-primary' : ''} ${(answers[x.id] ?? '').trim() ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+                    className={`h-9 rounded-lg text-[13px] font-semibold tabular-nums relative ${i === current ? 'ring-2 ring-primary' : ''} ${(answers[x.id] ?? '').trim() ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
                     {i + 1}{flags[x.id] && <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[var(--ps-cyan)]" />}
                   </button>
                 ))}
@@ -224,7 +224,7 @@ export default function MockExamPage({ params }: { params: Promise<{ id: string 
             <Panel className="lg:col-span-4 text-center">
               <p className="text-[13px] font-semibold text-muted-foreground">Your grade</p>
               <motion.p initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 160, damping: 14 }}
-                className="font-heading text-[104px] leading-none mt-2 bg-gradient-to-b from-primary to-success bg-clip-text text-transparent">{gradeFor(prep.gradeScale, result.percent)}</motion.p>
+                className="font-heading text-[104px] leading-none mt-2 bg-[var(--ps-good)]">{gradeFor(prep.gradeScale, result.percent)}</motion.p>
               <p className="font-semibold text-[18px] tabular-nums mt-2">{result.score} / {result.max} · {result.percent}%</p>
               <p className={`text-[13px] mt-1 inline-flex items-center gap-1 ${result.percent >= prep.targetScore ? 'text-success' : 'text-muted-foreground'}`}><Target className="w-3.5 h-3.5" /> {result.percent >= prep.targetScore ? `At or above your ${prep.targetGrade} target` : `${prep.targetScore - result.percent}% below your ${prep.targetGrade} target`}</p>
             </Panel>
@@ -233,13 +233,13 @@ export default function MockExamPage({ params }: { params: Promise<{ id: string 
               <p className="text-[15px] leading-relaxed text-foreground">{result.summary}</p>
               {result.gaps.length > 0 && (
                 <>
-                  <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-muted-foreground mt-5 mb-2">What to work on</p>
+                  <p className="text-[12px] font-medium text-muted-foreground mt-5 mb-2">What to work on</p>
                   <ul className="space-y-2">
                     {result.gaps.map((g, i) => (
                       <li key={i} className="rounded-xl border border-border p-3 flex gap-3">
                         <AlertTriangle className={`w-4 h-4 shrink-0 mt-0.5 ${g.severity === 'weakest' ? 'text-[var(--ps-tile-ink)]' : g.severity === 'attention' ? 'text-[var(--ps-cyan-text)]' : 'text-muted-foreground'}`} />
                         <div className="flex-1 min-w-0">
-                          <p className="text-[14px] font-semibold">{g.topic} <span className="text-[11px] font-bold uppercase text-muted-foreground ml-1">{g.severity === 'weakest' ? 'weakest area' : g.severity === 'attention' ? 'needs attention' : 'minor'}</span></p>
+                          <p className="text-[14px] font-semibold">{g.topic} <span className="text-[11px] font-semibold uppercase text-muted-foreground ml-1">{g.severity === 'weakest' ? 'weakest area' : g.severity === 'attention' ? 'needs attention' : 'minor'}</span></p>
                           <p className="text-[13px] text-muted-foreground">{g.issue}</p>
                           <p className="text-[13px] text-foreground mt-1"><span className="font-semibold">Next: </span>{g.fix}</p>
                         </div>
@@ -264,15 +264,15 @@ export default function MockExamPage({ params }: { params: Promise<{ id: string 
                     <button onClick={() => setOpen(o => ({ ...o, [x.id]: !o[x.id] }))} className="w-full flex items-center gap-3 px-4 py-3 text-left">
                       {full ? <CheckCircle2 className="w-5 h-5 text-success shrink-0" /> : zero ? <XCircle className="w-5 h-5 text-[var(--ps-tile-ink)] shrink-0" /> : <span className="w-5 h-5 rounded-full border-2 border-[var(--ps-cyan-border)] shrink-0" />}
                       <span className="flex-1 min-w-0 text-[14px] line-clamp-1 [&_p]:inline [&_p]:my-0"><MathMarkdown>{`${i + 1}. ${x.question}`}</MathMarkdown></span>
-                      <span className="text-[13px] font-bold tabular-nums">{m?.awarded ?? 0}/{x.marks}</span>
+                      <span className="text-[13px] font-semibold tabular-nums">{m?.awarded ?? 0}/{x.marks}</span>
                       <ChevronDown className={`w-4 h-4 transition-transform ${open[x.id] ? 'rotate-180' : ''}`} />
                     </button>
                     {open[x.id] && (
                       <div className="px-4 pb-4 space-y-3 text-[14px]">
                         <div className="[&_p]:my-1"><MathMarkdown>{x.question}</MathMarkdown></div>
-                        <div className="rounded-xl bg-muted/50 p-3"><p className="text-[11px] font-bold uppercase text-muted-foreground mb-1">Your answer</p><div className="whitespace-pre-wrap">{answers[x.id] || <span className="text-muted-foreground">No answer</span>}</div></div>
-                        <div className="rounded-xl bg-primary/[0.05] border border-primary/15 p-3"><p className="text-[11px] font-bold uppercase text-primary mb-1">Feedback</p><div className="[&_p]:my-1"><MathMarkdown>{m?.feedback ?? ''}</MathMarkdown></div></div>
-                        <div className="rounded-xl bg-success/15 border border-success/40 p-3"><p className="text-[11px] font-bold uppercase text-success mb-1">Model answer</p><div className="[&_p]:my-1"><MathMarkdown>{x.answer}</MathMarkdown></div>
+                        <div className="rounded-xl bg-muted/50 p-3"><p className="text-[11px] font-semibold uppercase text-muted-foreground mb-1">Your answer</p><div className="whitespace-pre-wrap">{answers[x.id] || <span className="text-muted-foreground">No answer</span>}</div></div>
+                        <div className="rounded-xl bg-primary/[0.05] border border-primary/15 p-3"><p className="text-[11px] font-semibold uppercase text-primary mb-1">Feedback</p><div className="[&_p]:my-1"><MathMarkdown>{m?.feedback ?? ''}</MathMarkdown></div></div>
+                        <div className="rounded-xl bg-success/15 border border-success/40 p-3"><p className="text-[11px] font-semibold uppercase text-success mb-1">Model answer</p><div className="[&_p]:my-1"><MathMarkdown>{x.answer}</MathMarkdown></div>
                           {x.markScheme && <details className="mt-2"><summary className="text-[12px] font-semibold cursor-pointer">Mark scheme</summary><div className="mt-1 text-[13px] [&_p]:my-1"><MathMarkdown>{x.markScheme}</MathMarkdown></div></details>}
                         </div>
                       </div>

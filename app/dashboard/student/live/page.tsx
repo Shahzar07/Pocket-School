@@ -53,9 +53,9 @@ export default function StudentLiveClasses() {
   if (error) return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 flex justify-center">
       <div className="bg-card border border-border rounded-2xl p-8 text-center max-w-md w-full">
-        <p className="font-bold text-xl text-foreground mb-2">Couldn&apos;t load this page.</p>
+        <p className="font-semibold text-xl text-foreground mb-2">Couldn&apos;t load this page.</p>
         <p className="text-sm text-muted-foreground mb-6 break-words">{error}</p>
-        <Button onClick={load} className="rounded-full h-11 px-6 font-bold">Retry</Button>
+        <Button onClick={load} className="rounded-full h-11 px-6 font-semibold">Retry</Button>
       </div>
     </div>
   );
@@ -86,7 +86,7 @@ export default function StudentLiveClasses() {
                     </div>
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-bold text-foreground text-lg">{cls.title}</h3>
+                        <h3 className="font-semibold text-foreground text-lg">{cls.title}</h3>
                         {cls.status === 'live' && <Badge className="bg-[var(--ps-tile-wash)] text-[var(--ps-tile-ink)] rounded-full">LIVE NOW</Badge>}
                       </div>
                       <div className="flex flex-wrap items-center gap-3 mt-1.5 text-sm text-muted-foreground">
@@ -102,7 +102,7 @@ export default function StudentLiveClasses() {
                   </div>
                   <Button
                     onClick={() => handleJoin(cls)}
-                    className={`shrink-0 ${cls.status === 'live' ? 'bg-[#096ab7] hover:bg-[#096ab7] text-white' : 'bg-primary hover:bg-primary/90 text-primary-foreground'}`}
+                    className={`shrink-0 ${cls.status === 'live' ? 'bg-primary hover:bg-primary text-primary-foreground' : 'bg-primary hover:bg-primary/90 text-primary-foreground'}`}
                   >
                     {cls.status === 'live' ? 'Join Now' : 'Join Class'}
                   </Button>

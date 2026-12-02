@@ -31,11 +31,11 @@ const fadeUp: Record<string, any> = {
 
 const TYPE_COLORS: Record<string, string> = {
   assignment: 'bg-primary',
-  exam: 'bg-[#096ab7]',
+  exam: 'bg-primary',
   event: 'bg-success',
   holiday: 'bg-[var(--ps-cyan)]',
   class: 'bg-teal-500',
-  payment: 'bg-[#096ab7]',
+  payment: 'bg-primary',
 };
 
 const TYPE_BADGE: Record<string, string> = {
@@ -170,7 +170,7 @@ export default function CalendarPage() {
         className="pt-2 flex flex-col sm:flex-row sm:items-end justify-between gap-6"
       >
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary flex items-center gap-2">
+          <p className="text-[12px] font-medium text-primary flex items-center gap-2">
             <span className="w-5 h-px bg-primary inline-block" /> Schedule
           </p>
           <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight mt-3">
@@ -184,7 +184,7 @@ export default function CalendarPage() {
         </div>
         {canCreate && (
           <Button onClick={() => setShowCreate(true)}
-            className="rounded-full h-11 px-5 gap-2 font-bold bg-primary hover:opacity-90 text-primary-foreground shrink-0"
+            className="rounded-full h-11 px-5 gap-2 font-semibold bg-primary hover:opacity-90 text-primary-foreground shrink-0"
           >
             <Plus className="w-4 h-4" /> Add Event
           </Button>
@@ -266,7 +266,7 @@ export default function CalendarPage() {
             value={form.targets}
             onChange={targets => setForm(current => ({ ...current, targets }))}
           />
-          <Button onClick={handleCreate} disabled={saving} className="w-full rounded-full h-11 font-bold bg-primary text-primary-foreground gap-2">
+          <Button onClick={handleCreate} disabled={saving} className="w-full rounded-full h-11 font-semibold bg-primary text-primary-foreground gap-2">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Calendar className="w-4 h-4" />}
             Create Event
           </Button>
@@ -289,7 +289,7 @@ export default function CalendarPage() {
           </div>
           <div className="grid grid-cols-7">
             {DAYS.map(d => (
-              <div key={d} className="py-2.5 text-center text-[10px] font-bold text-muted-foreground uppercase tracking-wider bg-muted/30">{d}</div>
+              <div key={d} className="py-2.5 text-center text-[12px] font-medium text-muted-foreground bg-muted/30">{d}</div>
             ))}
             {cells.map((day, i) => {
               const dayEvents = day ? getEventsForDay(day) : [];
@@ -320,7 +320,7 @@ export default function CalendarPage() {
         {/* Upcoming events */}
         <div className="space-y-3">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Coming up</p>
+            <p className="text-[12px] font-medium text-primary">Coming up</p>
             <h3 className="font-heading text-xl text-foreground mt-1">Upcoming</h3>
           </div>
           {upcomingEvents.length === 0 ? (
@@ -361,7 +361,7 @@ export default function CalendarPage() {
             {selected.description && <p className="text-sm text-foreground">{selected.description}</p>}
             <p className="text-sm text-muted-foreground">{describeTargets(selected.targets?.length ? selected.targets : [selected.audience])}</p>
             {canCreate && (
-              <Button onClick={() => handleDelete(selected.id!)} variant="default" className="w-full gap-2 rounded-full h-11 font-bold">
+              <Button onClick={() => handleDelete(selected.id!)} variant="default" className="w-full gap-2 rounded-full h-11 font-semibold">
                 <Trash2 className="w-4 h-4" /> Delete Event
               </Button>
             )}

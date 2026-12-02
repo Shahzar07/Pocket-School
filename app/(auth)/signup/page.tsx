@@ -42,10 +42,10 @@ const ROLES = [
 ];
 
 const INPUT_CLASS =
-  'h-12 rounded-2xl bg-muted border-border text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 transition-all';
+  'h-10 rounded-lg bg-card border-border text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 transition-all';
 const SELECT_CLASS =
-  'w-full h-12 rounded-2xl bg-muted border border-border text-foreground px-4 text-sm outline-none focus:border-primary transition-all';
-const LABEL_CLASS = 'text-muted-foreground text-xs font-semibold uppercase tracking-wider';
+  'w-full h-10 rounded-lg bg-card border border-border text-foreground px-4 text-sm outline-none focus:border-primary transition-all';
+const LABEL_CLASS = 'text-foreground text-[13px] font-medium';
 
 function ageFromDob(dob: string): number | null {
   if (!dob) return null;
@@ -609,7 +609,7 @@ export default function SignupPage() {
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
     >
       <div className="mb-7">
-        <h2 className="text-3xl font-bold text-foreground mb-2">{heading}</h2>
+        <h2 className="text-2xl font-medium text-foreground mb-1">{heading}</h2>
         <p className="text-muted-foreground text-sm">{subheading}</p>
       </div>
 
@@ -625,10 +625,11 @@ export default function SignupPage() {
                   type="button"
                   onClick={() => setRole(r.id)}
                   disabled={loading}
-                  className={`flex flex-col items-center gap-2 p-3 rounded-2xl border-2 transition-all text-sm font-semibold ${
+                  aria-pressed={role === r.id}
+                  className={`flex flex-col items-center gap-2 rounded-lg border p-3 text-[13px] font-medium transition-colors [&_svg]:h-4 [&_svg]:w-4 ${
                     role === r.id
-                      ? 'border-[#096ab7] bg-[rgba(63,224,208,0.15)] text-[#096ab7]'
-                      : 'border-border bg-muted text-muted-foreground hover:bg-muted hover:text-foreground hover:border-border'
+                      ? 'border-foreground bg-card text-foreground shadow-[inset_0_0_0_1px_var(--foreground)]'
+                      : 'border-input bg-card text-muted-foreground hover:bg-muted hover:text-foreground'
                   }`}
                 >
                   {r.icon}
@@ -639,7 +640,7 @@ export default function SignupPage() {
           </div>
 
           {joinSlug && (
-            <p className="mb-4 rounded-2xl border border-[#096ab7]/50 bg-[#11131b] px-4 py-3 text-sm leading-relaxed text-[#eaf6ff]">
+            <p className="mb-4 rounded-lg border border-border bg-muted px-4 py-3 text-[13px] leading-relaxed text-foreground">
               This account joins your academy. Everyone else signs up as an individual. Progress stays with the account.
             </p>
           )}
@@ -668,7 +669,7 @@ export default function SignupPage() {
             type="button"
             onClick={handleGoogleSignIn}
             disabled={loading}
-            className="w-full h-12 rounded-2xl border border-border bg-muted hover:bg-muted text-foreground hover:text-foreground font-medium transition-all flex items-center justify-center gap-3 mb-5"
+            className="w-full h-10 rounded-lg border border-input bg-card hover:bg-muted text-foreground text-sm font-medium transition-colors flex items-center justify-center gap-3 mb-5"
           >
             <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -681,7 +682,7 @@ export default function SignupPage() {
 
           <div className="flex items-center my-5">
             <div className="flex-1 border-t border-border" />
-            <span className="px-4 text-xs text-muted-foreground font-medium uppercase tracking-widest">{t('signup.orEmail')}</span>
+            <span className="px-4 text-xs text-muted-foreground font-medium">{t('signup.orEmail')}</span>
             <div className="flex-1 border-t border-border" />
           </div>
 
@@ -706,7 +707,7 @@ export default function SignupPage() {
                 max={new Date().toISOString().slice(0, 10)}
                 onChange={e => setDob(e.target.value)} disabled={loading} />
               {tooYoung && (
-                <p className="rounded-lg bg-[#eaf6ff] px-3 py-2 text-xs font-semibold text-[#096ab7] dark:bg-[#122226] dark:text-[#E7F4F2]">{t('signup.tooYoung')}</p>
+                <p className="rounded-lg bg-muted px-3 py-2 text-xs font-semibold text-primary dark:bg-card dark:text-foreground">{t('signup.tooYoung')}</p>
               )}
               {isMinor && !tooYoung && (
                 <p className="text-xs text-[var(--ps-cyan-text)] flex items-start gap-1.5">
@@ -716,8 +717,8 @@ export default function SignupPage() {
               )}
             </div>
 
-            <GenderSelect tone="inverse" value={gender} onChange={setGender} disabled={loading} />
-            <DemographicConsent tone="inverse" checked={demographicConsent} onChange={setDemographicConsent} disabled={loading} />
+            <GenderSelect value={gender} onChange={setGender} disabled={loading} />
+            <DemographicConsent checked={demographicConsent} onChange={setDemographicConsent} disabled={loading} />
 
             {/* ── Role-specific fields ── */}
             {role === 'student' && (
@@ -731,17 +732,17 @@ export default function SignupPage() {
                       setPathway(next);
                       setYearGroup(current => levelsForProgramme(next).includes(current) ? current : '');
                     }} disabled={loading}>
-                    <option value="" className="bg-[#0B0F1A]">{t('signup.programme')}</option>
-                    {PROGRAMMES.map(p => <option key={p.value} value={p.value} className="bg-[#0B0F1A]">{p.label}</option>)}
+                    <option value="" className="bg-background">{t('signup.programme')}</option>
+                    {PROGRAMMES.map(p => <option key={p.value} value={p.value} className="bg-background">{p.label}</option>)}
                   </select>
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="yearGroup" className={LABEL_CLASS}>{t('signup.yearLevel')}</Label>
                   <select id="yearGroup" className={SELECT_CLASS} value={yearGroup}
                     onChange={e => { setPlacementEdited(true); setYearGroup(e.target.value); }} disabled={loading}>
-                    <option value="" className="bg-[#0B0F1A]">{t('signup.yearLevel')}</option>
+                    <option value="" className="bg-background">{t('signup.yearLevel')}</option>
                     {yearOptions.map(year => (
-                      <option key={year} value={year} className="bg-[#0B0F1A]">
+                      <option key={year} value={year} className="bg-background">
                         {year === NOT_APPLICABLE ? t('signup.notApplicable') : year}
                       </option>
                     ))}
@@ -761,7 +762,7 @@ export default function SignupPage() {
                     value={subject} onChange={e => setSubject(e.target.value)} disabled={loading} />
                   <p className="text-xs text-muted-foreground">{t('signup.subjectsHint')}</p>
                 </div>
-                <LevelNameSelect tone="inverse" id="teachingLevel" label={t('signup.levelTeach')} value={teachingLevel} onChange={setTeachingLevel} disabled={loading} />
+                <LevelNameSelect id="teachingLevel" label={t('signup.levelTeach')} value={teachingLevel} onChange={setTeachingLevel} disabled={loading} />
               </>
             )}
 
@@ -776,10 +777,10 @@ export default function SignupPage() {
                   {t('signup.childHint')}
                 </p>
                 {childEmail.trim() && (
-                  <div className="space-y-3 rounded-2xl border border-[#096ab7]/40 bg-[#11131b] p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#eaf6ff]">Child details</p>
-                    <GenderSelect tone="inverse" id="child-gender" value={childGender} onChange={setChildGender} disabled={loading} />
-                    <LevelNameSelect tone="inverse" id="child-level" value={childLevel} onChange={setChildLevel} disabled={loading} />
+                  <div className="space-y-3 rounded-xl border border-border bg-muted p-4">
+                    <p className="text-[13px] font-medium text-foreground">Child details</p>
+                    <GenderSelect id="child-gender" value={childGender} onChange={setChildGender} disabled={loading} />
+                    <LevelNameSelect id="child-level" value={childLevel} onChange={setChildLevel} disabled={loading} />
                     <div className="space-y-1.5">
                       <Label htmlFor="childDob" className={LABEL_CLASS}>Child date of birth</Label>
                       <Input id="childDob" type="date" className={INPUT_CLASS} value={childDob} max={new Date().toISOString().slice(0, 10)} onChange={e => setChildDob(e.target.value)} disabled={loading} />
@@ -791,8 +792,8 @@ export default function SignupPage() {
 
             {/* ── Guardian consent block (under-18 students) ── */}
             {isMinor && !tooYoung && (
-              <div className="rounded-2xl border border-[var(--ps-cyan-border)]/25 bg-[var(--ps-cyan-soft)] p-4 space-y-3">
-                <p className="text-xs font-bold uppercase tracking-wider text-[var(--ps-cyan-text)] flex items-center gap-1.5">
+              <div className="rounded-xl border border-border bg-muted p-4 space-y-3">
+                <p className="text-[13px] font-medium text-foreground flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5" /> {t('signup.guardianTitle')}
                 </p>
                 <p className="text-xs text-muted-foreground leading-relaxed">
@@ -811,9 +812,8 @@ export default function SignupPage() {
               </div>
             )}
 
-            <CountrySelect tone="inverse" label={t('signup.country', { defaultValue: 'Country' })} locale={i18n.language} value={country} onChange={setCountry} />
+            <CountrySelect label={t('signup.country', { defaultValue: 'Country' })} locale={i18n.language} value={country} onChange={setCountry} />
             <PhoneField
-              tone="inverse"
               country={country}
               label={t('signup.phone')}
               value={phone}
@@ -827,25 +827,25 @@ export default function SignupPage() {
               <p className="text-xs text-muted-foreground">{t('signup.passwordHint')}</p>
             </div>
 
-            <label className="flex items-start gap-3 rounded-2xl border border-border bg-white/[0.03] p-4 cursor-pointer">
+            <label className="flex items-start gap-3 rounded-xl border border-border bg-card p-4 cursor-pointer">
               <input
                 type="checkbox"
                 checked={timezoneOn}
                 onChange={e => setTimezoneOn(e.target.checked)}
                 disabled={loading}
-                className="mt-0.5 w-4 h-4 shrink-0 accent-[#d9efff]"
+                className="mt-0.5 w-4 h-4 shrink-0 accent-primary"
                 aria-label={CONSENT_UI.timezone}
                 data-consent="timezone"
               />
               <span className="text-xs text-foreground leading-relaxed">{CONSENT_UI.timezone}</span>
             </label>
-            <label className="flex items-start gap-3 rounded-2xl border border-border bg-white/[0.03] p-4 cursor-pointer">
+            <label className="flex items-start gap-3 rounded-xl border border-border bg-card p-4 cursor-pointer">
               <input
                 type="checkbox"
                 checked={amberOptIn}
                 onChange={e => setAmberOptIn(e.target.checked)}
                 disabled={loading}
-                className="mt-0.5 w-4 h-4 shrink-0 accent-[#d9efff]"
+                className="mt-0.5 w-4 h-4 shrink-0 accent-primary"
               />
               <span className="text-xs text-foreground leading-relaxed">
                 Send me free Amber alerts for my country. No school and no subscription.
@@ -853,7 +853,7 @@ export default function SignupPage() {
             </label>
 
             {/* ── Consent checkbox (PDPA requirement) ── */}
-            <label className="flex items-start gap-3 rounded-2xl border border-border bg-white/[0.03] p-4 cursor-pointer hover:bg-white/[0.05] transition-colors">
+            <label className="flex items-start gap-3 rounded-xl border border-border bg-card p-4 cursor-pointer hover:bg-muted transition-colors">
               <input
                 type="checkbox"
                 checked={agreed}
@@ -873,7 +873,7 @@ export default function SignupPage() {
 
             <Button
               type="submit"
-              className="w-full h-12 rounded-2xl bg-primary text-primary-foreground hover:brightness-110 font-semibold text-base shadow-lg shadow-blue-900/30 transition-all mt-1"
+              className="w-full h-10 rounded-lg bg-foreground text-background hover:opacity-90 font-medium text-sm transition-opacity mt-1"
               disabled={loading || tooYoung}
             >
               {loading ? t('signup.working') : isMinor ? t('signup.requestGuardian') : t('signup.createAccount')}
@@ -884,7 +884,7 @@ export default function SignupPage() {
 
       {step === 'consent' && (
         <form onSubmit={verifyGuardianConsent} className="space-y-4">
-          <div className="rounded-2xl border border-[var(--ps-cyan-border)]/25 bg-[var(--ps-cyan-soft)] p-4">
+          <div className="rounded-xl border border-border bg-muted p-4">
             <p className="text-xs text-muted-foreground leading-relaxed">
               {t('signup.consentSent', { name: guardianName, email: guardianEmail })}
             </p>
@@ -893,12 +893,12 @@ export default function SignupPage() {
             <Label htmlFor="consentCode" className={LABEL_CLASS}>{t('signup.consentCode')}</Label>
             <Input
               id="consentCode" type="text" inputMode="numeric" maxLength={6} placeholder="123456"
-              className="h-14 rounded-2xl bg-muted border-border text-foreground text-center text-2xl tracking-[0.5em] font-bold placeholder:text-muted-foreground focus:border-primary"
+              className="h-12 rounded-lg bg-card border-border text-foreground text-center text-2xl tracking-[0.5em] font-semibold placeholder:text-muted-foreground focus:border-primary"
               value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} disabled={loading}
             />
           </div>
           <Button type="submit" disabled={loading}
-            className="w-full h-12 rounded-2xl bg-primary text-primary-foreground hover:brightness-110 font-semibold text-base transition-all">
+            className="w-full h-10 rounded-lg bg-foreground text-background hover:opacity-90 font-medium text-sm transition-opacity">
             {loading ? t('signup.verifying') : t('signup.confirmConsent')}
           </Button>
           <button type="button" onClick={() => setStep('form')} disabled={loading}
@@ -911,7 +911,7 @@ export default function SignupPage() {
       {step === 'verify' && (
         <form onSubmit={verifyAndCreate} className="space-y-4">
           {guardianVerified && (
-            <div className="rounded-2xl border border-success/25 bg-success/[0.07] p-3 flex items-center gap-2">
+            <div className="rounded-xl border border-border bg-card p-3 flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-success shrink-0" />
               <p className="text-xs text-success">{t('signup.guardianConfirmed')}</p>
             </div>
@@ -920,12 +920,12 @@ export default function SignupPage() {
             <Label htmlFor="code" className={LABEL_CLASS}>{t('signup.code')}</Label>
             <Input
               id="code" type="text" inputMode="numeric" maxLength={6} placeholder="123456"
-              className="h-14 rounded-2xl bg-muted border-border text-foreground text-center text-2xl tracking-[0.5em] font-bold placeholder:text-muted-foreground focus:border-primary"
+              className="h-12 rounded-lg bg-card border-border text-foreground text-center text-2xl tracking-[0.5em] font-semibold placeholder:text-muted-foreground focus:border-primary"
               value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} disabled={loading}
             />
           </div>
           <Button type="submit" disabled={loading}
-            className="w-full h-12 rounded-2xl bg-primary text-primary-foreground hover:brightness-110 font-semibold text-base transition-all">
+            className="w-full h-10 rounded-lg bg-foreground text-background hover:opacity-90 font-medium text-sm transition-opacity">
             {loading ? t('signup.creating') : t('signup.verifyCreate')}
           </Button>
           <button type="button" onClick={() => setStep('form')} disabled={loading}

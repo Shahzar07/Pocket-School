@@ -55,7 +55,7 @@ export default function JoinPrepPage({ params }: { params: Promise<{ shareId: st
     <DashPage>
       <div className="max-w-2xl mx-auto w-full space-y-5">
         <Panel>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary inline-flex items-center gap-1.5"><Users className="w-3.5 h-3.5" /> Shared by {shared.ownerName}</p>
+          <p className="text-[12px] font-medium text-primary inline-flex items-center gap-1.5"><Users className="w-3.5 h-3.5" /> Shared by {shared.ownerName}</p>
           <h1 className="font-heading text-[30px] leading-tight tracking-[-0.03em] mt-2">{shared.title}</h1>
           <p className="text-[14px] text-muted-foreground mt-1">{shared.subject} · {shared.topics.length} topics · built from {shared.sourceNames?.length ?? 0} sources</p>
           <ul className="mt-5 grid sm:grid-cols-2 gap-2">
@@ -74,7 +74,7 @@ export default function JoinPrepPage({ params }: { params: Promise<{ shareId: st
               <span className="block text-[13px] font-semibold mb-1.5">Your target</span>
               <div className="flex flex-wrap gap-1.5">
                 {GRADE_SCALES[scale].grades.slice(0, 6).map(g => (
-                  <button key={g.grade} onClick={() => setTarget(g.grade)} className={`h-10 min-w-10 px-3 rounded-xl border text-sm font-bold ${target === g.grade ? 'bg-primary text-primary-foreground border-primary' : 'border-border'}`}>{g.grade}</button>
+                  <button key={g.grade} onClick={() => setTarget(g.grade)} className={`h-10 min-w-10 px-3 rounded-xl border text-sm font-semibold ${target === g.grade ? 'bg-primary text-primary-foreground border-primary' : 'border-border'}`}>{g.grade}</button>
                 ))}
               </div>
             </div>

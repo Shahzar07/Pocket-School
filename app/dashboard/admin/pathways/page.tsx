@@ -101,14 +101,14 @@ export default function PathwaysDeskPage() {
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-background text-foreground" data-pathway-editor="1">
       <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-foreground/15 bg-background px-4 py-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#096ab7] dark:text-[#d9efff]">Admin</p>
+          <p className="text-xs font-medium text-primary dark:text-foreground">Admin</p>
           <h1 className="text-2xl" style={{ fontFamily: 'var(--font-dm-serif), Georgia, serif' }}>Pathways</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-[#096ab7] dark:text-[#d9efff]" href="/dashboard/admin">Admin desk</Link>
-          <Link className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-[#096ab7] dark:text-[#d9efff]" href={`/${draft.slug}`}>View page</Link>
+          <Link className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-primary dark:text-foreground" href="/dashboard/admin">Admin desk</Link>
+          <Link className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-primary dark:text-foreground" href={`/${draft.slug}`}>View page</Link>
           <ThemeToggle />
-          <button type="button" className="inline-flex min-h-11 items-center rounded-full bg-[#d9efff] px-4 text-sm font-bold text-[#11131b] disabled:opacity-60" onClick={() => void save()} disabled={!allowed || busy}>
+          <button type="button" className="inline-flex min-h-11 items-center rounded-full bg-secondary px-4 text-sm font-semibold text-foreground disabled:opacity-60" onClick={() => void save()} disabled={!allowed || busy}>
             {busy ? 'Saving' : 'Save'}
           </button>
         </div>
@@ -119,7 +119,7 @@ export default function PathwaysDeskPage() {
         <div className="grid min-h-0 flex-1 gap-6 px-4 py-6 lg:grid-cols-[220px_minmax(0,1fr)]">
           <nav aria-label="Pathway pages" className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
             {rows.map((item) => (
-              <button key={item.slug} type="button" className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm font-semibold ${item.slug === draft.slug ? 'bg-[#d9efff] text-[#11131b]' : 'border border-foreground/15 text-foreground'}`} onClick={() => setSlug(item.slug)}>
+              <button key={item.slug} type="button" className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm font-semibold ${item.slug === draft.slug ? 'bg-secondary text-foreground' : 'border border-foreground/15 text-foreground'}`} onClick={() => setSlug(item.slug)}>
                 {item.title}
               </button>
             ))}
@@ -163,7 +163,7 @@ export default function PathwaysDeskPage() {
             </label>
             {draft.stages.map((stage) => (
               <fieldset key={stage.id} className="space-y-3 rounded-2xl border border-foreground/15 p-4">
-                <legend className="px-1 text-sm font-bold">Stage</legend>
+                <legend className="px-1 text-sm font-semibold">Stage</legend>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="block text-sm font-semibold">Anchor
                     <input className={field} value={stage.id} aria-label={`Anchor for ${stage.title}`} onChange={(event) => updateStage(stage.id, { id: event.target.value })} />
@@ -187,26 +187,26 @@ export default function PathwaysDeskPage() {
                           <option value="optional">Optional</option>
                         </select>
                       </label>
-                      <label className="block text-xs font-semibold">ET teacher
+                      <label className="block text-xs font-semibold">ET AI teacher
                         <select className={field} value={subject.teacherId} aria-label={`Teacher ${index + 1} in ${stage.title}`} onChange={(event) => updateSubject(stage.id, index, { teacherId: event.target.value })}>
                           {AI_TEACHERS.map((teacher) => (
                             <option key={teacher.id} value={teacher.id}>{teacher.name}</option>
                           ))}
                         </select>
                       </label>
-                      <button type="button" className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-[#096ab7] dark:text-[#d9efff]" onClick={() => updateStage(stage.id, { subjects: stage.subjects.filter((_, subjectIndex) => subjectIndex !== index) })}>
+                      <button type="button" className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-primary dark:text-foreground" onClick={() => updateStage(stage.id, { subjects: stage.subjects.filter((_, subjectIndex) => subjectIndex !== index) })}>
                         Remove
                       </button>
                     </li>
                   ))}
                 </ul>
-                <button type="button" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#096ab7] dark:text-[#d9efff]" onClick={() => updateStage(stage.id, { subjects: [...stage.subjects, { name: 'New subject', kind: 'optional', teacherId: 'et-english', source: 'standard' }] })}>
+                <button type="button" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary dark:text-foreground" onClick={() => updateStage(stage.id, { subjects: [...stage.subjects, { name: 'New subject', kind: 'optional', teacherId: 'et-english', source: 'standard' }] })}>
                   Add subject
                 </button>
               </fieldset>
             ))}
             <fieldset className="space-y-3 rounded-2xl border border-foreground/15 p-4">
-              <legend className="px-1 text-sm font-bold">Questions</legend>
+              <legend className="px-1 text-sm font-semibold">Questions</legend>
               {draft.faqs.map((faq, index) => (
                 <div key={index} className="grid gap-2">
                   <label className="block text-xs font-semibold">Question {index + 1}
@@ -218,7 +218,7 @@ export default function PathwaysDeskPage() {
                 </div>
               ))}
             </fieldset>
-            <button type="button" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#096ab7] dark:text-[#d9efff]" onClick={() => {
+            <button type="button" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary dark:text-foreground" onClick={() => {
               const fresh = PATHWAYS.find((item) => item.slug === draft.slug);
               if (fresh) update(copyPathway(fresh));
               setNotice('Restored the catalogue copy. Save to publish it.');

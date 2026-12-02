@@ -57,7 +57,7 @@ export function CvDocument({ doc }: { doc: ComposedCv }) {
           : { background: BRAND.card, color: BRAND.ink, borderBottom: `3px solid ${theme.accent}` }}
       >
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em]">Poket School CV · {doc.pageSize}</p>
+          <p className="text-[12px] font-medium">Poket School CV · {doc.pageSize}</p>
           <h3 className="mt-1 font-heading text-3xl tracking-tight">{doc.name}</h3>
         </div>
         {theme.photo ? (
@@ -72,14 +72,14 @@ export function CvDocument({ doc }: { doc: ComposedCv }) {
       <div className={`grid gap-5 p-6 ${theme.layout === 'two' ? 'md:grid-cols-2' : ''}`}>
         {doc.sections.map((section) => (
           <section key={section.id}>
-            <h4 className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: theme.accent }}>{section.title}</h4>
+            <h4 className="text-[12px] font-medium" style={{ color: theme.accent }}>{section.title}</h4>
             {section.body ? <p className="mt-1 leading-relaxed">{section.body}</p> : null}
             <ul className="mt-2 space-y-2">
               {section.items.map((item) => (
                 <li key={item.id}>
                   <p className="font-medium">{item.title}</p>
                   <p>{[item.detail, item.when].filter(Boolean).join(' · ')}</p>
-                  <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: theme.accent }}>{item.label}</p>
+                  <p className="text-[12px] font-medium" style={{ color: theme.accent }}>{item.label}</p>
                 </li>
               ))}
             </ul>
@@ -251,7 +251,7 @@ export function CvStudio({
   return (
     <section className="grid gap-4 rounded-[28px] border border-line bg-white p-6 text-ink">
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-deep">CV builder</p>
+        <p className="text-[12px] font-medium text-blue-deep">CV builder</p>
         <h2 className="mt-1 font-heading text-3xl tracking-tight">Live preview</h2>
         <p className="mt-1 text-sm leading-relaxed">Choose a template, accent, font, columns, and photo. Drag sections, hide a line, or rename a heading. Verified facts stay as recorded. Self-reported wording and the summary can change on this version.</p>
       </div>
@@ -340,7 +340,7 @@ export function CvStudio({
               }}
               className="flex flex-wrap items-center gap-2 rounded-2xl bg-wash px-3 py-2"
             >
-              <span className="cursor-grab text-xs font-semibold uppercase tracking-wide">Drag</span>
+              <span className="cursor-grab text-xs font-medium">Drag</span>
               <input
                 value={design.sectionTitles[id] ?? id}
                 onChange={(event) => patch({ sectionTitles: { ...design.sectionTitles, [id]: event.target.value } })}
@@ -409,7 +409,7 @@ export function CvStudio({
                     : { hiddenItems: [...design.hiddenItems, item.id] })}
                 />
                 <span>{item.source === 'verified' ? item.title : (wording?.title || item.title)}</span>
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-blue-deep">{sourceLabel(item.source)}</span>
+                <span className="text-[12px] font-medium text-blue-deep">{sourceLabel(item.source)}</span>
               </label>
               {item.source === 'verified' ? (
                 <p className="mt-1 text-xs">{[item.detail, item.when].filter(Boolean).join(' · ')} Verified facts stay as recorded.</p>

@@ -75,15 +75,15 @@ export function TierSelector({
   return (
     <div className={compact ? 'space-y-2' : 'space-y-2.5'}>
       <div className="flex items-center gap-2">
-        <label className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+        <label className="text-[12px] font-medium text-muted-foreground">
           {scope} Tier
         </label>
         {overridden ? (
-          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--ps-cyan-soft)] text-[var(--ps-cyan-text)]">
+          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[var(--ps-cyan-soft)] text-[var(--ps-cyan-text)]">
             Manual
           </span>
         ) : (
-          <span className="flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-700">
+          <span className="flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-700">
             <Sparkles className="w-2.5 h-2.5" /> Auto
           </span>
         )}
@@ -182,7 +182,7 @@ export function TierBadge({ selection, className = '' }: { selection: TierSelect
     tier4: 'bg-[var(--ps-tile-wash)] text-[var(--ps-tile-ink)]',
   };
   return (
-    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${tone[selection.tier] ?? tone.tier1} ${className}`}>
+    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${tone[selection.tier] ?? tone.tier1} ${className}`}>
       {describeSelection(selection)}
     </span>
   );

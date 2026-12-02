@@ -14,7 +14,7 @@ export default function AcademyPage() {
   }
   return (
     <article className="mx-auto max-w-3xl space-y-4 px-4 py-12">
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">{branding.displayName}</p>
+      <p className="text-xs font-medium text-primary">{branding.displayName}</p>
       <h1 className="font-heading text-4xl">{page.title}</h1>
       <div className="whitespace-pre-wrap text-sm leading-6">{page.body}</div>
     </article>

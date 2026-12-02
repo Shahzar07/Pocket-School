@@ -49,7 +49,7 @@ function StatRow({ stats }: { stats: NetworkDeskData['stats'] }) {
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {STATS.map((item) => (
         <div key={item.key} className="rounded-2xl bg-white px-3 py-3">
-          <p className="text-xs uppercase tracking-wide text-ink/70">{item.label}</p>
+          <p className="text-xs text-ink/70">{item.label}</p>
           <p className="text-2xl font-semibold text-ink">{stats[item.key]}</p>
         </div>
       ))}

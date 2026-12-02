@@ -66,7 +66,7 @@ export function AdminViewAsBanner() {
         <strong>Viewing as {target.name || 'this user'}</strong>
         {target.email ? ` (${target.email})` : ''}. This session is read-only.
       </p>
-      <button type="button" onClick={clearViewAs} className="font-bold underline">
+      <button type="button" onClick={clearViewAs} className="font-semibold underline">
         Exit view-as
       </button>
     </div>

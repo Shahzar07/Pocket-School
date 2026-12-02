@@ -109,7 +109,7 @@ export default function ParentCommunications() {
         className="pt-2 flex flex-col sm:flex-row sm:items-end justify-between gap-6"
       >
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--ps-cyan-text)] flex items-center gap-2">
+          <p className="text-[12px] font-medium text-[var(--ps-cyan-text)] flex items-center gap-2">
             <span className="w-5 h-px bg-[var(--ps-cyan)] inline-block" /> Teacher messaging
           </p>
           <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight mt-3">
@@ -118,7 +118,7 @@ export default function ParentCommunications() {
           <p className="text-muted-foreground mt-2 text-[15px]">Message teachers and view correspondence.</p>
         </div>
         <Button onClick={() => setShowCompose(true)}
-          className="rounded-full h-11 px-5 gap-2 font-bold border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] hover:opacity-90 text-[var(--ps-cyan-ink)] shrink-0"
+          className="rounded-full h-11 px-5 gap-2 font-semibold border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] hover:opacity-90 text-[var(--ps-cyan-ink)] shrink-0"
         >
           <Plus className="w-4 h-4" /> New Message
         </Button>
@@ -169,7 +169,7 @@ export default function ParentCommunications() {
             </div>
             <div className="flex gap-3">
               <Button variant="outline" className="flex-1 rounded-full h-11 font-semibold" onClick={() => { if (confirmIfDirty(composeDirty)) closeCompose(); }}>Cancel</Button>
-              <Button className="flex-1 rounded-full h-11 font-bold border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] text-[var(--ps-cyan-ink)] gap-2" onClick={handleSend} disabled={sending}>
+              <Button className="flex-1 rounded-full h-11 font-semibold border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] text-[var(--ps-cyan-ink)] gap-2" onClick={handleSend} disabled={sending}>
                 <Send className="w-4 h-4" />{sending ? 'Sending…' : 'Send Message'}
               </Button>
             </div>
@@ -183,7 +183,7 @@ export default function ParentCommunications() {
           <button key={t} onClick={() => setTab(t)}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors capitalize ${tab === t ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
           >
-            {t === 'inbox' ? <><Inbox className="w-3.5 h-3.5" />Inbox {inbox.length > 0 && <span className="bg-[var(--ps-cyan-soft)] text-[var(--ps-cyan-text)] text-[10px] font-bold px-2 py-0.5 rounded-full">{inbox.length}</span>}</> : <><Send className="w-3.5 h-3.5" />Sent</>}
+            {t === 'inbox' ? <><Inbox className="w-3.5 h-3.5" />Inbox {inbox.length > 0 && <span className="bg-[var(--ps-cyan-soft)] text-[var(--ps-cyan-text)] text-[10px] font-semibold px-2 py-0.5 rounded-full">{inbox.length}</span>}</> : <><Send className="w-3.5 h-3.5" />Sent</>}
           </button>
         ))}
       </div>
@@ -211,13 +211,13 @@ export default function ParentCommunications() {
             >
               <div className="flex items-start gap-4">
                 <Avatar className="w-10 h-10 shrink-0">
-                  <AvatarFallback className="border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] text-[var(--ps-cyan-ink)] font-bold text-sm">
+                  <AvatarFallback className="border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] text-[var(--ps-cyan-ink)] font-semibold text-sm">
                     {(tab === 'inbox' ? teacherName(msg.fromId) : teacherName(msg.toId)).charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="font-bold text-foreground text-sm">{msg.subject}</p>
+                    <p className="font-semibold text-foreground text-sm">{msg.subject}</p>
                     <div className="flex items-center gap-2 shrink-0">
                       {!msg.read && tab === 'inbox' && <Badge className="rounded-full bg-[var(--ps-cyan-soft)] text-[var(--ps-cyan-text)] border border-[var(--ps-cyan-border)]/20 text-[10px] px-2">New</Badge>}
                       <span className="text-xs text-muted-foreground">{formatTime(msg.sentAt)}</span>

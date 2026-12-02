@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { flowCopy } from '@/lib/flow/copy';
 import { flowIndex, flowStepOpen, type FlowStep } from '@/lib/flow/steps';
 
-const future = 'text-sm font-semibold text-[#11131b]/45 dark:text-[#eaf6ff]/45';
-const done = 'text-sm font-semibold text-[#096ab7] underline-offset-4 hover:underline dark:text-[#d9efff]';
-const current = 'rounded-full bg-[#d9efff] px-3 py-1 text-sm font-semibold text-[#11131b]';
+const future = 'text-sm font-semibold text-foreground/45 dark:text-foreground/45';
+const done = 'text-sm font-semibold text-primary underline-offset-4 hover:underline dark:text-foreground';
+const current = 'rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-foreground';
 
 export function FlowTrail({
   steps,
@@ -38,7 +38,7 @@ export function FlowTrail({
           const mark = dataAttr ? { [dataAttr]: step.id } : {};
           return (
             <li key={step.id} className="flex items-center gap-1">
-              {stepIndex > 0 ? <span aria-hidden className="px-0.5 text-[#096ab7] dark:text-[#d9efff]">→</span> : null}
+              {stepIndex > 0 ? <span aria-hidden className="px-0.5 text-primary dark:text-foreground">→</span> : null}
               {active ? (
                 <span data-flow-step={step.id} aria-current="step" className={current} {...mark}>{step.label}</span>
               ) : href ? (

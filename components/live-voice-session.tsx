@@ -301,7 +301,7 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
     : 'Starting…';
 
   return (
-    <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#121E22]/95 backdrop-blur-md px-6">
+    <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-card/95 backdrop-blur-md px-6">
       {/* Orb */}
       <div className="relative mb-8">
         {/* Reactive rings — expand with mic level while listening */}
@@ -402,7 +402,7 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
         </button>
         <button
           onClick={() => { activeRef.current = false; abortRef.current?.abort(); speakerRef.current?.stop(); onClose(); }}
-          className="w-14 h-14 rounded-full bg-[#096ab7] text-white flex items-center justify-center hover:scale-105 transition-transform"
+          className="w-14 h-14 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:scale-105 transition-transform"
           title="End voice call"
         >
           <PhoneOff className="w-6 h-6" />

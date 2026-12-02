@@ -20,7 +20,7 @@ export default function StudioTeachersPage() {
           if (!teachers.length) return null;
           return (
             <section key={category}>
-              <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-muted-foreground mb-3">{category}</h2>
+              <h2 className="text-sm font-medium text-muted-foreground mb-3">{category}</h2>
               <ul className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
                 {teachers.map(teacher => (
                   <li key={teacher.id}>

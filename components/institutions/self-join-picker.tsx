@@ -16,7 +16,7 @@ export function SelfJoinPicker({
   showChildren,
   schoolName = '',
   role = 'student',
-  tone = 'inverse',
+  tone = 'default',
   onPath,
   onCountry,
   onState,
@@ -47,10 +47,10 @@ export function SelfJoinPicker({
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => { setHydrated(true); }, []);
   const inverse = tone === 'inverse';
-  const label = inverse ? 'text-white/60 text-xs font-semibold uppercase tracking-wider' : 'text-sm font-medium';
+  const label = inverse ? 'text-white/60 text-xs font-medium' : 'text-[13px] font-medium text-foreground';
   const control = inverse
     ? 'w-full h-12 rounded-2xl bg-white/5 border border-white/10 text-white px-4 text-sm outline-none'
-    : 'w-full h-11 rounded-xl border border-border bg-background px-3 text-sm';
+    : 'w-full h-10 rounded-lg border border-input bg-card px-3 text-sm';
   const states = statesForCountry(country);
   const [query, setQuery] = useState('');
   const [rows, setRows] = useState<PublicInstitution[]>([]);
@@ -128,10 +128,10 @@ export function SelfJoinPicker({
           data-join-path="independent"
           aria-pressed={path === 'independent'}
           onClick={() => { onPath('independent'); onInstitution(''); }}
-          className={`min-h-12 rounded-2xl border px-3 py-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8bc9f5] ${
+          className={`h-10 rounded-lg border px-3 text-[13px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
             path === 'independent'
-              ? 'border-primary bg-primary/15 text-primary'
-              : inverse ? 'border-white/10 bg-white/5 text-white/50' : 'border-border bg-card text-muted-foreground'
+              ? 'border-foreground bg-card text-foreground shadow-[inset_0_0_0_1px_var(--foreground)]'
+              : 'border-input bg-card text-muted-foreground hover:bg-muted hover:text-foreground'
           }`}
         >
           {SIGNUP_SCHOOL.independent}
@@ -141,35 +141,35 @@ export function SelfJoinPicker({
           data-join-path="institution"
           aria-pressed={path === 'institution'}
           onClick={() => onPath('institution')}
-          className={`min-h-12 rounded-2xl border px-3 py-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8bc9f5] ${
+          className={`h-10 rounded-lg border px-3 text-[13px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
             path === 'institution'
-              ? 'border-primary bg-primary/15 text-primary'
-              : inverse ? 'border-white/10 bg-white/5 text-white/50' : 'border-border bg-card text-muted-foreground'
+              ? 'border-foreground bg-card text-foreground shadow-[inset_0_0_0_1px_var(--foreground)]'
+              : 'border-input bg-card text-muted-foreground hover:bg-muted hover:text-foreground'
           }`}
         >
           {SIGNUP_SCHOOL.school}
         </button>
       </div>
       {path === 'independent' && (
-        <p className={inverse ? 'text-xs text-white/45' : 'text-sm text-muted-foreground'}>{SIGNUP_SCHOOL.independentNote}</p>
+        <p className={'text-[13px] text-muted-foreground'}>{SIGNUP_SCHOOL.independentNote}</p>
       )}
       {path === 'institution' && (
         <div className="space-y-3">
-          <p className={inverse ? 'text-xs leading-relaxed text-[#eaf6ff]' : 'text-sm text-[#096ab7]'}>
+          <p className={'text-[13px] leading-relaxed text-muted-foreground'}>
             {role === 'teacher' ? SIGNUP_SCHOOL.teacherStaff : role === 'parent' ? SIGNUP_SCHOOL.parentNote : SIGNUP_SCHOOL.studentNote}
           </p>
           <CountrySelect tone={tone} label={SIGNUP_SCHOOL.country} value={country} onChange={onCountry} />
           <label className="block space-y-1.5">
             <span className={label}>{SIGNUP_SCHOOL.state}</span>
-            <select className={`${control} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#096ab7]`} value={state} onChange={(event) => onState(event.target.value)} aria-label={SIGNUP_SCHOOL.state}>
-              <option value="" className="bg-[#0B0F1A]">{SIGNUP_SCHOOL.stateEmpty}</option>
-              {states.map((item) => <option key={item} value={item} className="bg-[#0B0F1A]">{item}</option>)}
+            <select className={`${control} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`} value={state} onChange={(event) => onState(event.target.value)} aria-label={SIGNUP_SCHOOL.state}>
+              <option value="" className="bg-background">{SIGNUP_SCHOOL.stateEmpty}</option>
+              {states.map((item) => <option key={item} value={item} className="bg-background">{item}</option>)}
             </select>
           </label>
           <label className="block space-y-1.5">
             <span className={label}>{SIGNUP_SCHOOL.search}</span>
             <input
-              className={`${control} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#096ab7]`}
+              className={`${control} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={SIGNUP_SCHOOL.searchPlaceholder}
@@ -184,7 +184,7 @@ export function SelfJoinPicker({
               data-school-id=""
               aria-pressed={!institutionId}
               onClick={() => onInstitution('')}
-              className={`flex min-h-11 w-full items-center rounded-2xl border px-3 text-left text-sm ${!institutionId ? 'border-[#d9efff] text-[#d9efff]' : 'border-white/10 text-white/70'}`}
+              className={`flex min-h-11 w-full items-center rounded-lg border px-3 text-left text-[13px] ${!institutionId ? 'border-foreground text-foreground' : 'border-border text-muted-foreground hover:bg-muted'}`}
             >
               {SIGNUP_SCHOOL.notListed}
             </button>
@@ -195,12 +195,12 @@ export function SelfJoinPicker({
                 data-school-id={item.id}
                 aria-pressed={institutionId === item.id}
                 onClick={() => onInstitution(item.id)}
-                className={`flex min-h-11 w-full items-center gap-3 rounded-2xl border px-3 text-left text-sm ${institutionId === item.id ? 'border-[#d9efff] text-white' : 'border-white/10 text-white/80'}`}
+                className={`flex min-h-11 w-full items-center gap-3 rounded-lg border px-3 text-left text-[13px] ${institutionId === item.id ? 'border-foreground text-foreground' : 'border-border text-foreground hover:bg-muted'}`}
               >
                 {item.logo ? <img src={item.logo} alt="" className="h-8 w-8 rounded-lg object-cover" /> : null}
                 <span>
-                  <span className="block font-semibold">{item.displayName}</span>
-                  <span className="block text-xs text-white/50">{[item.city, item.state].filter(Boolean).join(', ')}</span>
+                  <span className="block font-medium">{item.displayName}</span>
+                  <span className="block text-xs text-muted-foreground">{[item.city, item.state].filter(Boolean).join(', ')}</span>
                 </span>
               </button>
             ))}
@@ -212,14 +212,14 @@ export function SelfJoinPicker({
               <label className="block space-y-1.5">
                 <span className={label}>{SIGNUP_SCHOOL.schoolName}</span>
                 <input
-                  className={`${control} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#096ab7]`}
+                  className={`${control} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
                   value={schoolName}
                   onChange={(event) => onSchoolName?.(event.target.value)}
                   aria-label={SIGNUP_SCHOOL.schoolName}
                   autoComplete="organization"
                   maxLength={80}
                 />
-                <span className={inverse ? 'block text-xs leading-relaxed text-[#d9efff]' : 'block text-xs leading-relaxed text-[#096ab7]'}>{SIGNUP_SCHOOL.schoolNameHint}</span>
+                <span className={inverse ? 'block text-xs leading-relaxed text-[#d9efff]' : 'block text-xs leading-relaxed text-primary'}>{SIGNUP_SCHOOL.schoolNameHint}</span>
               </label>
               <label className="block space-y-1.5">
                 <span className={label}>{SIGNUP_SCHOOL.inviteEmail}</span>
@@ -232,7 +232,7 @@ export function SelfJoinPicker({
                   autoComplete="email"
                 />
               </label>
-              <button type="button" data-invite-school="1" onClick={() => void sendInvite()} className="inline-flex h-11 items-center rounded-2xl bg-[#d9efff] px-4 text-sm font-semibold text-[#11131b]">
+              <button type="button" data-invite-school="1" onClick={() => void sendInvite()} className="inline-flex h-11 items-center rounded-2xl bg-secondary px-4 text-sm font-semibold text-foreground">
                 {SIGNUP_SCHOOL.inviteSchool}
               </button>
               {inviteNote ? <p className="text-xs text-[#d9efff]">{inviteNote}</p> : null}
@@ -241,14 +241,14 @@ export function SelfJoinPicker({
           {chosen ? <p className="text-sm text-[#d9efff]">{SIGNUP_SCHOOL.joining} {chosen.displayName}.</p> : null}
           <label className="block space-y-1.5">
             <span className={label}>{SIGNUP_SCHOOL.code}</span>
-            <input className={`${control} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8bc9f5]`} value={inviteCode} onChange={(event) => onInviteCode(event.target.value.toUpperCase())} aria-label={SIGNUP_SCHOOL.code} autoCapitalize="characters" autoComplete="off" data-invite-code="1" />
+            <input className={`${control} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`} value={inviteCode} onChange={(event) => onInviteCode(event.target.value.toUpperCase())} aria-label={SIGNUP_SCHOOL.code} autoCapitalize="characters" autoComplete="off" data-invite-code="1" />
           </label>
         </div>
       )}
       {showChildren && (
         <label className="block space-y-1.5">
           <span className={label}>{SIGNUP_SCHOOL.parentNote}</span>
-          <input className={`${control} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8bc9f5]`} value={childEmails} onChange={(event) => onChildEmails(event.target.value)} aria-label={SIGNUP_SCHOOL.parentNote} autoComplete="email" inputMode="email" />
+          <input className={`${control} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`} value={childEmails} onChange={(event) => onChildEmails(event.target.value)} aria-label={SIGNUP_SCHOOL.parentNote} autoComplete="email" inputMode="email" />
         </label>
       )}
     </div>

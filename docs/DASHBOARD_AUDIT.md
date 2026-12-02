@@ -114,6 +114,15 @@ Firestore rules already allow extra fields on announcements, support tickets, an
 - **Decision:** Keep the hub. Full-page layout lives under /dashboard/studio.
 - **Owner keys:** OPENROUTER_API_KEY for live replies.
 
+### AI Studio
+
+- **Route:** `/dashboard/studio/tools`
+- **Audience:** everyone
+- **Purpose:** Every AI tool a role may open, grouped by job, with one box to ask ET AI. Opens outside the dashboard frame.
+- **Overlaps:** The dashboard sidebar no longer lists AI tools; this page and the header link replace it.
+- **Decision:** Keep. AI tools live in their own workspace, not in the dashboard.
+- **Owner keys:** None.
+
 ### ET AI
 
 - **Route:** `/dashboard/studio/et`

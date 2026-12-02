@@ -138,7 +138,7 @@ export default function StudentAssignmentsPage() {
         <AlertTriangle className="w-8 h-8 mx-auto mb-3 text-[var(--ps-tile-ink)]" />
         <p className="font-heading text-xl text-foreground mb-2">Couldn&apos;t load this page.</p>
         <p className="text-sm text-muted-foreground mb-6 break-words">{error}</p>
-        <Button onClick={load} className="rounded-full h-11 px-6 font-bold">Retry</Button>
+        <Button onClick={load} className="rounded-full h-11 px-6 font-semibold">Retry</Button>
       </div>
     </div>
   );
@@ -150,7 +150,7 @@ export default function StudentAssignmentsPage() {
     <div className="max-w-6xl mx-auto px-0 sm:px-2 pb-12 space-y-10">
       {/* Header */}
       <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0}>
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Coursework</p>
+        <p className="text-[12px] font-medium text-primary">Coursework</p>
         <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight mt-1.5">
           <span className="gradient-text italic">Assignments</span>
         </h1>
@@ -177,7 +177,7 @@ export default function StudentAssignmentsPage() {
       {pending.length > 0 && (
         <section className="space-y-5">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">To Do</p>
+            <p className="text-[12px] font-medium text-primary">To Do</p>
             <h2 className="font-heading text-3xl text-foreground mt-1.5">
               Pending ({pending.length})
             </h2>
@@ -247,7 +247,7 @@ export default function StudentAssignmentsPage() {
                   <Button
                     onClick={() => handleSubmit(item.assignment)}
                     disabled={submitting === item.assignment.id}
-                    className="rounded-full h-11 px-5 font-bold bg-primary text-primary-foreground gap-2"
+                    className="rounded-full h-11 px-5 font-semibold bg-primary text-primary-foreground gap-2"
                   >
                     {submitting === item.assignment.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                     Submit Assignment
@@ -263,7 +263,7 @@ export default function StudentAssignmentsPage() {
       {done.length > 0 && (
         <section className="space-y-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Completed</p>
+            <p className="text-[12px] font-medium text-primary">Completed</p>
             <h2 className="font-heading text-3xl text-foreground mt-1.5">
               Submitted ({done.length})
             </h2>

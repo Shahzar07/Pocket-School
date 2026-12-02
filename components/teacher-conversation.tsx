@@ -508,7 +508,7 @@ export function TeacherConversation({
   if (!teacher) return null;
   if (requireAuth && (loading || !user)) {
     return (
-      <div className="h-full min-h-[240px] grid place-items-center bg-[#121E22] text-white">
+      <div className="h-full min-h-[240px] grid place-items-center bg-card text-white">
         <Loader2 className="w-6 h-6 animate-spin" />
       </div>
     );
@@ -525,17 +525,17 @@ export function TeacherConversation({
   };
 
   return (
-    <div className={`${frame} overflow-hidden flex flex-col ${lightChat ? 'bg-[#F7FBFC] text-[#11131b]' : 'bg-[#121E22] text-white'}`} data-teacher-theme={lightChat ? 'light' : 'dark'} dir={textDirection(lang)}>
+    <div className={`${frame} overflow-hidden flex flex-col ${lightChat ? 'bg-muted text-foreground' : 'bg-card text-white'}`} data-teacher-theme={lightChat ? 'light' : 'dark'} dir={textDirection(lang)}>
       <AnimatePresence>
         {livePrompt && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-50 bg-black/70 grid place-items-center p-4" onClick={() => setLivePrompt(false)}>
             <div onClick={event => event.stopPropagation()} className="bg-[#15161c] border border-white/10 rounded-3xl p-7 max-w-sm w-full text-center">
               <Phone className="w-6 h-6 mx-auto mb-3" />
-              <h3 className="font-bold text-lg">{liveAddon?.name ?? 'ET AI Live'}</h3>
+              <h3 className="font-semibold text-lg">{liveAddon?.name ?? 'ET AI Live'}</h3>
               <p className="text-white/60 text-sm mt-2">{liveAddon?.blurb ?? 'Live voice and video with your teacher are part of ET AI Live.'}</p>
               <p className="text-2xl font-semibold mt-4">{liveQuote ? formatMoney(liveQuote.amount, liveQuote.currency) : ''}<span className="text-sm font-medium text-white/50">/month</span></p>
               <p className="text-white/40 text-[11px] mt-1">Text, voice notes, and photos stay available. Live voice and video need ET AI Live.</p>
-              <Link href="/pricing#addons" className="mt-5 block w-full h-11 rounded-full font-bold text-black grid place-items-center" style={{ background: accent }}>See ET AI Live</Link>
+              <Link href="/pricing#addons" className="mt-5 block w-full h-11 rounded-full font-semibold text-black grid place-items-center" style={{ background: accent }}>See ET AI Live</Link>
               <button type="button" onClick={() => setLivePrompt(false)} className="mt-3 text-white/50 text-xs font-semibold">Keep chatting</button>
             </div>
           </motion.div>
@@ -547,14 +547,14 @@ export function TeacherConversation({
         )}
       </AnimatePresence>
 
-      <header className="min-h-12 px-2 py-1 flex flex-wrap items-center justify-between gap-1 border-b border-white/10 shrink-0 bg-[#121E22]">
+      <header className="min-h-12 px-2 py-1 flex flex-wrap items-center justify-between gap-1 border-b border-white/10 shrink-0 bg-card">
         {variant === 'dock' ? <span className="text-sm font-semibold">{teacher.name}</span> : (
           <Link href={backHref} className="min-h-11 px-2 inline-flex items-center gap-2 text-sm font-semibold text-white/60 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white rounded-full">
             <Image src={teacher.avatarUrl} alt={portraitAlt(teacher.name)} width={32} height={32} className="h-8 w-8 rounded-full object-cover" />
             <ArrowLeft className="w-4 h-4" /><span className="hidden sm:inline">AI Teachers</span>
           </Link>
         )}
-        <span className="text-[11px] font-bold tracking-widest uppercase truncate max-w-[40vw]">Live · {teacher.name}</span>
+        <span className="text-[12px] font-medium truncate max-w-[40vw]">Live · {teacher.name}</span>
         <div className="flex items-center gap-1 flex-wrap justify-end">
           <div className="relative">
             <button type="button" onClick={() => setLangOpen(open => !open)} className="text-white/70 min-w-11 min-h-11 grid place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="Content language" aria-expanded={langOpen} aria-haspopup="listbox"><Globe className="w-4 h-4" /></button>
@@ -569,10 +569,10 @@ export function TeacherConversation({
               </div>
             )}
           </div>
-          <button type="button" onClick={() => openLive(false)} className="min-h-11 min-w-11 text-xs font-bold px-2 rounded-full text-black inline-flex items-center justify-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" style={{ background: accent }} aria-label="Live voice">
+          <button type="button" onClick={() => openLive(false)} className="min-h-11 min-w-11 text-xs font-semibold px-2 rounded-full text-black inline-flex items-center justify-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" style={{ background: accent }} aria-label="Live voice">
             <Phone className="w-4 h-4" />{!liveUnlocked && <Lock className="w-3 h-3" aria-hidden />}
           </button>
-          <button type="button" onClick={() => openLive(true)} className="min-h-11 min-w-11 text-xs font-bold px-2 rounded-full border border-white/15 inline-flex items-center justify-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="Video session">
+          <button type="button" onClick={() => openLive(true)} className="min-h-11 min-w-11 text-xs font-semibold px-2 rounded-full border border-white/15 inline-flex items-center justify-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="Video session">
             <Video className="w-4 h-4" />{!liveUnlocked && <Lock className="w-3 h-3" aria-hidden />}
           </button>
           <button type="button" onClick={newSession} className="min-w-11 min-h-11 grid place-items-center text-white/70 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="New session"><RotateCcw className="w-4 h-4" /></button>
@@ -627,7 +627,7 @@ export function TeacherConversation({
                   ? <TeacherBubble teacher={teacher} text={message.text} lang={lang} accent={accent} onPlay={() => playReply(message.text)} />
                   : (
                     <div className="max-w-[85%] rounded-2xl bg-white/10 px-3 py-2 text-sm">
-                      {message.voice && <p className="text-[10px] uppercase tracking-wider text-white/50 mb-1">Voice note</p>}
+                      {message.voice && <p className="text-[12px] text-white/50 mb-1">Voice note</p>}
                       {message.image && <img src={message.image} alt="Uploaded" className="max-h-40 rounded-lg mb-2" />}
                       <p className="whitespace-pre-wrap">{message.text}</p>
                     </div>
@@ -649,7 +649,7 @@ export function TeacherConversation({
             )}
             {tab === 'transcript' && (
               <div>
-                <button type="button" onClick={downloadTranscript} className="text-xs font-bold mb-3 underline">Download transcript</button>
+                <button type="button" onClick={downloadTranscript} className="text-xs font-semibold mb-3 underline">Download transcript</button>
                 <pre className="whitespace-pre-wrap text-sm text-white/80 font-sans">{transcriptText(teacher.name, messages) || 'The transcript appears as you talk.'}</pre>
               </div>
             )}
@@ -695,7 +695,7 @@ export function TeacherConversation({
               <button type="button" onClick={() => fileRef.current?.click()} className="w-11 h-11 rounded-full border border-white/15 grid place-items-center shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="Attach a photo"><Camera className="w-4 h-4" /></button>
               <input ref={fileRef} type="file" accept="image/*" className="hidden" aria-label="Photo upload" data-photo-file="1" onChange={event => { onPhoto(event.target.files?.[0]); event.target.value = ''; }} />
               <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" aria-label="Camera photo" data-camera-file="1" onChange={event => { onPhoto(event.target.files?.[0]); event.target.value = ''; }} />
-              <button type="button" data-mic="1" onClick={() => void startRecording()} aria-pressed={recording} className={`w-11 h-11 rounded-full grid place-items-center shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${recording ? 'bg-[#096ab7]' : 'border border-white/15'}`} aria-label={recording ? 'Stop and send voice note' : 'Record a voice note'}>
+              <button type="button" data-mic="1" onClick={() => void startRecording()} aria-pressed={recording} className={`w-11 h-11 rounded-full grid place-items-center shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${recording ? 'bg-primary' : 'border border-white/15'}`} aria-label={recording ? 'Stop and send voice note' : 'Record a voice note'}>
                 {recording ? <PhoneOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
               </button>
               <label htmlFor={`teacher-reply-${teacher.id}`} className="text-[11px] text-white/60 self-center shrink-0">

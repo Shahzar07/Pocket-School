@@ -38,7 +38,7 @@ export function CredentialPanel({ id }: { id: string }) {
   }, [id]);
 
   if (missing) {
-    return <p className="text-sm text-center text-[#526066]">The signed credential is published when the server account is configured.</p>;
+    return <p className="text-sm text-center text-muted-foreground">The signed credential is published when the server account is configured.</p>;
   }
   if (!view) return <div className="h-24 rounded-3xl bg-white/70 animate-pulse" />;
 
@@ -48,9 +48,9 @@ export function CredentialPanel({ id }: { id: string }) {
   };
 
   return (
-    <section className="rounded-3xl border border-[#DADCE0] bg-white p-5 space-y-3">
-      <h2 className="font-heading text-2xl text-[#1c2b30]">Open Badge</h2>
-      <p className="text-sm text-[#526066]">
+    <section className="rounded-3xl border border-border bg-white p-5 space-y-3">
+      <h2 className="font-heading text-2xl text-foreground">Open Badge</h2>
+      <p className="text-sm text-muted-foreground">
         Signature {view.signature}. Standing {view.standing}.
         {view.expiresAt ? ` Expires ${new Date(view.expiresAt).toLocaleDateString('en-GB')}.` : ' No expiry date.'}
         {view.reason ? ` ${view.reason}` : ''}

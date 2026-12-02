@@ -49,7 +49,7 @@ export default function BecomeInstructorPage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-6 pb-12" data-become-flow>
-      <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Teaching</p>
+      <p className="text-[12px] font-medium text-muted-foreground">Teaching</p>
       <h1 className="font-heading text-4xl text-foreground">Become an instructor</h1>
       <p className="text-sm leading-relaxed text-muted-foreground">
         This adds teaching to the same login. Your courses, progress, certificates, and Sparks stay in Learning.

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion } from 'motion/react';
 import { useAuthSTORE } from '@/hooks/use-auth';
 import { getTeacherCourses, getSubmissionsForTeacher, listAcademyClasses, listInstructorActivity, Course, Submission, CourseQuestion, CourseReview, type AcademyClass } from '@/lib/db';
 import { instructorSnapshot } from '@/lib/course-builder';
@@ -11,31 +10,12 @@ import { Button } from '@/components/ui/button';
 import { BookOpen, ClipboardList, ArrowRight, ArrowUpRight, Upload, BarChart3, CheckCircle2, Sparkles, GraduationCap, Star, MessageSquare, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import {
-  DashPage, DashHeader, Panel, PanelHeader, StatCard, ListRow, Initials, EmptyState,
+  DashPage, Panel, PanelHeader, StatCard, ListRow, Initials, EmptyState,
 } from '@/components/dash-ui';
 import { DashboardHome } from '@/components/dashboard';
 import { SeeMore } from '@/components/shell/see-more';
 import { ClassBoardControls } from '@/components/gamification/class-boards';
 import { SafeLineBanner } from '@/components/safety/safeline-banner';
-
-const fadeUp: Record<string, any> = {
-  hidden: { opacity: 0, y: 20 },
-  visible: (i = 0) => ({ opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.21, 0.6, 0.35, 1], delay: i * 0.08 } }),
-};
-
-const COURSE_GRADIENTS = [
-  'from-success to-teal-600',
-  'from-primary to-primary',
-  'from-[var(--ps-cyan)] to-[var(--ps-cyan-border)]',
-  'from-[#1E6A83] to-[#3FE0D0]',
-];
-
-function greeting() {
-  const h = new Date().getHours();
-  if (h < 12) return 'Good morning';
-  if (h < 17) return 'Good afternoon';
-  return 'Good evening';
-}
 
 export default function TeacherDashboard() {
   const router = useRouter();
@@ -79,17 +59,6 @@ export default function TeacherDashboard() {
   const firstName = profile?.name?.split(' ')[0] ?? 'Teacher';
   const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
-  if (loadError) return (
-    <div className="max-w-6xl mx-auto px-0 sm:px-2 pb-12">
-      <div className="bg-card border border-border rounded-3xl p-10 text-center space-y-4 card-glow">
-        <BookOpen className="w-10 h-10 mx-auto text-[var(--ps-cyan-text)]" />
-        <p className="font-heading text-2xl text-foreground">Couldn&apos;t load your dashboard</p>
-        <p className="text-sm text-muted-foreground">Something went wrong while fetching your data. Please try again.</p>
-        <Button variant="outline" className="rounded-full h-11 px-5 font-semibold" onClick={load}>Retry</Button>
-      </div>
-    </div>
-  );
-
   if (loading) return (
     <DashPage>
       <DashboardHome role="teacher" name={firstName} loading />
@@ -113,21 +82,12 @@ export default function TeacherDashboard() {
           { id: 'returned', label: 'Marked', value: String(Math.max(submissions.length - ungraded.length, 0)), hint: 'Returned' },
         ]}
       />
-      <DashHeader
-        eyebrow={`${greeting()} · ${today}`}
-        title="Your classroom,"
-        accent={firstName}
-        description="Classes you teach. Your own courses, certificates, and Sparks stay in Learning."
-        actions={
-          <Button
-            onClick={() => router.push(ungraded.length ? '/dashboard/teacher/gradebook' : '/dashboard/teacher/courses/build')}
-            className="h-10 px-4 rounded-xl font-semibold text-[13px] gap-2"
-          >
-            <ClipboardList className="w-3.5 h-3.5" />
-            {ungraded.length ? `Mark ${ungraded.length} waiting` : 'Open course studio'}
-          </Button>
-        }
-      />
+      {loadError ? (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-[13px]">
+          <span className="text-muted-foreground">Your courses and marking did not load.</span>
+          <button type="button" onClick={load} className="font-medium text-primary hover:underline">Try again</button>
+        </div>
+      ) : null}
 
       {profile?.institutionId ? (
         <Panel>
@@ -144,37 +104,18 @@ export default function TeacherDashboard() {
             : 'Nothing is waiting to mark. Open the course studio when you want to add a lesson.'}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button variant="ghost" onClick={() => router.push('/dashboard/teacher/upload')} className="h-9 px-3 text-[13px] font-semibold gap-2">
+          <Button onClick={() => router.push(ungraded.length ? '/dashboard/teacher/gradebook' : '/dashboard/teacher/courses/build')} className="h-9 gap-1.5 px-3 text-[13px]">
+            <ClipboardList className="h-4 w-4" strokeWidth={1.75} />
+            {ungraded.length ? `Mark ${ungraded.length} waiting` : 'Open course studio'}
+          </Button>
+          <Button variant="outline" onClick={() => router.push('/dashboard/teacher/upload')} className="h-9 px-3 text-[13px] font-semibold gap-2">
             <Upload className="w-3.5 h-3.5" /> New lesson
           </Button>
-          <Button variant="ghost" onClick={() => router.push('/dashboard/teacher/courses')} className="h-9 px-3 text-[13px] font-semibold gap-2">
+          <Button variant="outline" onClick={() => router.push('/dashboard/teacher/courses')} className="h-9 px-3 text-[13px] font-semibold gap-2">
             <BookOpen className="w-3.5 h-3.5" /> Your courses
           </Button>
         </div>
       </Panel>
-
-      {/* ── Stat row ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          index={0} icon={BookOpen} label="Your courses" value={courses.length} tone="teal"
-          badge={published.length ? `${published.length} live` : undefined}
-          href="/dashboard/teacher/courses" hrefLabel="Manage courses"
-        />
-        <StatCard
-          index={1} icon={ClipboardList} label="Awaiting marking" value={ungraded.length} tone="cyan"
-          href="/dashboard/teacher/gradebook" hrefLabel="Open gradebook"
-          trend={ungraded.length > 0 ? { direction: 'down', label: 'Needs a mark' } : { direction: 'up', label: 'All marked' }}
-        />
-        <StatCard
-          index={2} icon={CheckCircle2} label="Marked" value={submissions.length - ungraded.length} tone="emerald"
-          href="/dashboard/teacher/report-cards" hrefLabel="Report cards"
-          trend={(submissions.length - ungraded.length) > 0 ? { direction: 'up', label: 'Returned' } : { direction: 'flat', label: 'None yet' }}
-        />
-        <StatCard
-          index={3} icon={GraduationCap} label="Published" value={published.length} tone="sky"
-          href="/dashboard/teacher/analytics" hrefLabel="Analytics"
-        />
-      </div>
 
       <SeeMore label="Enrolments, reviews, and questions">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -285,7 +226,7 @@ export default function TeacherDashboard() {
                     title={c.title}
                     subtitle={c.subject ?? 'Course'}
                     trailing={
-                      <span className={`text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full ${
+                      <span className={`text-[11px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full ${
                         c.status === 'published'
                           ? 'bg-secondary text-secondary-foreground'
                           : 'bg-muted text-muted-foreground'

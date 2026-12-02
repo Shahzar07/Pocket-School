@@ -445,7 +445,7 @@ export default function UploadPage() {
     <div className="max-w-6xl mx-auto px-0 sm:px-2 pb-12 space-y-10">
       {/* Page header */}
       <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0}>
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-success">
+        <p className="text-[12px] font-medium text-success">
           LESSON STUDIO
         </p>
         <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight mt-1">
@@ -468,7 +468,7 @@ export default function UploadPage() {
 
       {/* ── How it works guide ── */}
       <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={1}
-        className="bg-gradient-to-br from-success to-teal-50 dark:from-success/30 dark:to-teal-950/30 border border-success/60 rounded-3xl overflow-hidden"
+        className="bg-[var(--ps-good)] border border-success/60 rounded-3xl overflow-hidden"
       >
         <button onClick={() => setGuideOpen(o => !o)} className="w-full flex items-center justify-between p-5 text-left">
           <div className="flex items-center gap-3">
@@ -476,7 +476,7 @@ export default function UploadPage() {
               <Lightbulb className="w-4.5 h-4.5 text-white" />
             </div>
             <div>
-              <p className="font-bold text-foreground text-sm">How to create a great lesson</p>
+              <p className="font-semibold text-foreground text-sm">How to create a great lesson</p>
               <p className="text-xs text-muted-foreground">A 60-second guide — what to write and what the AI does with it</p>
             </div>
           </div>
@@ -494,8 +494,8 @@ export default function UploadPage() {
                 ].map(s => (
                   <div key={s.n} className="bg-card/70 rounded-2xl border border-border/60 p-4">
                     <div className="flex items-center gap-2 mb-1.5">
-                      <span className="w-5 h-5 rounded-full bg-success text-white text-[10px] font-black flex items-center justify-center">{s.n}</span>
-                      <p className="text-sm font-bold text-foreground">{s.title}</p>
+                      <span className="w-5 h-5 rounded-full bg-success text-white text-[10px] font-semibold flex items-center justify-center">{s.n}</span>
+                      <p className="text-sm font-semibold text-foreground">{s.title}</p>
                     </div>
                     <p className="text-xs text-muted-foreground leading-relaxed">{s.desc}</p>
                   </div>
@@ -512,11 +512,11 @@ export default function UploadPage() {
         className="bg-card border border-border rounded-3xl p-5 sm:p-6 space-y-5 card-glow"
       >
         <div className="flex items-center gap-3">
-          <span className={`w-7 h-7 rounded-full text-xs font-black flex items-center justify-center shrink-0 ${step1Done ? 'bg-success text-white' : 'bg-muted text-muted-foreground border border-border'}`}>
+          <span className={`w-7 h-7 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 ${step1Done ? 'bg-success text-white' : 'bg-muted text-muted-foreground border border-border'}`}>
             {step1Done ? <CheckCircle2 className="w-4 h-4" /> : '1'}
           </span>
           <div>
-            <h2 className="font-bold text-foreground text-sm">Where does this lesson live?</h2>
+            <h2 className="font-semibold text-foreground text-sm">Where does this lesson live?</h2>
             <p className="text-xs text-muted-foreground">Choose an existing course & subject, or create new ones — students browse lessons inside their course.</p>
           </div>
         </div>
@@ -584,11 +584,11 @@ export default function UploadPage() {
         className="bg-card border border-border rounded-3xl p-5 sm:p-6 card-glow"
       >
         <div className="flex items-center gap-3 mb-5">
-          <span className={`w-7 h-7 rounded-full text-xs font-black flex items-center justify-center shrink-0 ${step2Done ? 'bg-success text-white' : 'bg-muted text-muted-foreground border border-border'}`}>
+          <span className={`w-7 h-7 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 ${step2Done ? 'bg-success text-white' : 'bg-muted text-muted-foreground border border-border'}`}>
             {step2Done ? <CheckCircle2 className="w-4 h-4" /> : '2'}
           </span>
           <div>
-            <h2 className="font-bold text-foreground text-sm">Write your lesson</h2>
+            <h2 className="font-semibold text-foreground text-sm">Write your lesson</h2>
             <p className="text-xs text-muted-foreground">The AI transforms what you write — the checklist shows what a strong lesson needs.</p>
           </div>
         </div>
@@ -658,7 +658,7 @@ export default function UploadPage() {
           {/* Live quality checklist */}
           <aside className="rounded-2xl border border-border bg-muted/30 p-4 space-y-4 h-fit">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-foreground mb-2">A lesson must have</p>
+              <p className="text-[12px] font-medium text-foreground mb-2">A lesson must have</p>
               <ul className="space-y-2">
                 {requiredChecks.map(c => (
                   <li key={c.label} className="flex items-start gap-2">
@@ -674,7 +674,7 @@ export default function UploadPage() {
               </ul>
             </div>
             <div className="pt-3 border-t border-border/60">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-2">Strongly recommended</p>
+              <p className="text-[12px] font-medium text-muted-foreground mb-2">Strongly recommended</p>
               <ul className="space-y-2">
                 {recommendedChecks.map(c => (
                   <li key={c.label} className="flex items-start gap-2">
@@ -700,17 +700,17 @@ export default function UploadPage() {
 
         {/* ── Step 3: Generate ── */}
         <div className="mt-5 pt-5 border-t border-border flex flex-col sm:flex-row items-start sm:items-center gap-3">
-          <span className={`w-7 h-7 rounded-full text-xs font-black flex items-center justify-center shrink-0 ${step3Done ? 'bg-success text-white' : 'bg-muted text-muted-foreground border border-border'}`}>
+          <span className={`w-7 h-7 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 ${step3Done ? 'bg-success text-white' : 'bg-muted text-muted-foreground border border-border'}`}>
             {step3Done ? <CheckCircle2 className="w-4 h-4" /> : '3'}
           </span>
           <div className="flex-1">
-            <p className="font-bold text-foreground text-sm">Generate the study formats</p>
+            <p className="font-semibold text-foreground text-sm">Generate the study formats</p>
             <p className="text-xs text-muted-foreground">{requiredMet ? 'Ready — this takes about a minute.' : 'Complete the required items above to enable generation.'}</p>
           </div>
           <Button
             onClick={handleGenerate}
             disabled={generating || !requiredMet}
-            className="rounded-full h-11 px-6 font-bold bg-gradient-to-r from-success to-teal-600 text-white hover:shadow-lg hover:shadow-emerald-600/25 transition-all gap-2 w-full sm:w-auto"
+            className="rounded-full h-11 px-6 font-semibold bg-[var(--ps-good)] text-white hover:shadow-lg hover:shadow-emerald-600/25 transition-all gap-2 w-full sm:w-auto"
           >
             <Sparkles className="w-4 h-4" />
             {generating ? `Generating... (${totalDone}/${totalFormats})` : `Generate All ${totalFormats} Formats`}
@@ -727,7 +727,7 @@ export default function UploadPage() {
           custom={2}
           className="bg-card border border-border rounded-3xl p-5 sm:p-6 card-glow"
         >
-          <h3 className="font-bold text-foreground mb-4">Generation Progress</h3>
+          <h3 className="font-semibold text-foreground mb-4">Generation Progress</h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {FORMATS.map(f => {
               const status = progress[f.id];
@@ -752,10 +752,10 @@ export default function UploadPage() {
       {lessonTitle.trim() && !canPublish && (
         <div className="bg-card border border-border rounded-3xl p-5 flex items-center justify-between gap-4">
           <div>
-            <h3 className="font-bold text-foreground">Keep this as a draft</h3>
+            <h3 className="font-semibold text-foreground">Keep this as a draft</h3>
             <p className="text-sm text-muted-foreground mt-0.5">Leaving this page asks you to confirm if the lesson is unsaved.</p>
           </div>
-          <Button variant="outline" onClick={handleSaveDraft} disabled={savingDraft} className="rounded-full h-11 px-5 font-bold">
+          <Button variant="outline" onClick={handleSaveDraft} disabled={savingDraft} className="rounded-full h-11 px-5 font-semibold">
             {savingDraft ? 'Saving...' : 'Save draft'}
           </Button>
         </div>
@@ -771,9 +771,9 @@ export default function UploadPage() {
           className="bg-card border border-success/20 rounded-3xl p-5 sm:p-6 card-glow flex items-center justify-between gap-4"
         >
           <div className="flex items-center gap-3">
-            <span className="w-7 h-7 rounded-full text-xs font-black flex items-center justify-center shrink-0 bg-success text-white">4</span>
+            <span className="w-7 h-7 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 bg-success text-white">4</span>
             <div>
-              <h3 className="font-bold text-foreground">{totalDone}/{totalFormats} formats ready</h3>
+              <h3 className="font-semibold text-foreground">{totalDone}/{totalFormats} formats ready</h3>
               <p className="text-sm text-muted-foreground mt-0.5">Final step — publish to make this lesson available to every enrolled student.</p>
             </div>
           </div>
@@ -782,14 +782,14 @@ export default function UploadPage() {
               variant="outline"
               onClick={handleSaveDraft}
               disabled={publishing || savingDraft}
-              className="rounded-full h-11 px-5 font-bold"
+              className="rounded-full h-11 px-5 font-semibold"
             >
               {savingDraft ? 'Saving...' : 'Save draft'}
             </Button>
             <Button
               onClick={handlePublish}
               disabled={publishing || savingDraft}
-              className="rounded-full h-11 px-5 font-bold bg-gradient-to-r from-success to-teal-600 text-white hover:shadow-lg hover:shadow-emerald-600/25 transition-all shrink-0 gap-2"
+              className="rounded-full h-11 px-5 font-semibold bg-[var(--ps-good)] text-white hover:shadow-lg hover:shadow-emerald-600/25 transition-all shrink-0 gap-2"
             >
               <BookOpen className="w-4 h-4" />
               {publishing ? 'Publishing...' : 'Publish Lesson'}
@@ -816,7 +816,7 @@ export default function UploadPage() {
                 <CheckCircle2 className="w-4 h-4 text-success" />
               </div>
               <div>
-                <p className="font-bold text-foreground text-sm">Published this session ({sessionLessons.length})</p>
+                <p className="font-semibold text-foreground text-sm">Published this session ({sessionLessons.length})</p>
                 <p className="text-xs text-muted-foreground">Click to {sessionOpen ? 'collapse' : 'expand'}</p>
               </div>
             </div>
@@ -854,10 +854,10 @@ export default function UploadPage() {
         className="bg-card border border-border rounded-3xl p-5 sm:p-6 space-y-5 card-glow"
       >
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-success">
+          <p className="text-[12px] font-medium text-success">
             CURRICULUM
           </p>
-          <h2 className="font-bold text-foreground flex items-center gap-2 mt-1">
+          <h2 className="font-semibold text-foreground flex items-center gap-2 mt-1">
             <FileUp className="w-4 h-4 text-success" /> Submit Curriculum SOW for Review
           </h2>
           <p className="text-muted-foreground text-sm mt-1">
@@ -908,7 +908,7 @@ export default function UploadPage() {
           onClick={handleSowSubmit}
           disabled={sowSubmitting}
           variant="outline"
-          className="w-full rounded-full h-11 px-5 font-bold gap-2"
+          className="w-full rounded-full h-11 px-5 font-semibold gap-2"
         >
           <Upload className="w-4 h-4" />
           {sowSubmitting ? `Uploading... (${sowUploadPct}%)` : 'Submit for Review'}
@@ -921,11 +921,11 @@ export default function UploadPage() {
         className="bg-card border border-[var(--ps-cyan-border)] rounded-3xl p-5 sm:p-6 space-y-4 card-glow"
       >
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#096ab7] to-[#d9efff] flex items-center justify-center shadow-md shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shadow-md shrink-0">
             <HelpCircle className="w-4.5 h-4.5 text-white" />
           </div>
           <div>
-            <h2 className="font-bold text-foreground text-sm">Missing something? Ask the admin team</h2>
+            <h2 className="font-semibold text-foreground text-sm">Missing something? Ask the admin team</h2>
             <p className="text-xs text-muted-foreground">
               Need a subject or level that isn&apos;t listed, curriculum access, a new content format, or anything else to build your lesson? Send a request — it lands in the admin Helpdesk and you&apos;ll get a reply there.
             </p>
@@ -961,7 +961,7 @@ export default function UploadPage() {
           <Button
             onClick={handleAdminRequest}
             disabled={reqSending || !reqMessage.trim()}
-            className="rounded-full h-10 px-5 font-bold gap-2 bg-gradient-to-r from-[#096ab7] to-[#d9efff] text-white hover:shadow-lg hover:shadow-[var(--ps-tile-wash)] transition-all"
+            className="rounded-full h-10 px-5 font-semibold gap-2 bg-primary text-white hover:shadow-lg hover:shadow-[var(--ps-tile-wash)] transition-all"
           >
             {reqSent ? <CheckCircle2 className="w-4 h-4" /> : <Send className="w-4 h-4" />}
             {reqSending ? 'Sending…' : reqSent ? 'Sent ✓' : 'Send Request'}

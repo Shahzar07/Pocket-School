@@ -74,7 +74,7 @@ export default function AiTeachersPage() {
     <PublicToolShell>
     <div className="min-h-full bg-transparent">
       {/* ── Hero ───────────────────────────────────────────────── */}
-      <section className="relative pt-14 lg:pt-20 pb-12 bg-gradient-to-b from-secondary via-background to-background dark:from-[#0B1417] dark:via-[#121E22] dark:to-[#0B1417] overflow-hidden">
+      <section className="relative pt-14 lg:pt-20 pb-12 bg-primary overflow-hidden">
         <div className="absolute -top-20 -left-20 w-96 h-96 rounded-full bg-primary/10 blur-3xl" />
         <div className="absolute -bottom-32 -right-20 w-96 h-96 rounded-full bg-[var(--ps-cyan-soft)] blur-3xl" />
 
@@ -82,9 +82,9 @@ export default function AiTeachersPage() {
           <MarketingHero slug="ai-teachers">
           <div className="min-w-0 text-center lg:text-left">
           <p className="mb-4">
-            <Link href="/" className="text-sm font-semibold text-[#096ab7]">Home</Link>
+            <Link href="/" className="text-sm font-semibold text-primary">Home</Link>
           </p>
-          <p className="text-xs font-bold tracking-[0.25em] text-primary mb-5">AI TEACHERS LIBRARY</p>
+          <p className="text-xs font-semibold tracking-[0.25em] text-primary mb-5">AI TEACHERS LIBRARY</p>
           <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl tracking-tight text-foreground leading-[0.95] mb-6 max-w-4xl mx-auto lg:mx-0">
             Your 24/7 Faculty.
             <br />
@@ -95,11 +95,11 @@ export default function AiTeachersPage() {
           <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8">
             Talk face-to-face with AI educators trained on the curricula that matter. No appointments. No waiting. Just learning.
           </p>
-          <div className="flex items-center justify-center lg:justify-start gap-2 sm:gap-3 flex-wrap text-xs sm:text-sm font-bold text-foreground">
+          <div className="flex items-center justify-center lg:justify-start gap-2 sm:gap-3 flex-wrap text-xs sm:text-sm font-semibold text-foreground">
             <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card shadow-md border border-black/[0.04]">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d9efff] opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#d9efff]" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-secondary opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-secondary" />
               </span>
               {teacherRosterCount()} AVAILABLE NOW
             </span>
@@ -122,7 +122,7 @@ export default function AiTeachersPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="mb-10 flex items-end justify-between flex-wrap gap-4">
             <div>
-              <p className="text-xs font-bold tracking-[0.2em] text-primary mb-3">EXPLORE THE FACULTY</p>
+              <p className="text-xs font-semibold tracking-[0.2em] text-primary mb-3">EXPLORE THE FACULTY</p>
               <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl tracking-tight text-foreground leading-[1.05]">
                 Meet every teacher on the bench.
               </h2>
@@ -140,7 +140,7 @@ export default function AiTeachersPage() {
                 <button
                   key={c}
                   onClick={() => setFilter(c)}
-                  className={`text-xs font-bold px-4 py-2 rounded-full transition-all ${
+                  className={`text-xs font-semibold px-4 py-2 rounded-full transition-all ${
                     active
                       ? 'bg-[#11131b] text-white shadow-md'
                       : 'bg-card text-muted-foreground border border-slate-200 hover:border-primary hover:text-primary'
@@ -163,10 +163,10 @@ export default function AiTeachersPage() {
 
           {showCefr && (
             <div className="mt-8 rounded-3xl border border-primary/20 bg-card px-5 py-5 sm:px-7">
-              <p className="text-xs font-bold tracking-[0.18em] text-primary mb-3">CEFR · LANGUAGES</p>
+              <p className="text-xs font-semibold tracking-[0.18em] text-primary mb-3">CEFR · LANGUAGES</p>
               <div className="flex flex-wrap gap-2 mb-3">
                 {CEFR_LEVELS.map((level) => (
-                  <span key={level.code} className="inline-flex items-center gap-1.5 rounded-full bg-[#eaf6ff] px-3 py-1.5 text-xs font-bold text-[#096ab7]">
+                  <span key={level.code} className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold text-primary">
                     {level.code}
                     <span className="font-semibold text-primary">{level.label}</span>
                   </span>
@@ -186,7 +186,7 @@ export default function AiTeachersPage() {
 
       <section className="bg-background py-16 lg:py-20" id="beyond">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-          <p className="text-xs font-bold tracking-[0.2em] text-primary mb-3">BEYOND A-LEVEL</p>
+          <p className="text-xs font-semibold tracking-[0.2em] text-primary mb-3">BEYOND A-LEVEL</p>
           <h2 className="font-heading text-3xl sm:text-4xl tracking-tight text-foreground">Degrees and professional routes.</h2>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
             Law, medicine, engineering, and nursing teachers stay on the same bench. The work is preparation. It is not an award from a university or an exam board.
@@ -198,11 +198,11 @@ export default function AiTeachersPage() {
       <section className="py-20 lg:py-28 bg-[#11131b] relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(39,134,164,0.25),transparent)]" />
         <div className="relative max-w-3xl mx-auto px-4 sm:px-6 text-center">
-          <p className="text-xs font-bold tracking-[0.25em] text-primary mb-5">JOIN THE FACULTY</p>
+          <p className="text-xs font-semibold tracking-[0.25em] text-primary mb-5">JOIN THE FACULTY</p>
           <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl tracking-tight text-white leading-[1.05] mb-5">
             Know a great educator?
             <br />
-            <span className="bg-gradient-to-r from-[var(--ps-primary)] via-[#8bc9f5] to-[#d9efff] bg-clip-text text-transparent">
+            <span>
               Help us train the next AI teacher.
             </span>
           </h2>
@@ -215,7 +215,7 @@ export default function AiTeachersPage() {
           </p>
           <a
             href="mailto:educators@poketschool.ai?subject=Partner%20Educator%20Enquiry"
-            className="inline-flex items-center justify-center gap-2 rounded-full h-12 px-7 text-sm font-bold bg-primary text-primary-foreground hover:brightness-110 shadow-xl shadow-primary/40 transition-colors"
+            className="inline-flex items-center justify-center gap-2 rounded-full h-12 px-7 text-sm font-semibold bg-primary text-primary-foreground hover:brightness-110 shadow-xl shadow-primary/40 transition-colors"
           >
             Become a partner educator <ArrowRight className="w-4 h-4" />
           </a>
@@ -270,15 +270,15 @@ function TeacherCard({
         {isLive && (
           <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-sm">
             <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d9efff] opacity-75" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#d9efff]" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-secondary opacity-75" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-secondary" />
             </span>
-            <span className="text-[9px] font-bold tracking-widest text-white">AVAILABLE NOW</span>
+            <span className="text-[9px] font-semibold tracking-widest text-white">AVAILABLE NOW</span>
           </div>
         )}
         {!isLive && (
           <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[var(--ps-cyan)] shadow-sm">
-            <span className="text-[9px] font-bold tracking-widest text-[var(--ps-cyan-ink)]">COMING SOON</span>
+            <span className="text-[9px] font-semibold tracking-widest text-[var(--ps-cyan-ink)]">COMING SOON</span>
           </div>
         )}
       </div>
@@ -292,7 +292,7 @@ function TeacherCard({
           {teacher.subjects.slice(0, 3).map((s) => (
             <span
               key={s}
-              className="text-[10px] font-bold px-2 py-0.5 rounded text-[var(--chip-ink)] dark:text-[#d9efff]"
+              className="text-[10px] font-semibold px-2 py-0.5 rounded text-[var(--chip-ink)] dark:text-foreground"
               style={subjectChipStyle(teacher.accentColor)}
             >
               {s}
@@ -302,7 +302,7 @@ function TeacherCard({
 
         <p className="text-xs text-muted-foreground leading-relaxed mb-4 flex-1 line-clamp-2">{teacher.tagline}</p>
 
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-foreground group-hover:text-primary transition-colors">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
           {isLive ? 'Start conversation' : 'See details'}
           <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
         </span>

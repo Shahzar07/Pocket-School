@@ -381,7 +381,7 @@ export function LandingPage() {
             {DEGREES.map((id) => (
               <li key={id} className="rounded-2xl border border-border bg-background p-6 shadow-[var(--shadow-card)]">
                 <h3 className="text-xl font-semibold">{t(`landing.degrees.${id}.title`)}</h3>
-                <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-primary">{t(`landing.degrees.${id}.level`)}</p>
+                <p className="mt-2 text-xs font-medium text-primary">{t(`landing.degrees.${id}.level`)}</p>
                 {id === 'llb' ? (
                   <p className="mt-2 text-sm font-medium">{t('landing.degrees.llb.note')}</p>
                 ) : null}
@@ -420,7 +420,7 @@ export function LandingPage() {
               <li key={card.id} className="rounded-2xl border border-border bg-background p-6 shadow-[var(--shadow-card)]">
                 <h3 className="text-lg font-semibold">
                   {t(`landing.does.${card.id}Title`)}
-                  {card.meta ? <span className="mt-1 block text-xs font-semibold uppercase tracking-wide text-primary">{t(`landing.does.${card.id}Meta`)}</span> : null}
+                  {card.meta ? <span className="mt-1 block text-xs font-medium text-primary">{t(`landing.does.${card.id}Meta`)}</span> : null}
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t(`landing.does.${card.id}Body`)}</p>
               </li>
@@ -487,7 +487,7 @@ export function LandingPage() {
           ))}
         </ul>
         <div className="mt-8 rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)]" aria-label={t('landing.parents.example')}>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('landing.parents.example')}</p>
+          <p className="text-xs font-medium text-muted-foreground">{t('landing.parents.example')}</p>
           <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
             <h3 className="text-xl font-semibold">{t('landing.parents.name')}</h3>
             <p className="text-sm font-semibold">{t('landing.parents.streak')} · {t('landing.parents.sparks')}</p>

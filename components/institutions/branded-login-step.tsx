@@ -227,9 +227,9 @@ export function BrandedLoginStep({
           </button>
         </div>
       )}
-      {error && <p role="alert" className="rounded-xl bg-[#eaf6ff] px-3 py-2 text-sm">{error}</p>}
+      {error && <p role="alert" className="rounded-xl bg-muted px-3 py-2 text-sm">{error}</p>}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className="h-11 rounded-full bg-[#11131b] px-5 text-sm font-semibold text-white disabled:opacity-60" disabled={busy} onClick={() => void save(published)}>
+        <button type="button" className="h-11 rounded-full bg-foreground px-5 text-sm font-semibold text-background disabled:opacity-60" disabled={busy} onClick={() => void save(published)}>
           Save login page
         </button>
         <label className="inline-flex items-center gap-2 text-sm font-semibold">
@@ -244,7 +244,7 @@ export function BrandedLoginStep({
         {normalised && <span className="text-xs text-muted-foreground">poketschool.ai/i/{normalised}</span>}
       </div>
       <div className="overflow-hidden rounded-3xl border border-border">
-        <p className="border-b border-border px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Live preview</p>
+        <p className="border-b border-border px-4 py-2 text-xs font-medium text-muted-foreground">Live preview</p>
         <div className="pointer-events-none origin-top scale-[0.92]">
           <InstitutionLoginScreen
             schoolName={schoolName}

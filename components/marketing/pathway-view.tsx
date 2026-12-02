@@ -28,7 +28,7 @@ export function PathwayView({ pathway }: { pathway: PathwayRecord }) {
         <ul className="mx-auto flex max-w-3xl gap-2 overflow-x-auto px-5 py-3 sm:px-6">
           {pathway.stages.map((stage) => (
             <li key={stage.id} className="shrink-0">
-              <a className="inline-flex min-h-11 items-center rounded-full border border-foreground/15 px-3 text-sm font-semibold text-[#096ab7] whitespace-nowrap dark:text-primary" href={`#${stage.id}`}>
+              <a className="inline-flex min-h-11 items-center rounded-full border border-foreground/15 px-3 text-sm font-semibold text-primary whitespace-nowrap" href={`#${stage.id}`}>
                 {stage.title}
               </a>
             </li>
@@ -52,12 +52,12 @@ export function PathwayView({ pathway }: { pathway: PathwayRecord }) {
                   <li key={`${stage.id}-${item.name}`} className="flex flex-col gap-2 rounded-2xl border border-foreground/15 px-4 py-3 sm:flex-row sm:items-center sm:justify-between" data-pathway-subject={item.name}>
                     <div>
                       <p className="text-sm font-semibold text-foreground">{item.name}</p>
-                      <p className="mt-1 text-xs font-bold uppercase tracking-wide text-[#096ab7] dark:text-primary" data-subject-kind={item.kind}>
+                      <p className="mt-1 text-xs font-medium text-primary" data-subject-kind={item.kind}>
                         {item.kind === 'core' ? 'Core' : 'Optional'}
                       </p>
                     </div>
                     {teacher ? (
-                      <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-[#096ab7] dark:text-primary" href={`/ai-teachers/${teacher.id}/session`} data-pathway-teacher={teacher.id}>
+                      <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-primary" href={`/ai-teachers/${teacher.id}/session`} data-pathway-teacher={teacher.id}>
                         {teacher.name}
                       </Link>
                     ) : null}
@@ -71,7 +71,7 @@ export function PathwayView({ pathway }: { pathway: PathwayRecord }) {
           <h2 className="text-2xl" style={serif}>Assessment</h2>
           <p className="mt-3 text-sm leading-relaxed text-foreground/80">{pathway.boardNote}</p>
           {pathway.boards.length > 0 ? (
-            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-[#096ab7] dark:text-primary">
+            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-primary">
               {pathway.boards.map((board) => <li key={board} data-pathway-board={board}>{board}</li>)}
             </ul>
           ) : null}
@@ -89,7 +89,7 @@ export function PathwayView({ pathway }: { pathway: PathwayRecord }) {
           <ul className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             {pathway.progression.map((link) => (
               <li key={link.href}>
-                <Link className="inline-flex min-h-11 items-center rounded-full border border-foreground/15 px-4 text-sm font-semibold text-[#096ab7] dark:text-primary" href={link.href}>
+                <Link className="inline-flex min-h-11 items-center rounded-full border border-foreground/15 px-4 text-sm font-semibold text-primary" href={link.href}>
                   {link.label}
                 </Link>
               </li>
@@ -110,8 +110,8 @@ export function PathwayView({ pathway }: { pathway: PathwayRecord }) {
         <div className="flex flex-wrap gap-3">
           {pathway.ctas.map((link, index) => {
             const className = index === 0
-              ? 'inline-flex min-h-11 items-center rounded-full bg-[#d9efff] px-4 text-sm font-bold text-[#11131b]'
-              : 'inline-flex min-h-11 items-center rounded-full bg-[#096ab7] px-4 text-sm font-bold text-white';
+              ? 'inline-flex min-h-11 items-center rounded-full bg-secondary px-4 text-sm font-semibold text-foreground'
+              : 'inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground';
             return link.href.startsWith('mailto:') ? (
               <a key={link.href} className={className} href={link.href}>{link.label}</a>
             ) : (

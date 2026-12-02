@@ -40,7 +40,7 @@ export function LessonView({ lesson, onComplete, done }: { lesson: LessonAsset; 
       </div>
       {lesson.checkpoints?.length > 0 && (
         <div className="mt-8 rounded-2xl border border-primary/20 bg-primary/[0.04] p-5">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary mb-3">Check yourself</p>
+          <p className="text-[12px] font-medium text-primary mb-3">Check yourself</p>
           <ol className="space-y-3">
             {checkpoints.map((c, i) => (
               <li key={i}>

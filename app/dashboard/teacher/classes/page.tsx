@@ -121,7 +121,7 @@ export default function TeacherClassesPage() {
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
       >
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-success">
+          <p className="text-[12px] font-medium text-success">
             Class Management
           </p>
           <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight">
@@ -196,11 +196,11 @@ export default function TeacherClassesPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-muted/40 border-b border-border">
-                  <th className="text-left text-[11px] font-bold uppercase tracking-[0.22em] text-foreground px-5 py-3.5 sticky left-0 bg-muted/40 min-w-44">
+                  <th className="text-left text-[12px] font-medium text-foreground px-5 py-3.5 sticky left-0 bg-muted/40 min-w-44">
                     Student ({students.length})
                   </th>
                   {units.map(u => (
-                    <th key={u.module.id} className="text-center text-[11px] font-bold uppercase tracking-[0.22em] text-foreground px-4 py-3.5 min-w-36">
+                    <th key={u.module.id} className="text-center text-[12px] font-medium text-foreground px-4 py-3.5 min-w-36">
                       <span className="block">{u.module.unitNumber ? `Module ${u.module.unitNumber}` : u.module.title}</span>
                       <span className="block text-[10px] font-medium text-muted-foreground normal-case tracking-normal">
                         {u.module.term ?? ''} · pass ≥{resolvePassMark(modules.find(course => course.id === selectedId), u.module)}%
@@ -223,7 +223,7 @@ export default function TeacherClassesPage() {
                       return (
                         <td key={u.module.id} className="px-4 py-3.5 text-center">
                           {attempt ? (
-                            <Badge className={`rounded-full font-bold ${
+                            <Badge className={`rounded-full font-semibold ${
                               attempt.percentage >= threshold
                                 ? 'bg-success/10 text-success border border-success/20'
                                 : 'bg-[var(--ps-tile-wash)] text-[var(--ps-tile-ink)] border border-[var(--ps-cyan-border)]'
@@ -254,7 +254,7 @@ export default function TeacherClassesPage() {
               <span className="w-2.5 h-2.5 rounded-full bg-success" /> Passed mastery quiz
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#096ab7]" /> Below pass mark
+              <span className="w-2.5 h-2.5 rounded-full bg-primary" /> Below pass mark
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-border" /> Not attempted

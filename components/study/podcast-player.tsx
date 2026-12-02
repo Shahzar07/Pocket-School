@@ -112,11 +112,11 @@ export function PodcastPlayer({ podcast, onComplete }: { podcast: PodcastAsset; 
 
   return (
     <div className="max-w-3xl mx-auto">
-      <div className="rounded-3xl bg-gradient-to-br from-[#0f2f3a] to-[#174a5a] text-white p-6 sm:p-8 shadow-lg">
+      <div className="rounded-3xl bg-primary text-primary-foreground p-6 sm:p-8 shadow-lg">
         <div className="flex items-center gap-4">
           <span className="w-16 h-16 rounded-2xl bg-white/10 grid place-items-center shrink-0"><Headphones className="w-7 h-7" /></span>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/60">{podcast.style} · {podcast.lines.length} lines</p>
+            <p className="text-[12px] font-medium text-white/60">{podcast.style} · {podcast.lines.length} lines</p>
             <p className="font-heading text-xl leading-tight truncate">{podcast.title}</p>
           </div>
         </div>
@@ -127,11 +127,11 @@ export function PodcastPlayer({ podcast, onComplete }: { podcast: PodcastAsset; 
         </div>
         <div className="flex items-center justify-center gap-4 mt-6">
           <button onClick={() => jump(idx - 1)} className="w-10 h-10 rounded-full grid place-items-center hover:bg-white/10" aria-label="Previous part"><SkipBack className="w-5 h-5" /></button>
-          <button onClick={toggle} className="w-16 h-16 rounded-full bg-white text-[#0f2f3a] grid place-items-center hover:scale-105 transition-transform" aria-label={playing ? 'Pause' : 'Play'}>
+          <button onClick={toggle} className="w-16 h-16 rounded-full bg-white text-foreground grid place-items-center hover:scale-105 transition-transform" aria-label={playing ? 'Pause' : 'Play'}>
             {loading && playing ? <Loader2 className="w-7 h-7 animate-spin" /> : playing ? <Pause className="w-7 h-7" /> : <Play className="w-7 h-7 ml-1" />}
           </button>
           <button onClick={() => jump(idx + 1)} className="w-10 h-10 rounded-full grid place-items-center hover:bg-white/10" aria-label="Next part"><SkipForward className="w-5 h-5" /></button>
-          <button onClick={() => setSpeed(s => SPEEDS[(SPEEDS.indexOf(s) + 1) % SPEEDS.length])} className="ml-2 h-8 px-3 rounded-full bg-white/10 text-[12px] font-bold tabular-nums">{speed}×</button>
+          <button onClick={() => setSpeed(s => SPEEDS[(SPEEDS.indexOf(s) + 1) % SPEEDS.length])} className="ml-2 h-8 px-3 rounded-full bg-white/10 text-[12px] font-semibold tabular-nums">{speed}×</button>
         </div>
         {finished && <p className="text-center text-[13px] text-white/70 mt-4">Episode finished — nice listening. 🎧</p>}
       </div>
@@ -141,7 +141,7 @@ export function PodcastPlayer({ podcast, onComplete }: { podcast: PodcastAsset; 
           return (
             <motion.p key={i} animate={{ opacity: active || !playing ? 1 : 0.45 }}
               className={`text-[15px] leading-relaxed rounded-xl px-3 py-1.5 ${active ? 'bg-primary/[0.06]' : ''}`}>
-              <span className={`text-[11px] font-bold uppercase tracking-wider mr-2 ${l.speaker === 'B' ? 'text-[var(--ps-cyan-text)]' : 'text-primary'}`}>{l.speaker === 'B' ? 'Guest' : 'Host'}</span>
+              <span className={`text-[12px] font-medium mr-2 ${l.speaker === 'B' ? 'text-[var(--ps-cyan-text)]' : 'text-primary'}`}>{l.speaker === 'B' ? 'Guest' : 'Host'}</span>
               {l.text}
             </motion.p>
           );

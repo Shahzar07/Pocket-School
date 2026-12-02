@@ -62,6 +62,16 @@ const PLANNER_PATHS = [
 
 export const TOOL_ROUTES: ToolRoute[] = [
   {
+    id: 'all-tools',
+    label: 'All tools',
+    href: '/dashboard/studio/tools',
+    sidebar: false,
+    wrapped: true,
+    exact: true,
+    covers: ['/dashboard/studio/tools'],
+    why: 'AI Studio home: every AI tool a role may open, outside the dashboard.',
+  },
+  {
     id: 'ai-studio',
     label: 'AI Studio',
     href: '/dashboard/studio',

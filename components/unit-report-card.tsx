@@ -41,7 +41,7 @@ export function UnitReportCard({ report }: { report: UnitReportData }) {
         passed ? 'bg-success/15 border-success/40' : 'bg-[var(--ps-cyan-soft)] border-[var(--ps-cyan-border)]'
       }`}>
         <div className="min-w-0">
-          <p className="font-bold text-foreground text-sm truncate">{report.unitTitle}</p>
+          <p className="font-semibold text-foreground text-sm truncate">{report.unitTitle}</p>
           <p className="text-xs text-muted-foreground truncate">{report.courseTitle}</p>
         </div>
         <Badge className={`rounded-full gap-1 shrink-0 ${
@@ -78,23 +78,23 @@ export function UnitReportCard({ report }: { report: UnitReportData }) {
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="bg-muted/40 rounded-xl p-2.5">
             <Clock className="w-3.5 h-3.5 mx-auto mb-1 text-blue-500" />
-            <p className="text-sm font-bold text-foreground">{formatTime(latest.timeTakenSeconds)}</p>
+            <p className="text-sm font-semibold text-foreground">{formatTime(latest.timeTakenSeconds)}</p>
             <p className="text-[10px] text-muted-foreground">Last attempt</p>
           </div>
           <div className="bg-muted/40 rounded-xl p-2.5">
             <RotateCcw className="w-3.5 h-3.5 mx-auto mb-1 text-[var(--ps-tile-ink)]" />
-            <p className="text-sm font-bold text-foreground">{attempts.length}</p>
+            <p className="text-sm font-semibold text-foreground">{attempts.length}</p>
             <p className="text-[10px] text-muted-foreground">Attempt{attempts.length === 1 ? '' : 's'}</p>
           </div>
           <div className="bg-muted/40 rounded-xl p-2.5">
             <Target className="w-3.5 h-3.5 mx-auto mb-1 text-[var(--ps-tile-ink)]" />
-            <p className="text-sm font-bold text-foreground font-mono">{latest.weakestObjective ?? '—'}</p>
+            <p className="text-sm font-semibold text-foreground font-mono">{latest.weakestObjective ?? '—'}</p>
             <p className="text-[10px] text-muted-foreground">Weakest objective</p>
           </div>
         </div>
 
         <div className="bg-muted/40 rounded-xl p-3.5 space-y-1">
-          <p className="text-xs font-bold text-foreground">Parent explainer</p>
+          <p className="text-xs font-semibold text-foreground">Parent explainer</p>
           {parentExplainer({
             unitTitle: report.unitTitle,
             percentage: latest.percentage,
@@ -110,7 +110,7 @@ export function UnitReportCard({ report }: { report: UnitReportData }) {
 
         {/* Recommended next steps */}
         <div className="bg-blue-50 border border-blue-100 rounded-xl p-3.5">
-          <p className="text-xs font-bold text-blue-900 mb-1.5">{passed ? 'Next module' : 'Review these lessons'}</p>
+          <p className="text-xs font-semibold text-blue-900 mb-1.5">{passed ? 'Next module' : 'Review these lessons'}</p>
           {passed ? (
             <p className="text-xs text-blue-800 flex items-center gap-1.5">
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />

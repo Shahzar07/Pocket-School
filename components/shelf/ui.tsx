@@ -17,7 +17,7 @@ const TONE: Record<ShelfBadge['tone'], string> = {
 
 export function ShelfBadgePill({ badge }: { badge: ShelfBadge }) {
   return (
-    <span className={`inline-flex max-w-full truncate rounded-full px-2 py-0.5 text-[10px] font-bold ${TONE[badge.tone]}`}>
+    <span className={`inline-flex max-w-full truncate rounded-full px-2 py-0.5 text-[10px] font-semibold ${TONE[badge.tone]}`}>
       {badge.label}
     </span>
   );
@@ -98,14 +98,14 @@ export function Hero({
     <section className="relative overflow-hidden rounded-[28px] border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] text-[var(--ps-cyan-ink)] shadow-[var(--shadow-card-hover)]">
       <div className="grid lg:grid-cols-[1.3fr_0.9fr]">
         <div className="relative z-10 flex flex-col justify-end p-6 sm:p-10 lg:min-h-[440px]">
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em]">{eyebrow}</p>
+          <p className="text-[12px] font-medium">{eyebrow}</p>
           <h1 className="mt-3 max-w-xl font-heading text-[40px] leading-[0.98] tracking-[-0.04em] sm:text-[58px]">{title}</h1>
           <p className="mt-4 max-w-lg text-sm leading-relaxed sm:text-[15px]">{description}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {badges.map(b => <span key={b.label} className="rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan-soft)] px-2.5 py-1 text-[11px] font-semibold">{b.label}</span>)}
           </div>
           <div className="mt-6 flex flex-wrap gap-2">
-            <Link href={primary.href} className="inline-flex h-11 items-center rounded-full border border-[var(--ps-cyan-border)] bg-white px-5 text-sm font-bold text-[var(--ps-cyan-ink)]">
+            <Link href={primary.href} className="inline-flex h-11 items-center rounded-full border border-[var(--ps-cyan-border)] bg-white px-5 text-sm font-semibold text-[var(--ps-cyan-ink)]">
               {primary.label}
             </Link>
             <button

@@ -127,7 +127,7 @@ export default function MyLearningPage() {
       <div className="bg-card border border-border rounded-3xl p-8 text-center max-w-md w-full card-glow">
         <p className="font-heading text-xl text-foreground mb-2">Couldn&apos;t load this page.</p>
         <p className="text-sm text-muted-foreground mb-6 break-words">{error}</p>
-        <Button onClick={load} className="rounded-full h-11 px-6 font-bold">Retry</Button>
+        <Button onClick={load} className="rounded-full h-11 px-6 font-semibold">Retry</Button>
       </div>
     </div>
   );
@@ -144,7 +144,7 @@ export default function MyLearningPage() {
         <p className="text-sm text-muted-foreground mb-8 max-w-sm relative">
           Choose your level to see courses grouped into modules, lessons, and mastery quizzes.
         </p>
-        <Button onClick={() => router.push('/dashboard/profile')} className="rounded-full h-11 px-5 font-bold relative">
+        <Button onClick={() => router.push('/dashboard/profile')} className="rounded-full h-11 px-5 font-semibold relative">
           Go to My Profile
         </Button>
       </div>
@@ -157,7 +157,7 @@ export default function MyLearningPage() {
     <div className="max-w-6xl mx-auto px-0 sm:px-2 pb-12 space-y-10">
       {/* ── Page header ── */}
       <motion.header variants={fadeUp} initial="hidden" animate="visible" className="space-y-2 pt-2">
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">
+        <p className="text-[12px] font-medium text-primary">
           {programme?.name ?? 'Curriculum'} {yearGroup && `· ${yearGroup}`}
         </p>
         <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight">
@@ -183,7 +183,7 @@ export default function MyLearningPage() {
                 return ` at ${formatMoney(quote.amount, quote.currency)}/month, with ${sparks.toLocaleString('en')} Sparks a month.`;
               })()}
             </p>
-            <Button className="rounded-full h-11 px-5 font-bold bg-primary text-primary-foreground"
+            <Button className="rounded-full h-11 px-5 font-semibold bg-primary text-primary-foreground"
               onClick={() => router.push('/pricing')}>
               View plans
             </Button>
@@ -259,7 +259,7 @@ export default function MyLearningPage() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <p className="font-bold text-foreground text-sm">{unit.module.title}</p>
+                          <p className="font-semibold text-foreground text-sm">{unit.module.title}</p>
                           {unit.module.term && (
                             <Badge variant="outline" className="text-[10px] rounded-full">{unit.module.term}</Badge>
                           )}

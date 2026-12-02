@@ -167,7 +167,7 @@ export default function NewExamPrepPage() {
       <div className="flex items-center gap-2">
         {steps.map((s, i) => (
           <div key={s.id} className="flex items-center gap-2 flex-1">
-            <span className={`w-7 h-7 rounded-full grid place-items-center text-[12px] font-bold shrink-0 ${i < stepIdx ? 'bg-primary text-primary-foreground' : i === stepIdx ? 'bg-primary/15 text-primary ring-2 ring-primary' : 'bg-muted text-muted-foreground'}`}>
+            <span className={`w-7 h-7 rounded-full grid place-items-center text-[12px] font-semibold shrink-0 ${i < stepIdx ? 'bg-primary text-primary-foreground' : i === stepIdx ? 'bg-primary/15 text-primary ring-2 ring-primary' : 'bg-muted text-muted-foreground'}`}>
               {i < stepIdx ? <CheckCircle2 className="w-4 h-4" /> : i + 1}
             </span>
             <span className={`text-[13px] font-semibold hidden sm:inline ${i <= stepIdx ? 'text-foreground' : 'text-muted-foreground'}`}>{s.label}</span>
@@ -265,7 +265,7 @@ export default function NewExamPrepPage() {
                   <div className="flex flex-wrap gap-1.5">
                     {GRADE_SCALES[scale].grades.slice(0, 7).map(g => (
                       <button key={g.grade} onClick={() => setTarget(g.grade)}
-                        className={`h-10 min-w-11 px-3 rounded-xl border text-[14px] font-bold ${target === g.grade ? 'border-primary bg-primary text-primary-foreground' : 'border-border'}`}>{g.grade}</button>
+                        className={`h-10 min-w-11 px-3 rounded-xl border text-[14px] font-semibold ${target === g.grade ? 'border-primary bg-primary text-primary-foreground' : 'border-border'}`}>{g.grade}</button>
                     ))}
                   </div>
                 </Field>
@@ -322,7 +322,7 @@ export default function NewExamPrepPage() {
                     <span className="flex flex-col pt-1.5">
                       <button disabled={i === 0} onClick={() => setTopics(ts => { const c = [...ts]; [c[i - 1], c[i]] = [c[i], c[i - 1]]; return c; })} className="text-muted-foreground disabled:opacity-30" aria-label="Move up"><GripVertical className="w-4 h-4" /></button>
                     </span>
-                    <span className="w-6 h-6 rounded-full bg-muted text-[12px] font-bold grid place-items-center shrink-0 mt-1.5">{i + 1}</span>
+                    <span className="w-6 h-6 rounded-full bg-muted text-[12px] font-semibold grid place-items-center shrink-0 mt-1.5">{i + 1}</span>
                     <div className="flex-1 min-w-0">
                       <input value={t.title} onChange={e => setTopics(ts => ts.map(x => (x.id === t.id ? { ...x, title: e.target.value } : x)))}
                         className="w-full bg-transparent font-semibold text-[15px] text-foreground outline-none border-b border-transparent focus:border-primary py-1" />

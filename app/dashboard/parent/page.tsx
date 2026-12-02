@@ -17,7 +17,7 @@ import { Zap, BookOpen, MessageSquare, Trophy, UserRound, FileBarChart, Trending
 import { certificateStatus, certificateStudentNumber, formatCertificateDate, type CertificateFace } from '@/lib/certificates';
 import Link from 'next/link';
 import { ChildExamPrep } from '@/components/study/child-exam-prep';
-import { DashPage, DashHeader } from '@/components/dash-ui';
+import { DashPage } from '@/components/dash-ui';
 import { JoinByCode, type JoinStudentCard } from '@/components/join-by-code';
 import { FinalSummaryCard } from '@/components/alumni/record-panels';
 import { AttendedSchoolPanel } from '@/components/alumni/claim-panel';
@@ -233,10 +233,13 @@ export default function ParentDashboard() {
         if (snap && (snap as AnalyticsSnapshot).metrics) saved[child.id] = snap as AnalyticsSnapshot;
       }));
       setSnapshots(saved);
+    }).catch(() => {
+      // A failed read leaves the family view usable with no children listed.
+      setChildren([]);
+      setLoading(false);
     });
   }, [user]);
 
-  const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   const [linkCard, setLinkCard] = useState<JoinStudentCard | null>(null);
   const [linkMessage, setLinkMessage] = useState('');
   const [linkBusy, setLinkBusy] = useState(false);
@@ -269,25 +272,17 @@ export default function ParentDashboard() {
   return (
     <DashPage>
       <SafeLineBanner />
-      <ParentClassRecord childIds={profile?.childIds ?? []} />
       <DashboardHome
         role="parent"
         name={parentName}
         stats={[{ id: 'children', label: 'Children', value: String(children.length), hint: 'Linked to you' }]}
       />
-      <DashHeader
-        eyebrow={`Family overview · ${today}`}
-        title="Your family's"
-        accent="progress"
-        description="Children you monitor. Your own courses, certificates, and Sparks stay in Learning."
-        actions={
-          <Link href="/dashboard/parent/communications"
-            className={buttonVariants({ variant: 'outline' }) + ' h-10 px-4 rounded-xl gap-2 font-semibold text-[13px]'}
-          >
-            <MessageSquare className="w-3.5 h-3.5" /> Message teachers
-          </Link>
-        }
-      />
+      <ParentClassRecord childIds={profile?.childIds ?? []} />
+      <div className="flex flex-wrap gap-2">
+        <Link href="/dashboard/parent/communications" className={buttonVariants({ variant: 'outline' }) + ' h-9 gap-1.5 px-3 text-[13px]'}>
+          <MessageSquare className="h-4 w-4" strokeWidth={1.75} /> Message teachers
+        </Link>
+      </div>
 
       <AttendedSchoolPanel />
 
@@ -300,7 +295,7 @@ export default function ParentDashboard() {
         card={linkCard}
         message={linkMessage}
         busy={linkBusy}
-        extra={<Link href="/ai-studio?mode=parent-explainer" className="inline-flex text-sm font-semibold text-[#11131b] underline">Open Parent Explainer</Link>}
+        extra={<Link href="/dashboard/studio/et?mode=parent-explainer" className="inline-flex text-[13px] font-medium text-primary hover:underline">Open Parent Explainer in AI Studio</Link>}
       />
       </div>
 
@@ -317,7 +312,7 @@ export default function ParentDashboard() {
         <button
           key={child.id}
           type="button"
-          className="rounded-full bg-[#11131b] px-4 py-2 text-sm font-semibold text-white"
+          className="rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background"
           onClick={() => {
             void authedFetch('/api/portfolio', { method: 'POST', body: JSON.stringify({ action: 'parent-approve', studentId: child.id }) })
               .then(() => toast.success('The public portfolio can be turned on.'))
@@ -340,7 +335,7 @@ export default function ParentDashboard() {
         ) : goalsError ? (
           <div className="bg-card border border-border rounded-2xl shadow-[var(--shadow-card)] p-6 text-center">
             <p className="text-sm text-muted-foreground mb-4 break-words">{goalsError}</p>
-            <Button onClick={loadGoals} className="rounded-full h-10 px-5 font-bold">Retry</Button>
+            <Button onClick={loadGoals} className="rounded-full h-10 px-5 font-semibold">Retry</Button>
           </div>
         ) : childGoals.length === 0 ? (
           <div className="bg-card border border-border rounded-2xl shadow-[var(--shadow-card)] p-8 text-center">
@@ -358,7 +353,7 @@ export default function ParentDashboard() {
                 <div key={child.childId} className="bg-card border border-border rounded-2xl shadow-[var(--shadow-card)] p-5 sm:p-6 space-y-4">
                   <div className="flex items-center gap-3">
                     <Avatar className="w-10 h-10 shrink-0">
-                      <AvatarFallback className="bg-primary text-primary-foreground font-bold text-sm">
+                      <AvatarFallback className="bg-primary text-primary-foreground font-semibold text-sm">
                         {child.childName?.charAt(0)?.toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
@@ -398,7 +393,7 @@ export default function ParentDashboard() {
                                 : st === 'excused' ? <ShieldCheck className="w-4 h-4 text-[var(--ps-cyan-text)] shrink-0" />
                                 : <Clock className={`w-4 h-4 shrink-0 ${st === 'overdue' ? 'text-[var(--ps-tile-ink)]' : 'text-muted-foreground'}`} />}
                               <p className="text-sm font-semibold text-foreground flex-1 min-w-[8rem] truncate">{goal.title}</p>
-                              <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${meta.pill}`}>
+                              <span className={`text-[12px] font-medium px-2 py-0.5 rounded-full shrink-0 ${meta.pill}`}>
                                 {meta.label}
                               </span>
                               <span className={`text-xs shrink-0 ${st === 'overdue' ? 'text-[var(--ps-tile-ink)] font-semibold' : 'text-muted-foreground'}`}>
@@ -410,7 +405,7 @@ export default function ParentDashboard() {
                                   variant="outline"
                                   onClick={() => handleExcuse(goal)}
                                   disabled={excusingId === goal.id}
-                                  className="rounded-full h-8 px-3 text-xs font-bold gap-1.5 shrink-0"
+                                  className="rounded-full h-8 px-3 text-xs font-semibold gap-1.5 shrink-0"
                                 >
                                   {excusingId === goal.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <ShieldCheck className="w-3 h-3" />}
                                   Excuse
@@ -458,11 +453,11 @@ export default function ParentDashboard() {
                 <div className="relative bg-[#11131b] p-7 sm:p-8 text-white overflow-hidden">
                   <div className="pointer-events-none absolute inset-0">
                     <div className="absolute -top-20 -left-16 w-72 h-72 rounded-full bg-primary/25 blur-[80px]" />
-                    <div className="absolute -bottom-24 -right-10 w-72 h-72 rounded-full bg-[#096ab7]/20 blur-[80px]" />
+                    <div className="absolute -bottom-24 -right-10 w-72 h-72 rounded-full bg-primary/20 blur-[80px]" />
                   </div>
                   <div className="relative flex flex-col sm:flex-row sm:items-center gap-5">
-                    <Avatar className="w-16 h-16 border-2 border-white/20 shadow-[0_0_30px_rgba(30,106,131,0.35)] shrink-0">
-                      <AvatarFallback className="bg-primary text-primary-foreground font-bold text-2xl">
+                    <Avatar className="w-16 h-16 border-2 border-white/20 shrink-0">
+                      <AvatarFallback className="bg-primary text-primary-foreground font-semibold text-2xl">
                         {childProfile.name?.charAt(0)?.toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
@@ -476,7 +471,7 @@ export default function ParentDashboard() {
                       <div className="flex sm:justify-end items-center gap-2 text-primary">
                         <Zap className="w-5 h-5 fill-current" />
                         <span className="text-[26px] font-semibold tracking-[-0.03em] leading-none tabular-nums">{xp.toLocaleString()}</span>
-                        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground mt-1">XP</span>
+                        <span className="text-xs font-medium text-muted-foreground mt-1">XP</span>
                       </div>
                       <p className="text-muted-foreground text-xs mt-1.5">{enrollments.length} course{enrollments.length !== 1 ? 's' : ''} enrolled</p>
                     </div>
@@ -488,19 +483,19 @@ export default function ParentDashboard() {
                   <div className="rounded-2xl border border-border p-4" style={{ background: 'linear-gradient(160deg, color-mix(in srgb, var(--ps-teal) 16%, var(--card)), var(--card))' }}>
                     <BookOpen className="w-4 h-4" style={{ color: 'var(--ps-teal)' }} />
                     <p className="text-[28px] font-semibold tracking-[-0.03em] mt-2 leading-none tabular-nums" style={{ color: 'var(--ps-teal)' }}>{enrollments.length}</p>
-                    <p className="text-[11px] text-muted-foreground mt-1.5 font-semibold uppercase tracking-wider">Enrolled</p>
+                    <p className="text-[12px] text-muted-foreground mt-1.5 font-medium">Enrolled</p>
                   </div>
                   <div className="rounded-2xl border border-border p-4" style={{ background: 'linear-gradient(160deg, color-mix(in srgb, var(--ps-cyan-text) 16%, var(--card)), var(--card))' }}>
                     <TrendingUp className="w-4 h-4" style={{ color: 'var(--ps-cyan-text)' }} />
                     <p className="text-[28px] font-semibold tracking-[-0.03em] mt-2 leading-none tabular-nums" style={{ color: 'var(--ps-cyan-text)' }}>{inProgress.length}</p>
-                    <p className="text-[11px] mt-1.5 font-semibold uppercase tracking-wider inline-flex items-center gap-1" style={{ color: inProgress.length ? 'var(--ps-emerald)' : 'var(--muted-foreground)' }}>
+                    <p className="text-[12px] mt-1.5 font-medium inline-flex items-center gap-1" style={{ color: inProgress.length ? 'var(--ps-emerald)' : 'var(--muted-foreground)' }}>
                       {inProgress.length ? '↑ In progress' : 'In progress'}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-border p-4" style={{ background: 'linear-gradient(160deg, color-mix(in srgb, var(--ps-emerald) 16%, var(--card)), var(--card))' }}>
                     <Trophy className="w-4 h-4" style={{ color: 'var(--ps-emerald)' }} />
                     <p className="text-[28px] font-semibold tracking-[-0.03em] mt-2 leading-none tabular-nums" style={{ color: 'var(--ps-emerald)' }}>{completed.length}</p>
-                    <p className="text-[11px] mt-1.5 font-semibold uppercase tracking-wider inline-flex items-center gap-1" style={{ color: completed.length ? 'var(--ps-emerald)' : 'var(--muted-foreground)' }}>
+                    <p className="text-[12px] mt-1.5 font-medium inline-flex items-center gap-1" style={{ color: completed.length ? 'var(--ps-emerald)' : 'var(--muted-foreground)' }}>
                       {completed.length ? '↑ Completed' : 'Completed'}
                     </p>
                   </div>
@@ -544,13 +539,13 @@ export default function ParentDashboard() {
                             </p>
                             {cert.studentNumber ? <p className="font-mono text-[11px] text-foreground mt-1">{cert.studentNumber}</p> : null}
                             <p className="font-mono text-[11px] text-muted-foreground break-all mt-1">{cert.id}</p>
-                            <p className={`text-[11px] font-bold uppercase tracking-wider mt-1 ${certificateStatus(cert.status) === 'revoked' ? 'text-[#096ab7]' : 'text-[#0F6E56]'}`}>
+                            <p className={`text-[12px] font-medium mt-1 ${certificateStatus(cert.status) === 'revoked' ? 'text-primary' : 'text-[#0F6E56]'}`}>
                               {certificateStatus(cert.status) === 'revoked' ? 'Revoked' : 'Valid'}
                             </p>
                           </div>
                           <span className="flex gap-3 shrink-0">
-                            <a href={`/api/certificates/${encodeURIComponent(cert.id)}/pdf`} className="text-sm font-bold text-primary">PDF</a>
-                            <Link href={`/verify/${cert.id}`} className="text-sm font-bold text-primary">Verify</Link>
+                            <a href={`/api/certificates/${encodeURIComponent(cert.id)}/pdf`} className="text-sm font-semibold text-primary">PDF</a>
+                            <Link href={`/verify/${cert.id}`} className="text-sm font-semibold text-primary">Verify</Link>
                           </span>
                         </li>
                       ))}

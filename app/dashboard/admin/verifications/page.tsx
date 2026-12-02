@@ -93,8 +93,8 @@ export default function AdminVerificationsPage() {
 
       {/* Header */}
       <motion.header variants={fadeUp} initial="hidden" animate="visible" custom={0} className="pt-2">
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-white flex items-center gap-2">
-          <span className="w-5 h-px bg-[#096ab7] inline-block" /> Identity verification
+        <p className="text-[12px] font-medium text-white flex items-center gap-2">
+          <span className="w-5 h-px bg-primary inline-block" /> Identity verification
         </p>
         <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight mt-3">
           Parent <span className="gradient-text italic">verifications</span>
@@ -128,7 +128,7 @@ export default function AdminVerificationsPage() {
         <span className="absolute top-0 left-6 right-6 h-[3px] rounded-b-full bg-[var(--ps-cyan)] opacity-80" />
         <ShieldCheck className="w-5 h-5 text-[var(--ps-cyan-text)]" />
         <p className="font-heading text-4xl sm:text-5xl text-foreground mt-3 leading-none">{pendingCount}</p>
-        <p className="text-xs text-muted-foreground mt-2 font-semibold uppercase tracking-wider">Pending of {verifications.length}</p>
+        <p className="text-xs text-muted-foreground mt-2 font-medium">Pending of {verifications.length}</p>
       </motion.div>
 
       <div className="flex flex-wrap gap-2 items-center">
@@ -167,7 +167,7 @@ export default function AdminVerificationsPage() {
                         <Users className="w-5 h-5 text-[var(--ps-cyan-ink)]" />
                       </div>
                       <div className="space-y-1.5">
-                        <p className="font-bold text-foreground">{v.parentName}</p>
+                        <p className="font-semibold text-foreground">{v.parentName}</p>
                         <p className="text-xs text-muted-foreground">{v.parentEmail}</p>
                         <div className="flex flex-wrap gap-2 mt-2">
                           <Badge className="rounded-full text-[10px] bg-primary/10 text-primary border border-primary/20">Child: {v.studentEmail}</Badge>
@@ -180,13 +180,13 @@ export default function AdminVerificationsPage() {
                     </div>
                     {v.status === 'pending' && <div className="flex gap-2 shrink-0">
                       <Button size="sm" onClick={() => handle(v, 'approved')} disabled={processing === v.id}
-                        className="rounded-full px-4 gap-1.5 text-xs bg-success hover:bg-success text-white font-bold"
+                        className="rounded-full px-4 gap-1.5 text-xs bg-success hover:bg-success text-white font-semibold"
                       >
                         {processing === v.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
                         Approve
                       </Button>
                       <Button size="sm" variant="outline" onClick={() => handle(v, 'rejected')} disabled={processing === v.id}
-                        className="rounded-full px-4 gap-1.5 text-xs text-[var(--ps-tile-ink)] border-[var(--ps-cyan-border)] hover:bg-[var(--ps-tile-wash)] font-bold"
+                        className="rounded-full px-4 gap-1.5 text-xs text-[var(--ps-tile-ink)] border-[var(--ps-cyan-border)] hover:bg-[var(--ps-tile-wash)] font-semibold"
                       >
                         <XCircle className="w-3.5 h-3.5" /> Reject
                       </Button>

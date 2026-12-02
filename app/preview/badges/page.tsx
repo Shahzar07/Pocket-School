@@ -51,7 +51,7 @@ function Preview() {
       <div className="max-w-5xl mx-auto space-y-8 relative">
         <Celebration show={celebrate} />
         <header>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em]" style={{ color: BRAND.primary }}>Poket School</p>
+          <p className="text-[12px] font-medium" style={{ color: BRAND.primary }}>Poket School</p>
           <h1 className="font-heading text-4xl mt-1">Badges and levels</h1>
         </header>
         {view === 'card' && perfect ? (

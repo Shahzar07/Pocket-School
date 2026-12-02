@@ -47,7 +47,7 @@ export function OfferCta({
       prefetch={false}
       data-analytics-id={id}
       onClick={() => trackOfferCta(id, href)}
-      className={`inline-flex min-h-12 items-center justify-center rounded-full px-5 text-center text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ps-cyan-border)] ${VARIANTS[variant]}`}
+      className={`inline-flex min-h-12 items-center justify-center rounded-full px-5 text-center text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ps-cyan-border)] ${VARIANTS[variant]}`}
     >
       {children}
     </Link>

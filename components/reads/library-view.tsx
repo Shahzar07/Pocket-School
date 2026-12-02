@@ -45,13 +45,13 @@ export function LibraryView() {
   return (
     <div className="space-y-8">
       <header>
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--ps-cyan-text)]">{profile.name}</p>
+        <p className="text-[12px] font-medium text-[var(--ps-cyan-text)]">{profile.name}</p>
         <h1 className="mt-2 font-heading text-[40px] tracking-[-0.04em] sm:text-[52px]">{t('reads.library.title')}</h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">{t('reads.library.lead')}</p>
         {profile.kind !== 'parent' && owned[0] && (
           <button
             type="button"
-            className="mt-4 inline-flex h-10 items-center rounded-full bg-foreground px-4 text-sm font-bold text-background"
+            className="mt-4 inline-flex h-10 items-center rounded-full bg-foreground px-4 text-sm font-semibold text-background"
             onClick={() => {
               const first = owned[0]?.id;
               if (!first) return;
@@ -82,7 +82,7 @@ export function LibraryView() {
           </p>
           <button
             type="button"
-            className="mt-4 inline-flex h-10 items-center rounded-full bg-foreground px-4 text-sm font-bold text-background"
+            className="mt-4 inline-flex h-10 items-center rounded-full bg-foreground px-4 text-sm font-semibold text-background"
             onClick={() => {
               const first = owned[0]?.id;
               if (!first) return;

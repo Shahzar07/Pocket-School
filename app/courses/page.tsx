@@ -12,7 +12,7 @@ import { BookOpen, Search, Filter, ArrowRight, Loader2, Sparkles, Mail, ShieldCh
 import { getPublicCourses, type Course, type CourseType } from '@/lib/db';
 import { catalogueListed } from '@/lib/courses/placement';
 import { FeaturedShowcase } from '@/components/courses/featured-showcase';
-import { courseCover } from '@/lib/course-cover';
+import { displayCover } from '@/lib/course-cover';
 import { filterCatalog, recommend } from '@/lib/learning';
 import { productAccess, previewViewer } from '@/lib/allocation';
 import { coursePriceType, freePreviewCount, courseMinTier, tierDefinition } from '@/lib/entitlements';
@@ -138,7 +138,7 @@ export default function MarketplacePage() {
     <div className="min-h-screen bg-background">
       <PublicFlow flow="marketplace" />
       {/* Hero */}
-      <section className="relative py-16 sm:py-20 bg-gradient-to-b from-secondary via-background to-background overflow-hidden">
+      <section className="relative py-16 sm:py-20 bg-primary overflow-hidden">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center">
           <Badge className="mb-4 rounded-full bg-secondary text-secondary-foreground border-primary/20 text-xs font-semibold">
             {t('market.badge')}
@@ -167,7 +167,7 @@ export default function MarketplacePage() {
       </div>
 
       {/* Filters */}
-      <section className="border-y border-border bg-muted/30 py-4 sticky top-16 z-30 backdrop-blur-xl bg-background/85">
+      <section className="border-y border-border py-4 sticky top-16 z-30 bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center gap-3">
           <Filter className="w-4 h-4 text-muted-foreground shrink-0" />
           <div className="flex gap-1.5 flex-wrap">
@@ -238,9 +238,9 @@ export default function MarketplacePage() {
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="relative max-w-3xl mx-auto rounded-2xl border border-border bg-card overflow-hidden shadow-[var(--shadow-card-hover)]"
             >
-              <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-primary via-[#8bc9f5] to-[#d9efff]" />
+              <div className="absolute inset-x-0 top-0 h-1.5 bg-primary" />
               <div className="p-8 sm:p-12 text-center">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary border border-primary/20 text-[10px] font-bold tracking-[0.15em] text-secondary-foreground">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary border border-primary/20 text-[10px] font-semibold tracking-[0.15em] text-secondary-foreground">
                   <ShieldCheck className="w-3 h-3" />
                   {t('market.opening')}
                 </span>
@@ -267,7 +267,7 @@ export default function MarketplacePage() {
                       <span className="block text-xs text-muted-foreground leading-relaxed">
                         {t('market.meanwhileBody')}
                       </span>
-                      <span className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary">
+                      <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary">
                         {t('market.openStudio')}
                         <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
                       </span>
@@ -288,7 +288,7 @@ export default function MarketplacePage() {
                       <span className="block text-xs text-muted-foreground leading-relaxed">
                         {t('market.teachBody')}
                       </span>
-                      <span className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary">
+                      <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary">
                         educators@poketschool.ai
                         <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
                       </span>
@@ -301,7 +301,7 @@ export default function MarketplacePage() {
 
           {!loading && suggested.length > 0 && filtered[0] && (
             <div className="mb-8">
-              <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-3">
+              <h2 className="text-sm font-medium text-muted-foreground mb-3">
                 {t('market.related', { title: filtered[0].title })}
               </h2>
               <div className="flex gap-3 overflow-x-auto pb-2">
@@ -311,7 +311,7 @@ export default function MarketplacePage() {
                     href={`/courses/${course.id}`}
                     className="min-w-[220px] max-w-[260px] shrink-0 rounded-xl border border-border bg-card p-4 hover:border-foreground/25"
                   >
-                    <p className="text-sm font-bold line-clamp-2">{course.title}</p>
+                    <p className="text-sm font-semibold line-clamp-2">{course.title}</p>
                     <p className="text-xs text-muted-foreground mt-1">{course.subject || course.level || t('market.course')}</p>
                   </Link>
                 ))}
@@ -333,28 +333,28 @@ export default function MarketplacePage() {
                       <div className="aspect-video bg-muted relative overflow-hidden">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={c.thumbnailUrl || courseCover(c.title, c.subject ?? '')}
+                          src={displayCover(c.thumbnailUrl, c.title, c.subject ?? '')}
                           alt={c.title}
                           className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                         />
-                        <span className="absolute top-2.5 left-2.5 text-[10px] uppercase font-bold tracking-wider px-2 py-1 rounded bg-white/95 text-foreground shadow-sm">
+                        <span className="absolute top-2.5 left-2.5 text-[12px] font-medium px-2 py-1 rounded bg-white/95 text-foreground shadow-sm">
                           {t(TYPE_LABEL_KEYS[c.type ?? 'course'] ?? 'market.courses')}
                         </span>
                         {freePreviewLabel(c, t) && (
-                          <span className="absolute bottom-2.5 left-2.5 text-[10px] font-bold px-2 py-1 rounded bg-success text-white shadow-sm">
+                          <span className="absolute bottom-2.5 left-2.5 text-[10px] font-semibold px-2 py-1 rounded bg-success text-white shadow-sm">
                             {freePreviewLabel(c, t)}
                           </span>
                         )}
                       </div>
 
                       <div className="p-4 flex flex-col flex-1">
-                        <h3 className="font-bold text-[15px] leading-snug text-foreground mb-1 line-clamp-2 group-hover:text-primary transition-colors">
+                        <h3 className="font-semibold text-[15px] leading-snug text-foreground mb-1 line-clamp-2 group-hover:text-primary transition-colors">
                           {c.title}
                         </h3>
                         <p className="text-xs text-muted-foreground mb-2">{c.ownerName ?? 'Poket School'}</p>
 
                         <div className="flex items-center gap-1.5 mb-2">
-                          <span className="text-[13px] font-bold text-[var(--ps-cyan-text)] tabular-nums">{t('market.new')}</span>
+                          <span className="text-[13px] font-semibold text-[var(--ps-cyan-text)] tabular-nums">{t('market.new')}</span>
                           <span className="flex items-center gap-0.5">
                             {[1, 2, 3, 4, 5].map(n => (
                               <Star key={n} className="w-3 h-3 fill-[var(--ps-cyan-text)] text-[var(--ps-cyan-text)]" />

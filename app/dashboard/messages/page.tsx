@@ -29,13 +29,6 @@ interface Thread {
   unread: number;
 }
 
-const ROLE_COLOR: Record<string, string> = {
-  admin: 'from-[#1E6A83] to-[#3FE0D0]',
-  teacher: 'from-success to-teal-600',
-  parent: 'from-[var(--ps-cyan)] to-[var(--ps-cyan-border)]',
-  student: 'from-blue-500 to-[#3FE0D0]',
-};
-
 function initials(name: string) {
   return name.split(' ').map(w => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || '?';
 }
@@ -176,7 +169,7 @@ export default function MessagesPage() {
           <div className="flex items-center justify-between mb-3">
             <h1 className="font-heading text-2xl text-foreground flex items-center gap-2">
               Messages
-              {totalUnread > 0 && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary text-primary-foreground">{totalUnread}</span>}
+              {totalUnread > 0 && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary text-primary-foreground">{totalUnread}</span>}
             </h1>
             <button onClick={() => setShowNew(s => !s)} className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:opacity-90" title="New chat">
               {showNew ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -196,7 +189,7 @@ export default function MessagesPage() {
         <div className="flex-1 overflow-y-auto">
           {showNew ? (
             <div className="p-2">
-              <p className="px-3 py-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Start a new chat</p>
+              <p className="px-3 py-2 text-[12px] font-medium text-muted-foreground">Start a new chat</p>
               {newChatContacts.length === 0 && <p className="px-3 py-4 text-sm text-muted-foreground">No new contacts to message.</p>}
               {newChatContacts.map(c => (
                 <button key={c.id} onClick={() => startChat(c.id)} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-muted transition-colors text-left">
@@ -232,7 +225,7 @@ export default function MessagesPage() {
                     <p className={`text-xs truncate ${t.unread ? 'text-foreground font-medium' : 'text-muted-foreground'}`}>
                       {t.last?.fromId === user?.uid ? 'You: ' : ''}{t.last?.body || t.last?.subject}
                     </p>
-                    {t.unread > 0 && <span className="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground">{t.unread}</span>}
+                    {t.unread > 0 && <span className="shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground">{t.unread}</span>}
                   </div>
                 </div>
               </button>
@@ -258,7 +251,7 @@ export default function MessagesPage() {
               <button onClick={() => setActivePartner(null)} className="md:hidden text-muted-foreground"><ArrowLeft className="w-5 h-5" /></button>
               <Avatar name={activeThread.partnerName} role={activeThread.partnerRole} />
               <div>
-                <p className="text-sm font-bold text-foreground leading-tight">{activeThread.partnerName}</p>
+                <p className="text-sm font-semibold text-foreground leading-tight">{activeThread.partnerName}</p>
                 <p className="text-[11px] text-muted-foreground capitalize">{activeThread.partnerRole}</p>
               </div>
             </div>
@@ -293,7 +286,7 @@ export default function MessagesPage() {
             {/* Composer */}
             <div className="p-3 border-t border-border bg-card shrink-0 space-y-2">
               <div className="flex flex-wrap gap-2">
-                <button type="button" className="h-7 px-2 rounded-full border border-border text-xs font-bold" onClick={() => setInput((current) => wrapSelection(current, 0, current.length, '**', '**').text)}>B</button>
+                <button type="button" className="h-7 px-2 rounded-full border border-border text-xs font-semibold" onClick={() => setInput((current) => wrapSelection(current, 0, current.length, '**', '**').text)}>B</button>
                 <button type="button" className="h-7 px-2 rounded-full border border-border text-xs italic" onClick={() => setInput((current) => wrapSelection(current, 0, current.length, '*', '*').text)}>I</button>
                 <input value={draftPrompt} onChange={(e) => setDraftPrompt(e.target.value)} placeholder="ET AI draft" aria-label="Draft a message" className="h-7 rounded-full border border-border bg-muted/40 px-3 text-xs" />
                 <button type="button" disabled={drafting || !draftPrompt.trim()} className="h-7 px-3 rounded-full border border-border text-xs font-semibold disabled:opacity-40" onClick={() => {
@@ -331,7 +324,7 @@ export default function MessagesPage() {
 
 function Avatar({ name, role }: { name: string; role: string }) {
   return (
-    <div className={`w-11 h-11 rounded-full bg-gradient-to-br ${ROLE_COLOR[role] ?? 'from-slate-400 to-slate-600'} flex items-center justify-center text-white text-sm font-bold shrink-0`}>
+    <div className={`w-11 h-11 rounded-full bg-muted flex items-center justify-center text-foreground text-sm font-medium shrink-0`}>
       {initials(name)}
     </div>
   );

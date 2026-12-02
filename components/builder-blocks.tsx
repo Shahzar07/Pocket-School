@@ -105,10 +105,10 @@ export function BlockShell({
           <GripVertical className="w-4 h-4" />
         </button>
         <span className="text-base leading-none">{def.icon}</span>
-        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{def.label}</span>
+        <span className="text-xs font-medium text-muted-foreground">{def.label}</span>
         {bloom && (
           <span
-            className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--ps-tile-wash)] text-[var(--ps-tile-ink)] font-bold whitespace-nowrap"
+            className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--ps-tile-wash)] text-[var(--ps-tile-ink)] font-semibold whitespace-nowrap"
             title={`Bloom's level: ${bloom}`}
           >
             {bloom}
@@ -131,10 +131,10 @@ export function BlockShell({
           </button>
         )}
         {onMoveUp && (
-          <button onClick={e => { e.stopPropagation(); onMoveUp(); }} className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted text-xs font-bold" title="Move up">↑</button>
+          <button onClick={e => { e.stopPropagation(); onMoveUp(); }} className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted text-xs font-semibold" title="Move up">↑</button>
         )}
         {onMoveDown && (
-          <button onClick={e => { e.stopPropagation(); onMoveDown(); }} className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted text-xs font-bold" title="Move down">↓</button>
+          <button onClick={e => { e.stopPropagation(); onMoveDown(); }} className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted text-xs font-semibold" title="Move down">↓</button>
         )}
         <button onClick={e => { e.stopPropagation(); onDelete(); }} className="p-1.5 rounded-lg text-muted-foreground hover:text-[var(--ps-tile-ink)] hover:bg-[var(--ps-tile-wash)]" title="Remove block">
           <X className="w-3.5 h-3.5" />
@@ -312,7 +312,7 @@ export function VideoBlock({ lesson, videoConfig, onConfig, script, onScriptChan
               </div>
             </>
           ) : (
-            <div className="rounded-xl bg-gradient-to-br from-slate-900 to-slate-800 aspect-video flex flex-col items-center justify-center gap-3 text-center px-6">
+            <div className="rounded-xl bg-primary aspect-video flex flex-col items-center justify-center gap-3 text-center px-6">
               <p className="text-sm text-slate-300">No video yet — describe it and hit Generate.</p>
             </div>
           )}
@@ -323,7 +323,7 @@ export function VideoBlock({ lesson, videoConfig, onConfig, script, onScriptChan
               placeholder='e.g. "Explain atomic structure with animated diagrams aimed at IGCSE students"'
               className="h-10 rounded-xl text-sm"
             />
-            <Button className="rounded-xl gap-1.5 shrink-0 bg-gradient-to-r from-[#096ab7] to-[#d9efff] text-white" disabled={busy}
+            <Button className="rounded-xl gap-1.5 shrink-0 bg-primary text-white" disabled={busy}
               onClick={run}>
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
               {script ? 'Regenerate script' : 'Generate'}
@@ -534,7 +534,7 @@ export function QuizBlock({ value, onChange, ai, generating, settings, onSetting
       {value.map((q, i) => (
         <div key={i} className="rounded-xl border border-border p-3 space-y-2">
           <div className="flex items-start gap-2">
-            <span className="text-xs font-bold text-muted-foreground mt-2 shrink-0">Q{i + 1}</span>
+            <span className="text-xs font-semibold text-muted-foreground mt-2 shrink-0">Q{i + 1}</span>
             <Textarea value={q.question} onChange={e => update(i, { question: e.target.value })} className="min-h-9 rounded-lg text-sm" placeholder="Question text" />
             <button onClick={() => onChange(value.filter((_, j) => j !== i))} className="text-muted-foreground hover:text-[var(--ps-tile-ink)] mt-2 shrink-0" title="Delete question">
               <Trash2 className="w-3.5 h-3.5" />
@@ -628,7 +628,7 @@ export function AssignmentBlock({ value, onChange }: {
         placeholder="Full assignment brief students will see…" className="min-h-28 rounded-xl text-sm" />
 
       <div className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Marking rubric</p>
+        <p className="text-xs font-medium text-muted-foreground">Marking rubric</p>
         {rubric.map((r, i) => (
           <div key={i} className="grid grid-cols-[1fr_2fr_64px_104px_auto] gap-2 items-center">
             <Input value={r.criterion} onChange={e => updateRubric(i, { criterion: e.target.value })} placeholder="Criterion" className="h-8 rounded-lg text-xs" />
@@ -696,7 +696,7 @@ export function AssessmentBlock({ value, onChange, ai, generating, onDraftSectio
       </div>
 
       <div className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Section structure</p>
+        <p className="text-xs font-medium text-muted-foreground">Section structure</p>
         {sections.map((s, i) => (
           <div key={i} className="grid grid-cols-[100px_1fr_70px_auto] gap-2 items-center">
             <select value={s.bloom} onChange={e => onChange({ ...value, sections: sections.map((x, j) => j === i ? { ...x, bloom: e.target.value } : x) })}
@@ -765,12 +765,12 @@ export function AudioBlock({
           <p className="text-sm text-muted-foreground">
             {writing ? 'The audio script is being written.' : scriptStatus === 'failed' ? 'The audio script failed. Try again.' : 'No audio summary yet.'}
           </p>
-          <Button size="sm" className="rounded-xl gap-1.5 bg-gradient-to-r from-[#096ab7] to-[#d9efff] text-white" disabled={writing} onClick={run}>
+          <Button size="sm" className="rounded-xl gap-1.5 bg-primary text-white" disabled={writing} onClick={run}>
             {writing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
             {writing ? 'Writing the audio script…' : 'Generate Audio Script'}
           </Button>
         </div>
-        {writing && <div className="h-1.5 rounded-full bg-muted overflow-hidden"><div className="h-full w-2/3 bg-[#096ab7] animate-pulse" /></div>}
+        {writing && <div className="h-1.5 rounded-full bg-muted overflow-hidden"><div className="h-full w-2/3 bg-primary animate-pulse" /></div>}
       </div>
     );
   }

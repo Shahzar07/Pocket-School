@@ -110,7 +110,7 @@ export default function StudentAttendancePage() {
       <div className="bg-card border border-border rounded-3xl p-8 text-center max-w-md w-full card-glow">
         <p className="font-heading text-xl text-foreground mb-2">Couldn&apos;t load this page.</p>
         <p className="text-sm text-muted-foreground mb-6 break-words">{error}</p>
-        <Button onClick={load} className="rounded-full h-11 px-6 font-bold">Retry</Button>
+        <Button onClick={load} className="rounded-full h-11 px-6 font-semibold">Retry</Button>
       </div>
     </div>
   );
@@ -124,7 +124,7 @@ export default function StudentAttendancePage() {
         animate="visible"
         custom={0}
       >
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">
+        <p className="text-[12px] font-medium text-primary">
           Records
         </p>
         <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight mt-1.5">
@@ -189,15 +189,15 @@ export default function StudentAttendancePage() {
                       <ClipboardCheck className="w-5 h-5 text-primary-foreground" />
                     </div>
                     <div>
-                      <p className="font-heading font-bold text-foreground text-lg">{ca.courseTitle}</p>
-                      <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wider mt-0.5">
+                      <p className="font-heading font-semibold text-foreground text-lg">{ca.courseTitle}</p>
+                      <p className="text-xs text-muted-foreground font-medium mt-0.5">
                         {ca.records.length} session{ca.records.length !== 1 ? 's' : ''} recorded
                       </p>
                     </div>
                   </div>
                   <div className="text-right">
                     <p className="font-heading text-4xl" style={{ color: `var(${accentVar(rateTone)})` }}>{rate}%</p>
-                    <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wider mt-1">
+                    <p className="text-xs text-muted-foreground font-medium mt-1">
                       attendance rate
                     </p>
                     <p className="text-[11px] text-muted-foreground mt-1">
@@ -234,7 +234,7 @@ export default function StudentAttendancePage() {
                     </div>
                   ))}
                   {ca.records.length > 6 && (
-                    <p className="text-xs text-muted-foreground text-center pt-2 pb-1 font-semibold uppercase tracking-wider">
+                    <p className="text-xs text-muted-foreground text-center pt-2 pb-1 font-medium">
                       +{ca.records.length - 6} more sessions
                     </p>
                   )}

@@ -13,35 +13,35 @@ export function AdminHelpGuide() {
   const keys = missingKeys(adminTools());
   return (
     <div className="space-y-6">
-      <section className="rounded-[24px] border border-[#D5E6EA] bg-white p-5">
-        <h2 className="font-heading text-2xl text-[#11131b]">Your login</h2>
+      <section className="rounded-[24px] border border-border bg-white p-5">
+        <h2 className="font-heading text-2xl text-foreground">Your login</h2>
         {note ? (
           <>
-            <p className="mt-2 text-sm text-[#11131b]">{note.label}. {note.can}</p>
-            <p className="mt-2 text-sm text-[#096ab7]">{note.hidden}</p>
+            <p className="mt-2 text-sm text-foreground">{note.label}. {note.can}</p>
+            <p className="mt-2 text-sm text-primary">{note.hidden}</p>
           </>
-        ) : <p className="mt-2 text-sm text-[#11131b]">Sign in with an admin role to see the full desk.</p>}
+        ) : <p className="mt-2 text-sm text-foreground">Sign in with an admin role to see the full desk.</p>}
       </section>
-      <section className="rounded-[24px] border border-[#D5E6EA] bg-white p-5">
-        <h2 className="font-heading text-2xl text-[#11131b]">Where each tool lives</h2>
+      <section className="rounded-[24px] border border-border bg-white p-5">
+        <h2 className="font-heading text-2xl text-foreground">Where each tool lives</h2>
         <ul className="mt-3 space-y-3">
           {tools.map((tool) => (
             <li key={tool.path}>
-              <a className="font-semibold text-[#096ab7]" href={tool.path}>{tool.title}</a>
-              <p className="text-sm text-[#11131b]">{tool.purpose}</p>
-              <p className="text-xs text-[#096ab7]">{tool.path}</p>
+              <a className="font-semibold text-primary" href={tool.path}>{tool.title}</a>
+              <p className="text-sm text-foreground">{tool.purpose}</p>
+              <p className="text-xs text-primary">{tool.path}</p>
             </li>
           ))}
         </ul>
       </section>
       {staff === 'super_admin' || staff === 'admin' ? (
-        <section className="rounded-[24px] border border-[#D5E6EA] bg-white p-5">
-          <h2 className="font-heading text-2xl text-[#11131b]">Keys that still say coming soon</h2>
+        <section className="rounded-[24px] border border-border bg-white p-5">
+          <h2 className="font-heading text-2xl text-foreground">Keys that still say coming soon</h2>
           <ul className="mt-3 space-y-3">
             {keys.map((item) => (
               <li key={item.key}>
-                <p className="text-sm font-semibold text-[#11131b]">{item.key}</p>
-                <p className="text-sm text-[#096ab7]">{item.effect}</p>
+                <p className="text-sm font-semibold text-foreground">{item.key}</p>
+                <p className="text-sm text-primary">{item.effect}</p>
               </li>
             ))}
           </ul>

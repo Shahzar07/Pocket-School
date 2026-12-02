@@ -58,7 +58,7 @@ export function CheckoutPanel({
       <section className="bg-card border border-border rounded-2xl shadow-[var(--shadow-card)] p-5 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">Checkout</p>
+            <p className="text-[12px] font-medium text-primary">Checkout</p>
             <h2 className="font-heading text-2xl tracking-tight mt-1">{quote.title}</h2>
             {quote.highlights && quote.highlights.length > 0 ? (
               <ul className="mt-3 max-w-xl space-y-1 text-sm text-muted-foreground">
@@ -154,7 +154,7 @@ export function CheckoutPanel({
             type="button"
             onClick={onPay}
             disabled={busy || methods.length === 0}
-            className="w-full h-11 rounded-full bg-primary text-primary-foreground text-sm font-bold disabled:opacity-60"
+            className="w-full h-11 rounded-full bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-60"
           >
             {busy ? 'Starting…' : payLabel ?? 'Pay now'}
           </button>

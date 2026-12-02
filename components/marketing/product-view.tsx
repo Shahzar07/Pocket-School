@@ -30,9 +30,9 @@ export function ProductView({ page }: { page: MarketPage }) {
         <div className="flex flex-wrap gap-3">
           {page.links.map((link) => (
             link.href.startsWith('mailto:') ? (
-              <a key={link.href} className="inline-flex min-h-11 items-center rounded-full bg-[#d9efff] px-4 text-sm font-bold text-[#11131b]" href={link.href}>{link.label}</a>
+              <a key={link.href} className="inline-flex min-h-11 items-center rounded-full bg-secondary px-4 text-sm font-semibold text-foreground" href={link.href}>{link.label}</a>
             ) : (
-              <Link key={link.href} className="inline-flex min-h-11 items-center rounded-full bg-[#096ab7] px-4 text-sm font-bold text-white" href={link.href}>{link.label}</Link>
+              <Link key={link.href} className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground" href={link.href}>{link.label}</Link>
             )
           ))}
         </div>

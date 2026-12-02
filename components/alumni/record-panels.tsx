@@ -39,7 +39,7 @@ export function CompletedShelf({
   return (
     <section className="space-y-4 rounded-[28px] border border-line bg-white p-5 text-ink">
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-deep">Finished</p>
+        <p className="text-[12px] font-medium text-blue-deep">Finished</p>
         <h2 className="font-heading text-3xl tracking-tight">Completed</h2>
       </div>
       <div className="space-y-3">
@@ -107,7 +107,7 @@ export function AlumniOfferCard({
   const profileUrl = studentNumber ? `https://poketschool.ai/p/${studentNumber}` : '';
   return (
     <section className="space-y-4 rounded-[28px] border border-line bg-white p-5 text-ink">
-      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-deep">Alumni</p>
+      <p className="text-[12px] font-medium text-blue-deep">Alumni</p>
       <h2 className="font-heading text-3xl tracking-tight">Your record stays</h2>
       <p className="text-sm leading-relaxed">
         {name ? `${name}, your` : 'Your'} account is an individual account. Your profile, student number, certificates, badges, transcript, and progress stay.
@@ -197,7 +197,7 @@ export function AlumniBoard({
     <section className="space-y-5 rounded-[28px] bg-wash p-5 text-ink">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-deep">Alumni</p>
+          <p className="text-[12px] font-medium text-blue-deep">Alumni</p>
           <h1 className="font-heading text-4xl tracking-tight">{schoolName}</h1>
         </div>
         <p className="rounded-full bg-blue-deep px-4 py-2 text-sm font-semibold text-white">{people.length} alumni</p>
@@ -286,7 +286,7 @@ export function FinalSummaryCard({
   const copy = parentFinalSummary({ institutionName, childName, level, certificates });
   return (
     <article className="rounded-[28px] border border-line bg-background p-5 text-ink">
-      <p className="text-[11px] font-bold uppercase tracking-[0.16em]">Parent Explainer</p>
+      <p className="text-[12px] font-medium">Parent Explainer</p>
       <h2 className="mt-1 font-heading text-2xl">{copy.title}</h2>
       <p className="mt-2 text-sm leading-relaxed">{copy.body}</p>
     </article>

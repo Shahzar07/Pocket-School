@@ -150,7 +150,7 @@ export default function AchievementsPage() {
     <div className="max-w-6xl mx-auto px-0 sm:px-2 pb-12 space-y-10">
       {/* Page Header */}
       <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0}>
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">
+        <p className="text-[12px] font-medium text-primary">
           Your Progress
         </p>
         <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight mt-1.5">
@@ -162,7 +162,7 @@ export default function AchievementsPage() {
       <div className="grid grid-cols-3 gap-4">
         {[
           { label: 'Total XP', value: xp.toLocaleString(), icon: <Zap className="w-6 h-6 text-primary" />, accent: 'bg-primary' },
-          { label: 'Badges', value: badges.length, icon: <Star className="w-6 h-6 text-[var(--ps-tile-ink)]" />, accent: 'bg-[#096ab7]' },
+          { label: 'Badges', value: badges.length, icon: <Star className="w-6 h-6 text-[var(--ps-tile-ink)]" />, accent: 'bg-primary' },
           { label: 'Leaderboard', value: myRank > 0 ? `#${myRank}` : '—', icon: <Crown className="w-6 h-6 text-[var(--ps-cyan-text)]" />, accent: 'bg-[var(--ps-cyan)]' },
         ].map((s, i) => (
           <motion.div
@@ -176,7 +176,7 @@ export default function AchievementsPage() {
             <span className={`absolute top-0 left-6 right-6 h-[3px] rounded-b-full ${s.accent} opacity-80`} />
             <div className="flex justify-center mb-3">{s.icon}</div>
             <p className="font-heading text-4xl sm:text-5xl text-foreground">{s.value}</p>
-            <p className="text-xs text-muted-foreground mt-2 font-semibold uppercase tracking-wider">{s.label}</p>
+            <p className="text-xs text-muted-foreground mt-2 font-medium">{s.label}</p>
           </motion.div>
         ))}
       </div>
@@ -191,7 +191,7 @@ export default function AchievementsPage() {
           className="bg-card border border-border rounded-3xl p-5 sm:p-6 relative overflow-hidden card-glow"
         >
           <span className="absolute top-0 left-6 right-6 h-[3px] rounded-b-full bg-primary opacity-80" />
-          <h2 className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Next Badge</h2>
+          <h2 className="text-[12px] font-medium text-primary">Next Badge</h2>
           <p className="font-heading text-3xl text-foreground mt-1.5 mb-4">Up Next</p>
           <div className="flex items-center gap-4">
             <BadgeArt icon={nextBadge.icon} size={56} title={nextBadge.name} />
@@ -210,7 +210,7 @@ export default function AchievementsPage() {
         {/* Badges */}
         <div>
           <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={5}>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Collection</p>
+            <p className="text-[12px] font-medium text-primary">Collection</p>
             <h2 className="font-heading text-3xl text-foreground mt-1.5 mb-4">All Badges</h2>
           </motion.div>
           <div className="space-y-3">
@@ -285,7 +285,7 @@ export default function AchievementsPage() {
         {/* Leaderboard */}
         <div>
           <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={5}>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Rankings</p>
+            <p className="text-[12px] font-medium text-primary">Rankings</p>
             <h2 className="font-heading text-3xl text-foreground mt-1.5 mb-4">Top Learners</h2>
           </motion.div>
           <div className="space-y-2">

@@ -38,7 +38,7 @@ export function CopyrightDisclaimerModal() {
           <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center shrink-0">
             <ShieldCheck className="w-5 h-5 text-blue-600" />
           </div>
-          <h2 id="copyright-disclaimer-title" className="text-lg font-bold text-[#202124] flex-1">Copyright & Upload Policy</h2>
+          <h2 id="copyright-disclaimer-title" className="text-lg font-semibold text-[#202124] flex-1">Copyright & Upload Policy</h2>
           <CloseControl onClose={dismiss} />
         </div>
         <div className="text-sm text-[#5F6368] space-y-3 mb-5">

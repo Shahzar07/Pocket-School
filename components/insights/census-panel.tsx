@@ -38,10 +38,10 @@ function Card({ title, children, csvName, headers, rows }: {
   rows: (string | number)[][];
 }) {
   return (
-    <section className="rounded-3xl border border-[#11131b]/10 bg-white p-4 shadow-sm">
+    <section className="rounded-3xl border border-foreground/10 bg-white p-4 shadow-sm">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold text-[#11131b]">{title}</h2>
-        <Button type="button" variant="outline" className="h-8 rounded-full border-[#096ab7] text-[#11131b]" onClick={() => download(csvName, insightsCsv(headers, rows))}>
+        <h2 className="font-semibold text-foreground">{title}</h2>
+        <Button type="button" variant="outline" className="h-8 rounded-full border-border text-foreground" onClick={() => download(csvName, insightsCsv(headers, rows))}>
           Export CSV
         </Button>
       </div>
@@ -124,43 +124,43 @@ export function CensusPanel({
   return (
     <DashPage>
       <DashHeader
-        eyebrow={<span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#096ab7]">Grouped statistics</span>}
+        eyebrow={<span className="text-[12px] font-medium text-primary">Grouped statistics</span>}
         title="Insights"
         accent={locked ? 'Your institution' : 'Platform'}
         description="Counts update when someone signs up, studies, or spends Sparks. Groups smaller than five people are hidden. Charts never show one student."
       />
       <form className="grid gap-3 rounded-3xl bg-[#11131b] p-4 text-[#eaf6ff] md:grid-cols-3 xl:grid-cols-6" onSubmit={(event) => event.preventDefault()}>
-        <label className="text-xs font-semibold uppercase tracking-wider">From
+        <label className="text-xs font-medium">From
           <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white" aria-label="From date" />
         </label>
-        <label className="text-xs font-semibold uppercase tracking-wider">To
+        <label className="text-xs font-medium">To
           <input type="date" value={to} onChange={(event) => setTo(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white" aria-label="To date" />
         </label>
-        <label className="text-xs font-semibold uppercase tracking-wider">Country
-          <select value={country} onChange={(event) => { setCountry(event.target.value); setState(''); }} className="mt-1 h-11 w-full rounded-xl border border-white/10 bg-[#102820] px-3 text-sm" aria-label="Country filter">
+        <label className="text-xs font-medium">Country
+          <select value={country} onChange={(event) => { setCountry(event.target.value); setState(''); }} className="mt-1 h-11 w-full rounded-xl border border-white/10 bg-card px-3 text-sm" aria-label="Country filter">
             <option value="">All countries</option>
             {countryRows.map((place) => <option key={place.country} value={place.country}>{place.country}</option>)}
           </select>
         </label>
-        <label className="text-xs font-semibold uppercase tracking-wider">State
-          <select value={state} onChange={(event) => setState(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/10 bg-[#102820] px-3 text-sm" aria-label="State filter">
+        <label className="text-xs font-medium">State
+          <select value={state} onChange={(event) => setState(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/10 bg-card px-3 text-sm" aria-label="State filter">
             <option value="">All states</option>
             {stateRows.map((row) => <option key={row.name} value={row.name}>{row.name}</option>)}
           </select>
         </label>
-        <label className="text-xs font-semibold uppercase tracking-wider">Gender
-          <select value={gender} onChange={(event) => setGender(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/10 bg-[#102820] px-3 text-sm" aria-label="Gender filter">
+        <label className="text-xs font-medium">Gender
+          <select value={gender} onChange={(event) => setGender(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/10 bg-card px-3 text-sm" aria-label="Gender filter">
             <option value="">All</option>
             <option value="female">Female</option>
             <option value="male">Male</option>
           </select>
         </label>
-        <label className="text-xs font-semibold uppercase tracking-wider">Level
+        <label className="text-xs font-medium">Level
           <LevelMenu ariaLabel="Level filter" value={level} valueKind="label" allowEmpty emptyLabel="All levels" extra={levels.filter((name) => name && !LEARNER_LEVELS.some((item) => item.label === name))} onChange={setLevel} />
         </label>
         {!locked && (
-          <label className="text-xs font-semibold uppercase tracking-wider md:col-span-2">Institution
-            <select value={scopeId} onChange={(event) => setScopeId(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/10 bg-[#102820] px-3 text-sm" aria-label="Institution filter">
+          <label className="text-xs font-medium md:col-span-2">Institution
+            <select value={scopeId} onChange={(event) => setScopeId(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-white/10 bg-card px-3 text-sm" aria-label="Institution filter">
               <option value="">Whole platform</option>
               {institutions.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
             </select>
@@ -168,9 +168,9 @@ export function CensusPanel({
         )}
       </form>
 
-      {loading && <p className="text-sm text-[#11131b]">Loading grouped counts…</p>}
+      {loading && <p className="text-sm text-foreground">Loading grouped counts…</p>}
       {shown?.suppressed && (
-        <p className="rounded-2xl bg-[#eaf6ff] px-4 py-3 text-sm text-[#11131b]">This view has fewer than five people, so the charts stay empty.</p>
+        <p className="rounded-2xl bg-muted px-4 py-3 text-sm text-foreground">This view has fewer than five people, so the charts stay empty.</p>
       )}
 
       {shown && !shown.suppressed && (
@@ -183,7 +183,7 @@ export function CensusPanel({
               ['Monthly active', shown.active.mau, '#3C8DFF'],
             ].map(([label, value, colour]) => (
               <article key={String(label)} className="rounded-3xl p-4 text-white" style={{ background: String(colour) }}>
-                <p className="text-xs font-semibold uppercase tracking-wider text-white/80">{label}</p>
+                <p className="text-xs font-medium text-white/80">{label}</p>
                 <p className="mt-1 font-heading text-3xl">{value}</p>
               </article>
             ))}
@@ -199,7 +199,7 @@ export function CensusPanel({
             ])}
           >
             <WorldMap places={countryRows} selected={country} onPick={(code) => { setCountry(code); setState(''); }} />
-            <p className="mt-2 text-xs text-[#11131b]/70">Gold marks more students. Click a country for its states. Cities come from the signup region, never a precise location.</p>
+            <p className="mt-2 text-xs text-foreground/70">Gold marks more students. Click a country for its states. Cities come from the signup region, never a precise location.</p>
             <div className="mt-4 h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={stateRows}>
@@ -271,11 +271,11 @@ export function CensusPanel({
                 ['institution students', shown.membership.institution],
               ]}
             >
-              <ul className="grid grid-cols-2 gap-2 text-sm text-[#11131b]">
-                <li className="rounded-2xl bg-[#eaf6ff] px-3 py-3">Students <strong className="block text-xl">{shown.roles.student}</strong></li>
-                <li className="rounded-2xl bg-[#eaf6ff] px-3 py-3">Parents <strong className="block text-xl">{shown.roles.parent}</strong></li>
+              <ul className="grid grid-cols-2 gap-2 text-sm text-foreground">
+                <li className="rounded-2xl bg-muted px-3 py-3">Students <strong className="block text-xl">{shown.roles.student}</strong></li>
+                <li className="rounded-2xl bg-muted px-3 py-3">Parents <strong className="block text-xl">{shown.roles.parent}</strong></li>
                 <li className="rounded-2xl bg-[#E7F0FF] px-3 py-3">Teachers <strong className="block text-xl">{shown.roles.teacher}</strong></li>
-                <li className="rounded-2xl bg-[#eaf6ff] px-3 py-3">Independent <strong className="block text-xl">{shown.membership.independent}</strong></li>
+                <li className="rounded-2xl bg-muted px-3 py-3">Independent <strong className="block text-xl">{shown.membership.independent}</strong></li>
                 <li className="col-span-2 rounded-2xl bg-[#11131b] px-3 py-3 text-[#eaf6ff]">Institution students <strong className="block text-xl">{shown.membership.institution}</strong></li>
               </ul>
             </Card>
@@ -287,9 +287,9 @@ export function CensusPanel({
             headers={['school', 'kind', 'country', 'state', 'students']}
             rows={shown.schools.map((row) => [row.name, row.kind, row.country, row.state, row.count])}
           >
-            <table className="w-full text-left text-sm text-[#11131b]">
+            <table className="w-full text-left text-sm text-foreground">
               <thead>
-                <tr className="text-[11px] uppercase tracking-wider text-[#11131b]/60">
+                <tr className="text-[12px] text-foreground/60">
                   <th className="py-2">School</th>
                   <th>Kind</th>
                   <th>Place</th>
@@ -298,7 +298,7 @@ export function CensusPanel({
               </thead>
               <tbody>
                 {shown.schools.map((row) => (
-                  <tr key={`${row.kind}-${row.name}`} className="border-t border-[#11131b]/10">
+                  <tr key={`${row.kind}-${row.name}`} className="border-t border-foreground/10">
                     <td className="py-2 font-semibold">{row.name}</td>
                     <td>{row.kind === 'verified' ? 'Verified institution' : 'Self-reported'}</td>
                     <td>{row.country} · {row.state}</td>

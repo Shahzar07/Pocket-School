@@ -113,7 +113,7 @@ export default function ReferralsPage() {
           </>
         )}
         {enabled && !code && (
-          <button type="button" onClick={() => void create()} className="h-11 px-5 rounded-full bg-primary text-primary-foreground text-sm font-bold">
+          <button type="button" onClick={() => void create()} className="h-11 px-5 rounded-full bg-primary text-primary-foreground text-sm font-semibold">
             Create my link
           </button>
         )}
@@ -129,7 +129,7 @@ export default function ReferralsPage() {
           <label className="text-sm block">Percent
             <input aria-label="Affiliate commission percent" value={commission} onChange={(event) => setCommission(event.target.value)} className="mt-1 h-10 w-28 rounded-xl border border-border px-3 text-sm block" />
           </label>
-          <button type="button" className="h-10 px-4 rounded-full bg-foreground text-background text-sm font-bold" onClick={() => void saveCommission().catch(() => setNotice('Commission was not saved.'))}>Save commission</button>
+          <button type="button" className="h-10 px-4 rounded-full bg-foreground text-background text-sm font-semibold" onClick={() => void saveCommission().catch(() => setNotice('Commission was not saved.'))}>Save commission</button>
         </Panel>
       )}
       <Panel className="space-y-3">
@@ -146,7 +146,7 @@ export default function ReferralsPage() {
           <input aria-label="Quantity limit" value={quantityLimit} onChange={(event) => setQuantityLimit(event.target.value)} className="h-10 w-24 rounded-xl border border-border px-3 text-sm" />
           <input aria-label="Promo end date" type="date" value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)} className="h-10 rounded-xl border border-border px-3 text-sm" />
         </div>
-        <button type="button" className="h-10 px-4 rounded-full bg-foreground text-background text-sm font-bold" onClick={() => void savePromo().catch((error: unknown) => setNotice(error instanceof Error ? error.message : 'Promo was not saved.'))}>Publish promo</button>
+        <button type="button" className="h-10 px-4 rounded-full bg-foreground text-background text-sm font-semibold" onClick={() => void savePromo().catch((error: unknown) => setNotice(error instanceof Error ? error.message : 'Promo was not saved.'))}>Publish promo</button>
       </Panel>
     </DashPage>
   );

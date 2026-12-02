@@ -27,7 +27,7 @@ export function AcademyLockup({
           <PoketMark className="h-5 w-5" style={{ color: accent || (light ? 'var(--primary)' : '#ffffff') }} />
         </span>
       )}
-      <span className="font-bold text-xl">{name}</span>
+      <span className="font-semibold text-xl">{name}</span>
       {powered ? <span className={`text-xs ${light ? 'text-muted-foreground' : 'text-white/70'}`}>Powered by Poket School</span> : null}
     </span>
   );

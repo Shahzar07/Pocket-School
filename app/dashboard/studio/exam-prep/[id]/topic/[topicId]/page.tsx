@@ -144,7 +144,7 @@ function TopicInner({ params }: { params: Promise<{ id: string; topicId: string 
       <Panel>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">{allTopics ? 'All topics' : `Topic ${(topic?.order ?? 0) + 1} of ${prep.topics.length}`}</p>
+            <p className="text-[12px] font-medium text-primary">{allTopics ? 'All topics' : `Topic ${(topic?.order ?? 0) + 1} of ${prep.topics.length}`}</p>
             <h1 className="font-heading text-[28px] leading-tight tracking-[-0.03em] text-foreground mt-1">{allTopics ? 'Ask ET AI about your notes' : topic!.title}</h1>
             {topic && <p className="text-[14px] text-muted-foreground mt-1 max-w-2xl">{topic.summary}</p>}
           </div>
@@ -284,7 +284,7 @@ function TopicChat({ prep, topic, loadMaterial }: { prep: ExamPrep; topic: Study
         )}
         {messages.map((m, i) => (
           <div key={i} className={`flex ${m.role === 'student' ? 'justify-end' : 'gap-2.5'}`}>
-            {m.role === 'tutor' && <span className="h-7 px-1.5 rounded-full bg-primary text-primary-foreground text-[9px] font-bold inline-flex items-center justify-center shrink-0 tracking-tight">ET AI</span>}
+            {m.role === 'tutor' && <span className="h-7 px-1.5 rounded-full bg-primary text-primary-foreground text-[9px] font-semibold inline-flex items-center justify-center shrink-0 tracking-tight">ET AI</span>}
             <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-[14px] ${m.role === 'student' ? 'bg-foreground text-background rounded-tr-md whitespace-pre-wrap' : 'bg-primary/[0.06] border border-primary/15 rounded-tl-md'}`}>
               {m.role === 'tutor' ? <div className="prose prose-sm max-w-none [&_p]:my-1"><MathMarkdown>{m.text}</MathMarkdown></div> : m.text}
             </div>
@@ -292,7 +292,7 @@ function TopicChat({ prep, topic, loadMaterial }: { prep: ExamPrep; topic: Study
         ))}
         {streaming !== null && (
           <div className="flex gap-2.5">
-            <span className="h-7 px-1.5 rounded-full bg-primary text-primary-foreground text-[9px] font-bold inline-flex items-center justify-center shrink-0 tracking-tight">ET AI</span>
+            <span className="h-7 px-1.5 rounded-full bg-primary text-primary-foreground text-[9px] font-semibold inline-flex items-center justify-center shrink-0 tracking-tight">ET AI</span>
             <div className="max-w-[85%] rounded-2xl rounded-tl-md bg-primary/[0.06] border border-primary/15 px-4 py-2.5 text-[14px]">
               {streaming ? <div className="prose prose-sm max-w-none [&_p]:my-1"><MathMarkdown>{streaming}</MathMarkdown></div> : <Loader2 className="w-4 h-4 animate-spin text-primary" />}
             </div>

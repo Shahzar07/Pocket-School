@@ -123,12 +123,12 @@ function FunctionAnalysis() {
         </div>
         {analysis.ok ? (
           <dl className="mt-5 space-y-3 text-[14px]">
-            <div><dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Function</dt><dd className="[&_p]:my-0"><MathMarkdown>{`$f(x) = ${exprToTex(input)}$`}</MathMarkdown></dd></div>
-            <div><dt className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: SERIES_COLORS[1] }}>First derivative</dt><dd className="[&_p]:my-0"><MathMarkdown>{`$f'(x) = ${exprToTex(analysis.d1)}$`}</MathMarkdown></dd></div>
-            <div><dt className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: SERIES_COLORS[2] }}>Second derivative</dt><dd className="[&_p]:my-0"><MathMarkdown>{`$f''(x) = ${exprToTex(analysis.d2)}$`}</MathMarkdown></dd></div>
-            <div><dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">y-intercept</dt><dd className="tabular-nums">(0, {fmt(analysis.yInt)})</dd></div>
-            <div><dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Roots</dt><dd className="tabular-nums">{analysis.roots.length ? analysis.roots.map(r => `x = ${fmt(r)}`).join(', ') : 'none found in range'}</dd></div>
-            <div><dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Stationary points</dt>
+            <div><dt className="text-[12px] font-medium text-muted-foreground">Function</dt><dd className="[&_p]:my-0"><MathMarkdown>{`$f(x) = ${exprToTex(input)}$`}</MathMarkdown></dd></div>
+            <div><dt className="text-[12px] font-medium" style={{ color: SERIES_COLORS[1] }}>First derivative</dt><dd className="[&_p]:my-0"><MathMarkdown>{`$f'(x) = ${exprToTex(analysis.d1)}$`}</MathMarkdown></dd></div>
+            <div><dt className="text-[12px] font-medium" style={{ color: SERIES_COLORS[2] }}>Second derivative</dt><dd className="[&_p]:my-0"><MathMarkdown>{`$f''(x) = ${exprToTex(analysis.d2)}$`}</MathMarkdown></dd></div>
+            <div><dt className="text-[12px] font-medium text-muted-foreground">y-intercept</dt><dd className="tabular-nums">(0, {fmt(analysis.yInt)})</dd></div>
+            <div><dt className="text-[12px] font-medium text-muted-foreground">Roots</dt><dd className="tabular-nums">{analysis.roots.length ? analysis.roots.map(r => `x = ${fmt(r)}`).join(', ') : 'none found in range'}</dd></div>
+            <div><dt className="text-[12px] font-medium text-muted-foreground">Stationary points</dt>
               <dd className="space-y-0.5">{analysis.stationary.length ? analysis.stationary.map((p, i) => <p key={i} className="tabular-nums">{p.kind} at ({fmt(p.x)}, {fmt(p.y)})</p>) : 'none found in range'}</dd></div>
           </dl>
         ) : (
@@ -265,9 +265,9 @@ function EquationPuzzle() {
         <PanelHeader title="How to play" />
         <ul className="space-y-2.5 text-[14px]">
           <li>Find the hidden equation in {GUESSES} tries. Every guess must be a true equation of exactly {LENGTH} characters, like <span className="font-mono">12+35=47</span>.</li>
-          <li className="flex gap-2 items-center"><span className={`w-7 h-7 rounded-lg grid place-items-center font-bold ${TILE.hit}`}>4</span> Right symbol, right place.</li>
-          <li className="flex gap-2 items-center"><span className={`w-7 h-7 rounded-lg grid place-items-center font-bold ${TILE.near}`}>+</span> In the equation, wrong place.</li>
-          <li className="flex gap-2 items-center"><span className={`w-7 h-7 rounded-lg grid place-items-center font-bold ${TILE.miss}`}>9</span> Not in the equation.</li>
+          <li className="flex gap-2 items-center"><span className={`w-7 h-7 rounded-lg grid place-items-center font-semibold ${TILE.hit}`}>4</span> Right symbol, right place.</li>
+          <li className="flex gap-2 items-center"><span className={`w-7 h-7 rounded-lg grid place-items-center font-semibold ${TILE.near}`}>+</span> In the equation, wrong place.</li>
+          <li className="flex gap-2 items-center"><span className={`w-7 h-7 rounded-lg grid place-items-center font-semibold ${TILE.miss}`}>9</span> Not in the equation.</li>
           <li className="text-muted-foreground">Normal order of operations applies: × and ÷ before + and −.</li>
         </ul>
       </Panel>

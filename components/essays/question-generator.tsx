@@ -115,7 +115,7 @@ export function QuestionGenerator({
       </div>
       {current && (
         <article className="rounded-2xl border border-border bg-card p-4" data-testid="essay-question">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+          <p className="text-[12px] font-medium text-muted-foreground">
             {current.subject} · {essayLevelLabel(current.level)} · {ESSAY_TYPES.find(item => item.id === current.type)?.label}
           </p>
           <p className="mt-2 text-lg font-semibold leading-snug">{current.question}</p>

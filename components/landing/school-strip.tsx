@@ -10,7 +10,7 @@ export function SchoolMarquee({ names }: { names: readonly string[] }) {
   const loop = [...names, ...names];
   return (
     <section aria-label="Students from these schools learn with Poket School" className="overflow-hidden bg-[#203337] text-[#E9F7FA]">
-      <p className="px-4 pt-5 text-center text-[11px] font-bold uppercase tracking-[0.22em] text-[#1E6A83]">
+      <p className="px-4 pt-5 text-center text-[12px] font-medium text-primary">
         Students from these schools learn with Poket School
       </p>
       <div className="relative mt-3 pb-5">

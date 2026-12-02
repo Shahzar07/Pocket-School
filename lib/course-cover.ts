@@ -7,16 +7,20 @@
  * cover, so a course's artwork doesn't change between page loads.
  */
 
-/** Palette pairs — each is a readable gradient with white text on top. */
+/**
+ * Exercise-book cover colours. Each is one flat, muted cloth tone with a
+ * slightly darker spine, so a shelf of courses reads as books, not banners.
+ * White text on every base clears 4.5:1.
+ */
 const GRADIENTS: [string, string][] = [
-  ['#1E6A83', '#0B1417'], // brand blue, white label stays AA
-  ['#0ea5e9', '#1e3a8a'], // sky → indigo
-  ['#10b981', '#065f46'], // emerald
-  ['#8b5cf6', '#4c1d95'], // violet
-  ['#ef4444', '#7f1d1d'], // red
-  ['#ec4899', '#831843'], // pink
-  ['#0E7A62', '#0B1417'], // green, white label stays AA
-  ['#6366f1', '#312e81'], // indigo
+  ['#24405f', '#1b3149'], // ink navy
+  ['#2c4a3e', '#213830'], // bottle green
+  ['#5c2f2f', '#472424'], // oxblood
+  ['#3a4150', '#2d323e'], // slate
+  ['#6b5326', '#55411d'], // ochre
+  ['#45344f', '#36283e'], // plum
+  ['#1f4a50', '#18393e'], // deep teal
+  ['#2b2d33', '#202226'], // graphite
 ];
 
 /**
@@ -53,7 +57,7 @@ function esc(s: string): string {
 /** Up to two initials from the subject, e.g. "Additional Mathematics" → "AM". */
 function initials(text: string): string {
   const words = text.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return '📘';
+  if (words.length === 0) return 'PS';
   return words.slice(0, 2).map(w => w[0]).join('').toUpperCase();
 }
 
@@ -92,21 +96,28 @@ export function courseCover(
   const cy = 20 + (hash(key + 'y') % 40);
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 800 450" role="img" aria-label="${esc(title)}">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="${from}"/>
-      <stop offset="100%" stop-color="${to}"/>
-    </linearGradient>
-  </defs>
-  <rect width="800" height="450" fill="url(#g)"/>
-  <circle cx="${cx * 8}" cy="${cy * 8}" r="200" fill="#ffffff" opacity="0.10"/>
-  <circle cx="${800 - cx * 6}" cy="${450 - cy * 4}" r="130" fill="#ffffff" opacity="0.08"/>
-  <text x="64" y="250" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif"
-        font-size="150" font-weight="800" fill="#ffffff" opacity="0.92">${esc(label)}</text>
-  <text x="66" y="320" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif"
-        font-size="30" font-weight="600" fill="#ffffff" opacity="0.85">${esc(subject || 'Course')}</text>
+  <rect width="800" height="450" fill="${from}"/>
+  <rect width="56" height="450" fill="${to}"/>
+  <rect x="56" width="2" height="450" fill="#000000" opacity="0.18"/>
+  <rect x="${120 + (cx % 8)}" y="${132 + (cy % 8)}" width="440" height="186" rx="10" fill="#f6f4ef"/>
+  <rect x="${144 + (cx % 8)}" y="${248 + (cy % 8)}" width="392" height="2" fill="${from}" opacity="0.25"/>
+  <rect x="${144 + (cx % 8)}" y="${278 + (cy % 8)}" width="392" height="2" fill="${from}" opacity="0.25"/>
+  <text x="${144 + (cx % 8)}" y="${222 + (cy % 8)}" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif"
+        font-size="56" font-weight="500" letter-spacing="-1" fill="#15171b">${esc(label)}</text>
+  <text x="${144 + (cx % 8)}" y="${270 + (cy % 8)}" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif"
+        font-size="22" font-weight="400" fill="#4a4f59">${esc((subject || 'Course').slice(0, 34))}</text>
 </svg>`;
 
   // encodeURIComponent rather than base64 — smaller, and readable in devtools.
   return `data:image/svg+xml,${encodeURIComponent(svg.replace(/\n\s*/g, ' '))}`;
+}
+
+/**
+ * The cover to show for a course. Courses seeded before the book covers kept
+ * the old gradient artwork in their stored thumbnail, so a stored generated
+ * cover is redrawn; an uploaded image is kept as it is.
+ */
+export function displayCover(thumbnailUrl: string | null | undefined, title: string, subject = ''): string {
+  if (thumbnailUrl && !(thumbnailUrl.startsWith('data:image/svg+xml') && thumbnailUrl.includes('linearGradient'))) return thumbnailUrl;
+  return courseCover(title, subject);
 }

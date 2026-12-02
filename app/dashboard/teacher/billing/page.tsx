@@ -174,7 +174,7 @@ export default function TeacherBillingPage() {
         className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4"
       >
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-success mb-2">
+          <p className="text-[12px] font-medium text-success mb-2">
             Billing &amp; Invoices
           </p>
           <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight">
@@ -204,7 +204,7 @@ export default function TeacherBillingPage() {
         </div>
         <Button
           onClick={() => setShowCreate(s => !s)}
-          className="rounded-full h-11 px-5 font-bold bg-gradient-to-r from-success to-teal-600 text-white hover:opacity-90 gap-2"
+          className="rounded-full h-11 px-5 font-semibold bg-[var(--ps-good)] text-white hover:opacity-90 gap-2"
         >
           <Plus className="w-4 h-4" /> New Invoice
         </Button>
@@ -228,7 +228,7 @@ export default function TeacherBillingPage() {
             className="bg-card border border-border rounded-3xl p-5 sm:p-6 relative overflow-hidden card-glow text-center"
           >
             <div className={`absolute top-0 left-0 right-0 h-1 ${s.accent}`} />
-            <p className="text-2xl sm:text-3xl font-bold text-foreground mt-1">
+            <p className="text-2xl sm:text-3xl font-semibold text-foreground mt-1">
               {s.value}
             </p>
             <p className="text-xs text-muted-foreground mt-1">{s.label}</p>
@@ -282,7 +282,7 @@ export default function TeacherBillingPage() {
             <Button
               onClick={handleCreate}
               disabled={saving}
-              className="rounded-full h-11 px-5 font-bold bg-gradient-to-r from-success to-teal-600 text-white hover:opacity-90"
+              className="rounded-full h-11 px-5 font-semibold bg-[var(--ps-good)] text-white hover:opacity-90"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin mr-2" />} Create Invoice
             </Button>
@@ -305,7 +305,7 @@ export default function TeacherBillingPage() {
           animate="visible"
           custom={3}
         >
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-success mb-1">
+          <p className="text-[12px] font-medium text-success mb-1">
             Invoices
           </p>
           <h2 className="font-heading text-3xl text-foreground tracking-tight mb-4">
@@ -350,7 +350,7 @@ export default function TeacherBillingPage() {
                 <p className="text-xs text-muted-foreground/60 mt-1">Due: {(inv.dueDate as any)?.toDate?.().toLocaleDateString() ?? inv.dueDate}</p>
               </div>
               <div className="flex items-center gap-3 shrink-0">
-                <p className="text-lg font-bold text-foreground">{formatMoney(inv.amount, inv.currency)}</p>
+                <p className="text-lg font-semibold text-foreground">{formatMoney(inv.amount, inv.currency)}</p>
                 {inv.status !== 'paid' && inv.status !== 'cancelled' && (
                   <Button
                     size="sm"

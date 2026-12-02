@@ -26,8 +26,8 @@ export interface ExamDraft {
 
 const field = 'mt-1 h-11 w-full rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface)] px-3 text-sm text-[var(--studio-text)]';
 const label = 'text-xs font-semibold text-[var(--studio-dim)]';
-const quiet = 'inline-flex h-10 items-center justify-center rounded-full border border-[#096ab7] bg-transparent px-4 text-sm font-semibold text-[var(--studio-accent-text)]';
-const publish = 'inline-flex h-10 items-center justify-center rounded-full bg-[#d9efff] px-4 text-sm font-semibold text-[#11131b]';
+const quiet = 'inline-flex h-10 items-center justify-center rounded-full border border-border bg-transparent px-4 text-sm font-semibold text-[var(--studio-accent-text)]';
+const publish = 'inline-flex h-10 items-center justify-center rounded-full bg-secondary px-4 text-sm font-semibold text-foreground';
 
 function TypeIcon({ type }: { type: ExamQuestion['type'] }) {
   const Icon = type === 'true_false' ? Scale : type === 'short_answer' ? AlignLeft : ListChecks;
@@ -213,7 +213,7 @@ export function CreateExamForm({
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div id="exam-questions" className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--studio-accent-text)]">{copy.newAssessment}</p>
+            <p className="text-[12px] font-medium text-[var(--studio-accent-text)]">{copy.newAssessment}</p>
             <h2 className="mt-1 font-heading text-3xl tracking-tight text-[var(--studio-text)]">{copy.createExam}</h2>
           </div>
           {preview ? (
@@ -247,7 +247,7 @@ export function CreateExamForm({
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--studio-accent-text)]">{copy.questionsTitle}</p>
+                <p className="text-[12px] font-medium text-[var(--studio-accent-text)]">{copy.questionsTitle}</p>
                 <h3 className="font-heading text-xl text-[var(--studio-text)]">{questions.length} {questions.length === 1 ? copy.questionTitle : copy.questionsTitle}</h3>
               </div>
               <button

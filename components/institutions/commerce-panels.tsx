@@ -9,7 +9,7 @@ export function AccessBadge({ mode }: { mode: CourseAccessMode }) {
   const badge = accessBadge(mode);
   return (
     <span className="inline-flex max-w-full flex-col rounded-2xl border border-border bg-card px-3 py-2">
-      <span className="text-xs font-semibold uppercase tracking-wide text-primary">{badge.title}</span>
+      <span className="text-xs font-medium text-primary">{badge.title}</span>
       <span className="text-sm text-muted-foreground">{badge.detail}</span>
     </span>
   );

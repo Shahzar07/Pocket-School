@@ -480,7 +480,7 @@ export function InstitutionSettings({
           </div>
           <article className="mx-auto w-[220px] rounded-[2rem] border border-border p-3" style={{ background: draft.splashColor || '#096ab7' }}>
             <div className="rounded-[1.4rem] bg-white p-4 text-center text-slate-900">
-              <p className="text-xs uppercase tracking-wider">App</p>
+              <p className="text-xs">App</p>
               <p className="mt-2 font-semibold">{draft.mobileAppName || name}</p>
               {draft.mobileSubtitle && <p className="text-xs">{draft.mobileSubtitle}</p>}
               {!brand.hidePoweredBy && <p className="mt-3 text-[10px]">Powered by Poket School</p>}

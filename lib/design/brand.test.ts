@@ -105,12 +105,13 @@ test('Rochford school colours stay on the ROCHFORD constant', () => {
 
 test('globals.css and the root layout publish the palette', () => {
   const css = readFileSync(path.join(ROOT, 'app/globals.css'), 'utf8');
-  assert.match(css, /--radius-sm:\s*12px/);
-  assert.match(css, /--radius-md:\s*18px/);
-  assert.match(css, /--radius-lg:\s*24px/);
-  assert.match(css, /--radius-xl:\s*32px/);
+  // Controls 6 to 10, cards 12, panels up to 20. Not everything is a pill.
+  assert.match(css, /--radius-sm:\s*6px/);
+  assert.match(css, /--radius-md:\s*8px/);
+  assert.match(css, /--radius-lg:\s*10px/);
+  assert.match(css, /--radius-xl:\s*12px/);
   assert.match(css, /--radius-full:\s*999px/);
-  assert.match(css, /--radius:\s*24px/);
+  assert.match(css, /--radius:\s*12px/);
   assert.match(css, /--muted-foreground:\s*#5F7074/i);
   assert.match(css, /--ps-hero:\s*linear-gradient\(135deg, #1E6A83 0%, #2786A4 50%, #6FBBCE 100%\)/);
   assert.match(css, /--ps-hero:\s*linear-gradient\(135deg, #0B1417 0%, #17282D 50%, #1E6A83 100%\)/);

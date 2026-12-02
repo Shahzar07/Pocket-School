@@ -49,7 +49,7 @@ export function HelpNearMe({ rows = SEEDED_EMERGENCY_NUMBERS }: { rows?: readonl
 
   return (
     <main className="mx-auto grid max-w-xl gap-4 px-4 py-8">
-      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">Poket School</p>
+      <p className="text-[12px] font-medium text-primary">Poket School</p>
       <h1 className="font-heading text-4xl tracking-tight">Get help near me</h1>
       <p className="text-sm text-muted-foreground">These numbers are stored on this page so they still open when you are offline. Maps opens only after you allow location.</p>
       <label className="grid gap-1 text-sm font-semibold">Country
@@ -68,7 +68,7 @@ export function HelpNearMe({ rows = SEEDED_EMERGENCY_NUMBERS }: { rows?: readonl
             [numbers.childHelplineName || 'Child helpline', numbers.childHelpline],
             [numbers.mentalHealthName || 'Mental health', numbers.mentalHealth],
           ].filter(([, number]) => number).map(([label, number]) => (
-            <a key={label} className="flex min-h-12 items-center justify-between rounded-xl bg-foreground px-4 font-bold text-background" href={tel(number)}>
+            <a key={label} className="flex min-h-12 items-center justify-between rounded-xl bg-foreground px-4 font-semibold text-background" href={tel(number)}>
               <span className="inline-flex items-center gap-2"><Phone size={20} aria-hidden="true" />{label}</span>
               <span>{number}</span>
             </a>
@@ -80,8 +80,8 @@ export function HelpNearMe({ rows = SEEDED_EMERGENCY_NUMBERS }: { rows?: readonl
         </section>
       )}
       <div className="grid gap-2 sm:grid-cols-2">
-        <button type="button" className="min-h-12 rounded-xl border border-border bg-card font-bold" onClick={() => openMaps('police station')}>Nearest police station</button>
-        <button type="button" className="min-h-12 rounded-xl border border-border bg-card font-bold" onClick={() => openMaps('hospital')}>Nearest hospital</button>
+        <button type="button" className="min-h-12 rounded-xl border border-border bg-card font-semibold" onClick={() => openMaps('police station')}>Nearest police station</button>
+        <button type="button" className="min-h-12 rounded-xl border border-border bg-card font-semibold" onClick={() => openMaps('hospital')}>Nearest hospital</button>
       </div>
       <form className="grid gap-3 rounded-[24px] border border-border bg-card p-4" onSubmit={event => void submit(event)}>
         <h2 className="font-heading text-xl">Tell the Safety Desk</h2>
@@ -92,7 +92,7 @@ export function HelpNearMe({ rows = SEEDED_EMERGENCY_NUMBERS }: { rows?: readonl
         <label className="grid gap-1 text-sm font-semibold">What happened
           <textarea className="min-h-24 rounded-xl border border-border px-3 py-2 font-normal" value={description} onChange={event => setDescription(event.target.value)} aria-label="What happened" />
         </label>
-        <button type="submit" className="min-h-12 rounded-xl bg-primary font-bold text-primary-foreground">Send to the Safety Desk</button>
+        <button type="submit" className="min-h-12 rounded-xl bg-primary font-semibold text-primary-foreground">Send to the Safety Desk</button>
       </form>
       {note ? <p className="text-sm font-semibold">{note}</p> : null}
     </main>

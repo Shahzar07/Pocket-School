@@ -461,18 +461,18 @@ export default function CourseEditorModal({
                 <img src={thumbnailPreview} alt="Thumbnail" className="w-full h-52 object-cover" />
               )}
               {!thumbnailPreview && (
-                <div className="w-full h-52 bg-gradient-to-br from-blue-50 to-[#8bc9f5] flex items-center justify-center">
+                <div className="w-full h-52 bg-muted flex items-center justify-center">
                   <ImageIcon className="w-14 h-14 text-blue-300" />
                 </div>
               )}
 
               <div className="p-5 space-y-3">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-1 rounded bg-muted text-muted-foreground">{type}</span>
-                  <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-1 rounded bg-muted text-muted-foreground">{level}</span>
-                  <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-1 rounded bg-muted text-muted-foreground">{category}</span>
+                  <span className="text-[12px] font-medium px-2 py-1 rounded bg-muted text-muted-foreground">{type}</span>
+                  <span className="text-[12px] font-medium px-2 py-1 rounded bg-muted text-muted-foreground">{level}</span>
+                  <span className="text-[12px] font-medium px-2 py-1 rounded bg-muted text-muted-foreground">{category}</span>
                 </div>
-                <h3 className="text-xl font-bold text-foreground">{title || <span className="text-muted-foreground italic">No title yet</span>}</h3>
+                <h3 className="text-xl font-semibold text-foreground">{title || <span className="text-muted-foreground italic">No title yet</span>}</h3>
                 <p className="text-sm text-muted-foreground line-clamp-3">{description || <span className="italic">No description yet</span>}</p>
 
                 <div className="flex items-center gap-3 text-sm">
@@ -485,7 +485,7 @@ export default function CourseEditorModal({
 
                 {learnBullets.length > 0 && (
                   <div>
-                    <p className="text-xs font-bold text-foreground uppercase tracking-wide mb-2">What you&apos;ll gain</p>
+                    <p className="text-xs font-medium text-foreground mb-2">What you&apos;ll gain</p>
                     <ul className="space-y-1.5">
                       {learnBullets.map((b, i) => (
                         <li key={i} className="flex items-start gap-2 text-sm text-foreground">

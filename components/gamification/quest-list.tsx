@@ -25,7 +25,7 @@ export function QuestList({
           <li key={quest.id} className="rounded-2xl border border-border bg-card p-4">
             <div className="flex items-center justify-between gap-3">
               <p className="font-heading text-base text-foreground">{quest.title}</p>
-              <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: BRAND.primary }}>{quest.cadence}</p>
+              <p className="text-[12px] font-medium" style={{ color: BRAND.primary }}>{quest.cadence}</p>
             </div>
             <p className="text-xs text-muted-foreground mt-1">{complete ? 'Done' : `${value} of ${quest.target}`}</p>
             <div className="mt-2 h-2 rounded-full" style={{ background: BRAND.mint }} aria-hidden="true">

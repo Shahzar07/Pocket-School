@@ -142,7 +142,7 @@ export function WelcomeHelpLink() {
   const [busy, setBusy] = useState(false);
   return (
     <section className="rounded-3xl border border-border bg-card p-5 text-foreground">
-      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">Welcome course</p>
+      <p className="text-[12px] font-medium text-primary">Welcome course</p>
       <h2 className="mt-1 font-heading text-2xl text-foreground">Pick the welcome course back up</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         {state?.complete
@@ -227,14 +227,14 @@ export function WelcomePlayer() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <header className="rounded-3xl bg-hero p-6 text-white">
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-bright">Poket School · free welcome</p>
+        <p className="text-[12px] font-medium text-blue-bright">Poket School · free welcome</p>
         <h1 className="mt-1 font-heading text-4xl">{state.trackTitle}</h1>
         <p className="mt-2 max-w-xl text-sm text-white/80">{state.blurb} A star lands when the check is right and the task is ticked. No Sparks.</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <span className="rounded-2xl bg-white px-3 py-2 text-ink">
             <WelcomeStars count={state.stars} total={state.total} />
           </span>
-          <span className="rounded-full bg-blue-bright text-ink px-3 py-1 text-xs font-bold">{state.streak} lesson streak</span>
+          <span className="rounded-full bg-blue-bright text-ink px-3 py-1 text-xs font-semibold">{state.streak} lesson streak</span>
         </div>
       </header>
       <ol className="grid gap-2 sm:grid-cols-2">

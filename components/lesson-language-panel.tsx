@@ -119,7 +119,7 @@ export function LessonLanguagePanel({
         <Languages className="w-4 h-4 text-primary" />
         <h2 className="text-sm font-semibold text-foreground">{t('cms.heading')}</h2>
         {source && (
-          <span className="ms-auto text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="ms-auto text-[12px] font-medium text-muted-foreground">
             {source === 'ai' ? t('cms.sourceAi') : t('cms.sourceManual')}
           </span>
         )}

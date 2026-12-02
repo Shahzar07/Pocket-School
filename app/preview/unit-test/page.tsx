@@ -93,19 +93,19 @@ function Panel() {
 
   return (
     <main className="max-w-3xl mx-auto px-4 py-8 space-y-6">
-      <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Poket School</p>
+      <p className="text-[12px] font-medium text-primary">Poket School</p>
       <h1 className="font-heading text-3xl text-foreground">Unit test and visual blocks</h1>
       {panel === 'review' && (
         <section className="rounded-3xl border border-[var(--ps-cyan-border)]/30 bg-[var(--ps-cyan-soft)] p-6 space-y-4">
           <p className="text-5xl font-semibold">60%</p>
           <p className="text-sm font-semibold text-[var(--ps-cyan-text)]">3/5 marks · 1m 15s · attempt #1 · Version A</p>
-          <p className="font-bold">Not yet — you need 70% to pass. Review these lessons, then the unit test unlocks on Version B.</p>
+          <p className="font-semibold">Not yet — you need 70% to pass. Review these lessons, then the unit test unlocks on Version B.</p>
           <div className="rounded-2xl border border-primary/20 bg-card p-4">
-            <h2 className="font-bold text-sm mb-2">Review these lessons</h2>
+            <h2 className="font-semibold text-sm mb-2">Review these lessons</h2>
             <Link href="/preview/unit-test?panel=visuals" className="text-sm text-primary underline">How plants feed</Link>
           </div>
           <div className="rounded-2xl bg-muted/50 p-4 space-y-1">
-            <p className="text-xs font-bold">Parent explainer</p>
+            <p className="text-xs font-semibold">Parent explainer</p>
             {lines.map(line => <p key={line} className="text-sm text-muted-foreground">{line}</p>)}
           </div>
         </section>

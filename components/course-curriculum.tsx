@@ -135,7 +135,7 @@ export function CourseCurriculum({
                   className={`w-4 h-4 shrink-0 text-muted-foreground transition-transform ${isOpen ? '' : '-rotate-90'}`}
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold text-foreground truncate">
+                  <span className="block text-sm font-semibold text-foreground truncate">
                     {u.module.unitNumber ? `Chapter ${u.module.unitNumber}: ` : ''}{stripUnitPrefix(u.module.title, u.module.unitNumber)}
                   </span>
                   {u.module.description && (
@@ -174,12 +174,12 @@ export function CourseCurriculum({
                               {l.title}
                             </span>
                             {previewable && !enrolled && (
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-700">
+                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-700">
                                 Free preview
                               </span>
                             )}
                             {l.isUnitQuiz && (
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-700">
+                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-700">
                                 Mastery quiz
                               </span>
                             )}

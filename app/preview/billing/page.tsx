@@ -28,7 +28,7 @@ const sample = {
 export default function BillingPreviewPage() {
   return (
     <main className="mx-auto max-w-3xl space-y-4 px-4 py-8">
-      <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Family billing</p>
+      <p className="text-[12px] font-medium text-primary">Family billing</p>
       <h1 className="font-heading text-4xl">Parent billing</h1>
       <FamilyBoard preview={sample} />
     </main>

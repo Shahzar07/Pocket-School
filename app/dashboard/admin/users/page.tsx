@@ -334,7 +334,7 @@ export default function AdminUsersPage() {
         <UsersIcon className="w-10 h-10 mx-auto text-[var(--ps-cyan-text)] mb-3" />
         <p className="font-heading text-2xl text-foreground mb-2">Couldn&apos;t load users</p>
         <p className="text-sm text-muted-foreground mb-6 break-words">{error}</p>
-        <Button onClick={load} className="rounded-full h-11 px-6 font-bold">Retry</Button>
+        <Button onClick={load} className="rounded-full h-11 px-6 font-semibold">Retry</Button>
       </div>
     </div>
   );
@@ -344,7 +344,7 @@ export default function AdminUsersPage() {
       <motion.header initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
         className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--ps-tile-ink)]">Platform</p>
+          <p className="text-[12px] font-medium text-[var(--ps-tile-ink)]">Platform</p>
           <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight mt-2">
             User <span className="gradient-text italic">management</span>
           </h1>
@@ -370,7 +370,7 @@ export default function AdminUsersPage() {
         {[
           { label: 'Total users', value: stats.total, accent: 'bg-primary' },
           { label: 'Students', value: stats.students, accent: 'bg-success' },
-          { label: 'Suspended', value: stats.suspended, accent: 'bg-[#096ab7]' },
+          { label: 'Suspended', value: stats.suspended, accent: 'bg-primary' },
           { label: 'Sparks in circulation', value: stats.sparks.toLocaleString(), accent: 'bg-[var(--ps-cyan)]' },
         ].map(s => (
           <div key={s.label} className="bg-card border border-border rounded-3xl p-5 relative overflow-hidden card-glow">
@@ -400,7 +400,7 @@ export default function AdminUsersPage() {
 
       {selected.size > 0 && can(actor, 'moderate') && (
         <div className="flex flex-wrap items-center gap-2 bg-[var(--ps-tile-wash)] border border-[var(--ps-cyan-border)] rounded-2xl px-4 py-3">
-          <span className="text-sm font-bold text-[var(--ps-tile-ink)]">{selected.size} selected</span>
+          <span className="text-sm font-semibold text-[var(--ps-tile-ink)]">{selected.size} selected</span>
           <Input value={bulkReason} onChange={event => setBulkReason(event.target.value)}
             placeholder="Reason" aria-label="Bulk reason" className="rounded-full h-9 max-w-[220px]" />
           <span className="flex-1" />
@@ -490,7 +490,7 @@ export default function AdminUsersPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm min-w-[980px]">
             <thead className="bg-muted/50">
-              <tr className="text-left text-[11px] uppercase tracking-wide text-muted-foreground">
+              <tr className="text-left text-[12px] text-muted-foreground">
                 <th className="px-4 py-3 w-10">
                   <input type="checkbox" className="w-4 h-4" checked={allOnPageSelected}
                     aria-label="Select all on this page"
@@ -501,21 +501,21 @@ export default function AdminUsersPage() {
                     })} />
                 </th>
                 {([['name', 'User'], ['role', 'Role'], ['status', 'Status']] as const).map(([f, label]) => (
-                  <th key={f} className="px-4 py-3 font-bold cursor-pointer select-none hover:text-foreground"
+                  <th key={f} className="px-4 py-3 font-semibold cursor-pointer select-none hover:text-foreground"
                     onClick={() => sort(f)}>
                     {label}{sortField === f && <span className="ml-1">{sortDir === 'asc' ? '▲' : '▼'}</span>}
                   </th>
                 ))}
-                <th className="px-4 py-3 font-bold">Level</th>
-                <th className="px-4 py-3 font-bold cursor-pointer select-none hover:text-foreground"
+                <th className="px-4 py-3 font-semibold">Level</th>
+                <th className="px-4 py-3 font-semibold cursor-pointer select-none hover:text-foreground"
                   onClick={() => sort('joined')}>
                   Joined{sortField === 'joined' && <span className="ml-1">{sortDir === 'asc' ? '▲' : '▼'}</span>}
                 </th>
-                <th className="px-4 py-3 font-bold cursor-pointer select-none hover:text-foreground"
+                <th className="px-4 py-3 font-semibold cursor-pointer select-none hover:text-foreground"
                   onClick={() => sort('sparks')}>
                   Sparks{sortField === 'sparks' && <span className="ml-1">{sortDir === 'asc' ? '▲' : '▼'}</span>}
                 </th>
-                <th className="px-4 py-3 font-bold text-right">Grant</th>
+                <th className="px-4 py-3 font-semibold text-right">Grant</th>
                 <th className="px-4 py-3 w-10" />
               </tr>
             </thead>
@@ -542,7 +542,7 @@ export default function AdminUsersPage() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-[#d9efff] grid place-items-center text-white text-xs font-bold shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-muted grid place-items-center text-muted-foreground text-xs font-medium shrink-0">
                           {(r.data.name ?? 'U').charAt(0).toUpperCase()}
                         </div>
                         <div className="min-w-0">
@@ -564,7 +564,7 @@ export default function AdminUsersPage() {
                     <td className="px-4 py-3 text-muted-foreground">{r.data.yearGroup ?? '—'}</td>
                     <td className="px-4 py-3 text-muted-foreground tabular-nums">{fmtDate(r.data.createdAt)}</td>
                     <td className="px-4 py-3">
-                      <span className="inline-flex items-center gap-1.5 font-bold text-foreground tabular-nums">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-foreground tabular-nums">
                         <Sparkles className="w-3.5 h-3.5 text-[var(--ps-cyan-text)]" />
                         {(r.data.sparksBalance ?? 0).toLocaleString()}
                       </span>
@@ -574,7 +574,7 @@ export default function AdminUsersPage() {
                         {can(actor, 'sparks') && PRESETS.map(p => (
                           <button key={p} disabled={busy === r.id || !!viewAs} onClick={() => { setCustomFor(r.id); setCustomAmount(String(p)); }}
                             title={`Grant ${p} Sparks`}
-                            className="text-[11px] font-bold px-2 h-7 rounded-lg border border-border hover:bg-muted disabled:opacity-40">
+                            className="text-[11px] font-semibold px-2 h-7 rounded-lg border border-border hover:bg-muted disabled:opacity-40">
                             +{p}
                           </button>
                         ))}
@@ -600,7 +600,7 @@ export default function AdminUsersPage() {
                           </span>
                         ) : can(actor, 'sparks') ? (
                           <button onClick={() => { setCustomFor(r.id); setCustomAmount(''); }}
-                            className="text-[11px] font-bold px-2 h-7 rounded-lg border border-border hover:bg-muted">
+                            className="text-[11px] font-semibold px-2 h-7 rounded-lg border border-border hover:bg-muted">
                             Custom
                           </button>
                         ) : null}

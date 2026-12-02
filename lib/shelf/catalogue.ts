@@ -1,4 +1,4 @@
-import { courseCover } from '@/lib/course-cover';
+import { courseCover, displayCover } from '@/lib/course-cover';
 import { courseMinTier, coursePriceType, freePreviewCount, tierDefinition } from '@/lib/entitlements';
 import type { Course } from '@/lib/db';
 import { SEED_COURSES } from '@/lib/seed-courses';
@@ -95,7 +95,7 @@ export function liveCourseView(course: Course): CourseView {
     currency: course.currency ?? 'MYR',
     durationHours: course.durationHours ?? 0,
     tags: course.tags ?? [],
-    image: course.thumbnailUrl || courseCover(course.title, course.subject ?? ''),
+    image: displayCover(course.thumbnailUrl, course.title, course.subject ?? ''),
     whatYouLearn: course.whatYouLearn ?? [],
     requirements: course.requirements ?? [],
     ownerName: course.ownerName || 'Poket School',

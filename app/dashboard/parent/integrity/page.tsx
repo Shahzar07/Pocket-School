@@ -46,11 +46,11 @@ export default function ParentIntegrityPage() {
       />
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-2xl border border-border p-4" style={{ background: 'linear-gradient(160deg, color-mix(in srgb, var(--ps-tile-ink) 16%, var(--card)), var(--card))' }}>
-          <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--ps-tile-ink)' }}>Integrity</p>
+          <p className="text-[12px] font-medium" style={{ color: 'var(--ps-tile-ink)' }}>Integrity</p>
           <p className="mt-1 text-3xl font-semibold tabular-nums">{rows.filter(row => row.kind === 'integrity').length}</p>
         </div>
         <div className="rounded-2xl border border-border p-4" style={{ background: 'linear-gradient(160deg, color-mix(in srgb, var(--ps-cyan-text) 16%, var(--card)), var(--card))' }}>
-          <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--ps-cyan-text)' }}>Other flags</p>
+          <p className="text-[12px] font-medium" style={{ color: 'var(--ps-cyan-text)' }}>Other flags</p>
           <p className="mt-1 text-3xl font-semibold tabular-nums">{rows.filter(row => row.kind !== 'integrity').length}</p>
         </div>
       </div>

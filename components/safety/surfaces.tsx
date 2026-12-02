@@ -59,9 +59,8 @@ export function HelpNearMeLink() {
 
 export function SafetyShieldLink({ href = '/dashboard/student/safety' }: { href?: string }) {
   return (
-    <Link href={href} className="sf-shield" style={{ minHeight: 48 }}>
-      <style>{`.sf-shield{min-height:48px;border-radius:14px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;font-weight:700;font-size:15px;text-decoration:none;background:#17343C;color:#fff}`}</style>
-      <Shield size={24} aria-hidden="true" />
+    <Link href={href} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted">
+      <Shield size={16} strokeWidth={1.75} aria-hidden="true" />
       Report a safety concern
     </Link>
   );

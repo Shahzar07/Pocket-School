@@ -19,14 +19,14 @@ export function BadgeCard({
       style={{ background: BRAND.hero }}
       aria-label={`${badge.name} badge card`}
     >
-      <p className="text-[11px] font-bold uppercase tracking-[0.22em]" style={{ color: BRAND.mint }}>Poket School</p>
+      <p className="text-[12px] font-medium" style={{ color: BRAND.mint }}>Poket School</p>
       <div className="mt-4 flex justify-center">
         <BadgeArt icon={badge.icon} size={120} title={badge.name} />
       </div>
       <h2 className="font-heading text-3xl mt-4">{badge.name}</h2>
       <p className="text-sm mt-2 text-white/80">{badge.description}</p>
       <p className="mt-6 text-sm font-semibold">{earner}{school ? ` · ${school}` : ''}</p>
-      <p className="text-[11px] uppercase tracking-wider mt-1" style={{ color: tierMetal(badge.tier) }}>{badge.tier}</p>
+      <p className="text-[12px] mt-1" style={{ color: tierMetal(badge.tier) }}>{badge.tier}</p>
     </article>
   );
 }

@@ -20,7 +20,7 @@ export default async function IssuerPage({ params }: { params: Promise<{ issuerI
   return (
     <main className="min-h-screen bg-background px-4 py-12">
       <div className="max-w-2xl mx-auto space-y-6">
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Open Badges 3.0</p>
+        <p className="text-[12px] font-medium text-primary">Open Badges 3.0</p>
         <h1 className="font-heading text-4xl">Poket School</h1>
         <p className="text-muted-foreground">
           Poket School is the issuer of module certificates. A verifier checks the signature against the public key below, then reads live status for expiry and revocation.

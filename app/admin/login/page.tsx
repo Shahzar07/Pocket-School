@@ -558,7 +558,7 @@ function AdminLoginForm() {
             <ShieldCheck className="w-5 h-5" />
           </span>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Poket School</p>
+            <p className="text-[12px] font-medium text-primary">Poket School</p>
             <h1 className="text-2xl font-semibold tracking-tight">Admin sign-in</h1>
           </div>
         </div>

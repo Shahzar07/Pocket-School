@@ -175,7 +175,7 @@ export function SafetyDesk({
 
   const reportForm = (
       <section className="rounded-2xl border border-border bg-card p-4 grid gap-3">
-        <h2 className="text-lg font-bold flex items-center gap-2"><Shield aria-hidden="true" /> What is happening?</h2>
+        <h2 className="text-lg font-semibold flex items-center gap-2"><Shield aria-hidden="true" /> What is happening?</h2>
         <div className="flex flex-wrap gap-2">
           {SAFETY_TYPE_OPTIONS.map(option => (
             <button
@@ -224,7 +224,7 @@ export function SafetyDesk({
 
   const tracker = reports.length === 0 ? (
         <section className="rounded-2xl border border-border bg-card p-4">
-          <h2 className="text-lg font-bold">Your report</h2>
+          <h2 className="text-lg font-semibold">Your report</h2>
           <p className="text-sm text-muted-foreground">Nothing sent yet. Staff notes are never shown here.</p>
         </section>
       ) : reports.map(report => (
@@ -239,11 +239,11 @@ export function SafetyDesk({
   const dangerForm = (
       <form id="danger-now" onSubmit={event => void onDanger(event)} className="rounded-2xl border border-border bg-card p-4 grid gap-3">
 
-        <p className="text-xs font-bold tracking-widest text-[#096ab7]">EMERGENCY</p>
+        <p className="text-xs font-semibold tracking-widest text-primary">EMERGENCY</p>
         <p className="text-4xl font-semibold">Call {number}</p>
         <p className="text-sm font-semibold">The Safety Desk does not replace emergency services.</p>
         <p className="text-sm text-muted-foreground">This is the emergency number for your country. Call it now if you can.</p>
-        <a className="min-h-12 inline-flex items-center font-bold text-primary" href="/help/near-me">Get help near me</a>
+        <a className="min-h-12 inline-flex items-center font-semibold text-primary" href="/help/near-me">Get help near me</a>
         <label className="grid gap-1 text-sm font-semibold">If this is about abuse or a person
           <select className="min-h-12 rounded-xl border border-border px-3 font-normal" value={dangerType} onChange={event => setDangerType(event.target.value)} aria-label="Danger type">
             <option value="">I need help now</option>
@@ -274,7 +274,7 @@ export function SafetyDesk({
             <input className="min-h-12 rounded-xl border border-border px-3 font-normal" value={place} onChange={event => setPlace(event.target.value)} aria-label="Place to share once" placeholder="Classroom, gate, or bus stop" />
           </label>
         ) : null}
-        <button type="submit" disabled={busy} className="min-h-12 rounded-xl bg-[#096ab7] text-white font-bold inline-flex items-center justify-center gap-2">
+        <button type="submit" disabled={busy} className="min-h-12 rounded-xl bg-primary text-primary-foreground font-semibold inline-flex items-center justify-center gap-2">
           <Phone aria-hidden="true" />
           I&apos;m in danger now
         </button>

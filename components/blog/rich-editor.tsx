@@ -15,7 +15,7 @@ function Tool({ editor, label, on, active, disabled }: { editor: Editor | null; 
   return (
     <button
       type="button"
-      className={`${button} ${active ? 'bg-[#d9efff] text-[#11131b]' : 'bg-[var(--studio-surface,#fff)]'}`}
+      className={`${button} ${active ? 'bg-secondary text-foreground' : 'bg-[var(--studio-surface,#fff)]'}`}
       aria-pressed={active ? true : undefined}
       disabled={!editor || disabled}
       onClick={on}
@@ -140,7 +140,7 @@ export function RichEditor({
       ) : (
         <EditorContent
           editor={editor}
-          className="rounded-xl border border-border bg-[var(--studio-surface,#fff)] text-[var(--studio-text,#11131b)] [&_.ProseMirror]:min-h-56 [&_blockquote]:border-l-4 [&_blockquote]:border-[#096ab7] [&_blockquote]:pl-3 [&_h2]:font-heading [&_h2]:text-2xl [&_h3]:font-heading [&_h3]:text-xl [&_ol]:list-decimal [&_ol]:pl-5 [&_table]:w-full [&_td]:border [&_td]:border-border [&_td]:px-2 [&_th]:border [&_th]:border-border [&_th]:px-2 [&_ul]:list-disc [&_ul]:pl-5"
+          className="rounded-xl border border-border bg-[var(--studio-surface,#fff)] text-[var(--studio-text,#11131b)] [&_.ProseMirror]:min-h-56 [&_blockquote]:border-l-4 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_h2]:font-heading [&_h2]:text-2xl [&_h3]:font-heading [&_h3]:text-xl [&_ol]:list-decimal [&_ol]:pl-5 [&_table]:w-full [&_td]:border [&_td]:border-border [&_td]:px-2 [&_th]:border [&_th]:border-border [&_th]:px-2 [&_ul]:list-disc [&_ul]:pl-5"
         />
       )}
     </div>

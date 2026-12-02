@@ -22,7 +22,7 @@ import { Scale, BookMarked, Gavel, CheckSquare, Target, ClipboardList } from 'lu
 function Field({ label, children, icon }: { label: string; children: React.ReactNode; icon?: React.ReactNode }) {
   return (
     <section className="space-y-1.5">
-      <h3 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+      <h3 className="flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground">
         {icon}{label}
       </h3>
       <div className="text-sm leading-relaxed text-foreground">{children}</div>
@@ -57,12 +57,12 @@ function QuestionList({ items }: { items: string[] }) {
         const body = m ? q.slice(0, m.index).trim() : q;
         return (
           <li key={i} className="flex gap-3 rounded-xl border border-border bg-card px-3 py-2.5">
-            <span className="shrink-0 w-6 h-6 rounded-lg bg-teal-50 text-teal-700 text-xs font-bold grid place-items-center">
+            <span className="shrink-0 w-6 h-6 rounded-lg bg-teal-50 text-teal-700 text-xs font-semibold grid place-items-center">
               {i + 1}
             </span>
             <span className="flex-1 text-sm leading-relaxed">{body.replace(/^\d+[).]\s*/, '')}</span>
             {m && (
-              <span className="shrink-0 self-start text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--ps-cyan-soft)] text-[var(--ps-cyan-text)]">
+              <span className="shrink-0 self-start text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--ps-cyan-soft)] text-[var(--ps-cyan-text)]">
                 {m[1]} marks
               </span>
             )}
@@ -87,18 +87,18 @@ function CaseCard({ entry, index }: { entry: CaseLawEntry; index: number }) {
   return (
     <article className="rounded-2xl border border-rose-200/70 bg-rose-50/30 overflow-hidden">
       <header className="flex items-start gap-2.5 px-4 py-3 border-b border-rose-200/60 bg-rose-50/70">
-        <span className="shrink-0 mt-0.5 w-6 h-6 rounded-lg bg-rose-600 text-white text-xs font-bold grid place-items-center">
+        <span className="shrink-0 mt-0.5 w-6 h-6 rounded-lg bg-rose-600 text-white text-xs font-semibold grid place-items-center">
           {index}
         </span>
         <div className="min-w-0">
-          <h4 className="font-heading text-sm font-bold text-rose-900 leading-snug">{entry.name}</h4>
+          <h4 className="font-heading text-sm font-semibold text-rose-900 leading-snug">{entry.name}</h4>
           {entry.court && <p className="text-[11px] text-rose-700/80 mt-0.5">{entry.court}</p>}
         </div>
       </header>
       <dl className="px-4 py-3 space-y-2.5">
         {rows.filter(([, v]) => v && v.trim()).map(([label, v]) => (
           <div key={label}>
-            <dt className="text-[10px] font-bold uppercase tracking-widest text-rose-700/70">{label}</dt>
+            <dt className="text-[12px] font-medium text-rose-700/70">{label}</dt>
             <dd className="text-sm leading-relaxed text-foreground mt-0.5">{v}</dd>
           </div>
         ))}
@@ -106,7 +106,7 @@ function CaseCard({ entry, index }: { entry: CaseLawEntry; index: number }) {
       {entry.examHighlight && (
         <p className="flex items-start gap-2 px-4 py-2.5 border-t border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] text-[13px] leading-relaxed text-[var(--ps-cyan-ink)]">
           <Target className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-          <span><span className="font-bold">Exam highlight: </span>{entry.examHighlight}</span>
+          <span><span className="font-semibold">Exam highlight: </span>{entry.examHighlight}</span>
         </p>
       )}
     </article>
@@ -125,12 +125,12 @@ function StatuteCard({ entry }: { entry: StatuteEntry }) {
     <article className="rounded-2xl border border-indigo-200/70 bg-indigo-50/25 overflow-hidden">
       <header className="flex items-center gap-2 px-4 py-3 border-b border-indigo-200/60 bg-indigo-50/70">
         <Gavel className="w-4 h-4 text-indigo-700 shrink-0" />
-        <h4 className="font-heading text-sm font-bold text-indigo-900 leading-snug">{entry.name}</h4>
+        <h4 className="font-heading text-sm font-semibold text-indigo-900 leading-snug">{entry.name}</h4>
       </header>
       <dl className="px-4 py-3 space-y-2.5">
         {rows.filter(([, v]) => v && v.trim()).map(([label, v]) => (
           <div key={label}>
-            <dt className="text-[10px] font-bold uppercase tracking-widest text-indigo-700/70">{label}</dt>
+            <dt className="text-[12px] font-medium text-indigo-700/70">{label}</dt>
             <dd className="text-sm leading-relaxed text-foreground mt-0.5">{v}</dd>
           </div>
         ))}
@@ -138,7 +138,7 @@ function StatuteCard({ entry }: { entry: StatuteEntry }) {
       {entry.examHighlight && (
         <p className="flex items-start gap-2 px-4 py-2.5 border-t border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] text-[13px] leading-relaxed text-[var(--ps-cyan-ink)]">
           <Target className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-          <span><span className="font-bold">Exam highlight: </span>{entry.examHighlight}</span>
+          <span><span className="font-semibold">Exam highlight: </span>{entry.examHighlight}</span>
         </p>
       )}
     </article>
@@ -162,26 +162,26 @@ export function LessonPackView({ pack, showHeader = true }: { pack: LessonPack; 
       {showHeader && (
         <header className="space-y-2 pb-4 border-b border-border">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-700">
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-100 text-teal-700">
               {describeSelection(pack)}
             </span>
             {pack.blooms && (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">
                 {pack.blooms}
               </span>
             )}
             {pack.duration && (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
                 {pack.duration}
               </span>
             )}
             {isLaw && stageLabel && (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
                 {stageLabel} depth
               </span>
             )}
           </div>
-          {pack.title && <h2 className="font-heading text-2xl font-bold leading-tight">{pack.title}</h2>}
+          {pack.title && <h2 className="font-heading text-2xl font-semibold leading-tight">{pack.title}</h2>}
         </header>
       )}
 
@@ -206,7 +206,7 @@ export function LessonPackView({ pack, showHeader = true }: { pack: LessonPack; 
 
       {pack.mnemonic && (
         <div className="rounded-2xl border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] px-4 py-3">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--ps-cyan-ink)]">Mnemonic</p>
+          <p className="text-[12px] font-medium text-[var(--ps-cyan-ink)]">Mnemonic</p>
           <p className="text-sm font-medium text-[var(--ps-cyan-ink)] mt-1">“{pack.mnemonic}”</p>
         </div>
       )}
@@ -279,14 +279,14 @@ export function LessonPackView({ pack, showHeader = true }: { pack: LessonPack; 
         <Field label="Assessment Rubric">
           <div className="overflow-x-auto rounded-xl border border-border">
             <table className="w-full text-sm">
-              <thead className="bg-muted/60 text-[11px] uppercase tracking-wider text-muted-foreground">
+              <thead className="bg-muted/60 text-[12px] text-muted-foreground">
                 <tr><th className="text-left px-3 py-2">Criteria</th><th className="text-left px-3 py-2 w-24">Weighting</th><th className="text-left px-3 py-2">Description</th></tr>
               </thead>
               <tbody>
                 {pack.rubric.map((r, i) => (
                   <tr key={i} className="border-t border-border">
                     <td className="px-3 py-2 font-medium">{r.criteria}</td>
-                    <td className="px-3 py-2 text-[var(--ps-cyan-text)] font-bold">{r.weighting}</td>
+                    <td className="px-3 py-2 text-[var(--ps-cyan-text)] font-semibold">{r.weighting}</td>
                     <td className="px-3 py-2 text-muted-foreground">{r.description}</td>
                   </tr>
                 ))}

@@ -8,35 +8,30 @@ import { auth } from '@/lib/firebase';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Loader2, Menu, Home, BookOpen, Clock, Activity, MessageSquare,
+  Loader2, Home, BookOpen, Clock, Activity, MessageSquare,
   ClipboardList, Presentation, Shield, BarChart, Settings, FileText, KeyRound, ChevronsUpDown, Target,
   CheckCircle, Video, Calendar, Megaphone, Library, HelpCircle,
   CreditCard, FileBarChart, AlertTriangle, ListTodo, PenSquare,
   GraduationCap, Users, Star, Award, ClipboardCheck, UserCircle, ShieldCheck, X, Phone, Siren,
-  Sparkles, Store, Layers, LogOut, Mail, UserCog, BookMarked, Compass, Camera, Newspaper, Route,
-  Wallet, Gift, Landmark, Plug, PieChart, Search, Briefcase, IdCard, Tag, StickyNote,
+  Sparkles, Store, Layers, Mail, UserCog, BookMarked, Compass, Camera, Newspaper, Route,
+  Wallet, Gift, Landmark, Plug, PieChart, Search, Briefcase, IdCard, Tag, StickyNote, ChevronDown, PanelLeft, Asterisk,
 } from 'lucide-react';
 import { ToolShell } from '@/components/studio/tool-shell';
 import { isAiToolPath, ownsStudioShell } from '@/lib/studio/tool-inventory';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
-const AITutor = dynamic(() => import('@/components/ai-tutor').then(mod => mod.AITutor), { ssr: false });
 import { NotificationsBell } from '@/components/notifications-bell';
 import { TaskBell } from '@/components/admin/action-centre/task-bell';
 import { DashboardSearch } from '@/components/dashboard-search';
 import { LanguageSwitcher } from '@/components/language-switcher';
-import { CurrencySwitcher } from '@/components/currency-switcher';
 import { SparksChip } from '@/components/sparks-chip';
 import { upsertUserSession, accountStatusOf, clearUserFields, updateUser } from '@/lib/db';
 import { authedFetch } from '@/lib/api-client';
 import { deletionClosed, formatDeletionDate, sessionRevoked } from '@/lib/account-settings';
 import { AccountMenu } from '@/components/account/account-menu';
-import { ModeSwitch } from '@/components/account/mode-switch';
 import { Breadcrumbs } from '@/components/shell/breadcrumbs';
-import { DashFab, MobileNav } from '@/components/shell/mobile-nav';
+import { MobileNav } from '@/components/shell/mobile-nav';
 import { CommandPalette } from '@/components/dashboard/command-palette';
 import type { DashRole } from '@/lib/dashboard/home';
-import { ThemeToggle } from '@/components/theme-toggle';
 import { useAccountMode } from '@/hooks/use-account-mode';
 import { homeForMode, learnerSpaceRoles, modeRedirect, MODE_NAMES, type AccountMode } from '@/lib/account-modes';
 import { ACCESS_DENIED_MESSAGE, decideDashboardAccess } from '@/lib/dashboard-access';
@@ -45,14 +40,12 @@ import { reportActivity } from '@/lib/audit/report';
 import { adminMfaPending } from '@/lib/admin-mfa-pending';
 import { AdminViewAsBanner, clearViewAs, useAdminIdle, useViewAs } from '@/components/admin-session';
 import { isSuperAdmin, ROLE_LABELS } from '@/lib/roles';
-import { PipGuide } from '@/components/pip-guide';
 import { AllStaffBanner } from '@/components/alerts/all-staff';
 import { OfflineBanner } from '@/components/offline-banner';
+import { PipGuide } from '@/components/pip-guide';
 import { RoleChecklist } from '@/components/role-checklist';
 import { WelcomeResume } from '@/components/onboarding/welcome-session';
-import { PagePurpose } from '@/components/page-purpose';
 import { sidebarLabel } from '@/lib/dashboard-nav-label';
-import dynamic from 'next/dynamic';
 import type { TourRole } from '@/lib/tour-steps';
 import { hasCmsAddon } from '@/lib/entitlements';
 import { SIGNUP_SCHOOL } from '@/lib/institutions/signup-copy';
@@ -65,15 +58,6 @@ import { AcademySession } from '@/components/academy-session';
 
 type Role = 'student' | 'teacher' | 'parent' | 'admin' | 'institution_admin' | 'partner_merchant';
 
-const ROLE_ACCENT: Record<Role, { icon: string; bar: string; chip: string; wash: string }> = {
-  student: { icon: 'text-primary', bar: 'bg-primary', chip: 'from-primary to-[var(--ps-blue-bright)]', wash: 'var(--ps-role-student)' },
-  teacher: { icon: 'text-[var(--ps-emerald)]', bar: 'bg-[var(--ps-emerald)]', chip: 'from-[var(--ps-mint-ink)] to-[var(--ps-emerald)]', wash: 'var(--ps-role-teacher)' },
-  parent:  { icon: 'text-[var(--ps-cyan-text)]', bar: 'bg-[var(--ps-cyan)]', chip: 'from-[var(--ps-cyan)] to-[var(--ps-cyan-text)]', wash: 'var(--ps-role-parent)' },
-  admin:   { icon: 'text-[var(--ps-tile-ink)]', bar: 'bg-[#096ab7]', chip: 'from-[#1E6A83] to-[#3FE0D0]', wash: 'var(--ps-role-admin)' },
-  institution_admin: { icon: 'text-[var(--ps-sky)]', bar: 'bg-[var(--ps-sky)]', chip: 'from-[var(--ps-sky)] to-[var(--ps-teal)]', wash: 'var(--ps-role-admin)' },
-  partner_merchant: { icon: 'text-[var(--ps-cyan-text)]', bar: 'bg-[var(--ps-cyan)]', chip: 'from-[var(--ps-cyan)] to-[var(--ps-cyan-text)]', wash: 'var(--ps-role-student)' },
-};
-
 interface NavEntry { href: string; icon: React.ElementType; labelKey: string; label?: string; flag?: FeatureFlag; superOnly?: boolean; contentOnly?: boolean }
 interface NavGroup { sectionKey?: string; sectionLabel?: string; items: NavEntry[] }
 
@@ -83,8 +67,6 @@ const NAV: Record<Role, NavGroup[]> = {
       { href: '/dashboard/student', icon: Home, labelKey: 'nav.dashboard' },
       { href: '/dashboard/student/perks', icon: Tag, labelKey: 'nav.perks', label: 'Perks' },
       { href: '/dashboard/notes', icon: StickyNote, labelKey: 'nav.notes', label: 'Notes' },
-      { href: '/dashboard/studio', icon: Sparkles, labelKey: 'nav.aiStudio' },
-      { href: '/ai-teachers', icon: Users, labelKey: 'nav.aiTeachers' },
       { href: '/dashboard/student/learning', icon: GraduationCap, labelKey: 'nav.myLearning' },
       { href: '/courses', icon: Store, labelKey: 'nav.marketplace' },
       { href: '/reads', icon: BookMarked, labelKey: 'nav.books' },
@@ -122,13 +104,6 @@ const NAV: Record<Role, NavGroup[]> = {
       { href: '/dashboard/network', icon: Users, labelKey: 'nav.network', label: 'Network' },
       { href: '/dashboard/tutors', icon: Users, labelKey: 'nav.tutors', flag: 'tutorMarketplace' },
       { href: '/dashboard/exam-centre', icon: PenSquare, labelKey: 'nav.examCentre', flag: 'examCentre' },
-    ]},
-    { sectionKey: 'nav.section.studio', sectionLabel: 'Studio tools', items: [
-      { href: '/dashboard/studio/et', icon: Sparkles, labelKey: 'nav.etAi', label: 'ET AI' },
-      { href: '/dashboard/studio/teachers', icon: Users, labelKey: 'nav.studioTeachers', label: 'AI Teachers' },
-      { href: '/dashboard/studio/maths', icon: Camera, labelKey: 'nav.etMaths', label: 'ET Maths', flag: 'snapAndSolve' },
-      { href: '/dashboard/studio/exam-prep', icon: PenSquare, labelKey: 'nav.etExams', label: 'ET Exams' },
-      { href: '/dashboard/studio/essays', icon: PenSquare, labelKey: 'nav.etEssays', label: 'ET Essays' },
       { href: '/dashboard/store', icon: Library, labelKey: 'nav.creatorStore', label: 'Creator Store', flag: 'creatorStore' },
     ]},
     { sectionKey: 'nav.section.school', sectionLabel: 'School', items: [
@@ -145,7 +120,6 @@ const NAV: Record<Role, NavGroup[]> = {
   teacher: [
     { items: [
       { href: '/dashboard/teacher', icon: Home, labelKey: 'nav.overview' },
-      { href: '/dashboard/studio', icon: Sparkles, labelKey: 'nav.aiStudio' },
       { href: '/dashboard/teacher/classes', icon: GraduationCap, labelKey: 'nav.myClasses' },
       { href: '/dashboard/teacher/timetable', icon: Calendar, labelKey: 'nav.timetabler', label: 'ET AI Timetabler' },
       { href: '/dashboard/institution/timetable', icon: Calendar, labelKey: 'nav.schoolTimetable', label: 'School timetable' },
@@ -183,14 +157,6 @@ const NAV: Record<Role, NavGroup[]> = {
       { href: '/dashboard/network', icon: Users, labelKey: 'nav.network', label: 'Network' },
       { href: '/dashboard/tutors', icon: Users, labelKey: 'nav.tutors', flag: 'tutorMarketplace' },
       { href: '/dashboard/exam-centre', icon: PenSquare, labelKey: 'nav.examCentre', flag: 'examCentre' },
-    ]},
-    { sectionKey: 'nav.section.studio', sectionLabel: 'Studio tools', items: [
-      { href: '/dashboard/studio/et', icon: Sparkles, labelKey: 'nav.etAi', label: 'ET AI' },
-      { href: '/dashboard/studio/timetable', icon: Calendar, labelKey: 'nav.timetableStudio', label: 'Timetabler' },
-      { href: '/dashboard/studio/teachers', icon: Users, labelKey: 'nav.studioTeachers', label: 'AI Teachers' },
-      { href: '/dashboard/studio/maths', icon: Camera, labelKey: 'nav.etMaths', label: 'ET Maths' },
-      { href: '/dashboard/studio/exam-prep', icon: PenSquare, labelKey: 'nav.etExams', label: 'ET Exams' },
-      { href: '/dashboard/studio/essays', icon: PenSquare, labelKey: 'nav.etEssays', label: 'ET Essays' },
       { href: '/dashboard/store', icon: Library, labelKey: 'nav.creatorStore', label: 'Creator Store', flag: 'creatorStore' },
     ]},
     { sectionKey: 'nav.section.school', sectionLabel: 'School', items: [
@@ -208,7 +174,6 @@ const NAV: Record<Role, NavGroup[]> = {
       { href: '/dashboard/parent', icon: Home, labelKey: 'nav.childProgress' },
       { href: '/dashboard/parent#certificates', icon: Award, labelKey: 'nav.certificates' },
       { href: '/dashboard/messages', icon: MessageSquare, labelKey: 'nav.messages' },
-      { href: '/dashboard/studio', icon: Sparkles, labelKey: 'nav.aiStudio' },
       { href: '/courses', icon: Store, labelKey: 'nav.marketplace' },
       { href: '/reads', icon: BookMarked, labelKey: 'nav.books' },
       { href: '/dashboard/parent/hotline', icon: Phone, labelKey: 'nav.safeLine', label: 'Poket SafeLine' },
@@ -250,8 +215,6 @@ const NAV: Record<Role, NavGroup[]> = {
       { href: '/dashboard/admin/safety-desk', icon: Shield, labelKey: 'nav.safetyDesk', label: 'Safety Desk' },
       { href: '/dashboard/admin/blog', icon: Newspaper, labelKey: 'nav.blog', label: 'Blog', superOnly: true },
       { href: '/dashboard/admin/pathways', icon: Route, labelKey: 'nav.pathways', label: 'Pathways' },
-      { href: '/dashboard/studio', icon: Sparkles, labelKey: 'nav.aiStudio' },
-      { href: '/dashboard/studio/timetable', icon: Calendar, labelKey: 'nav.timetableStudio', label: 'Timetabler' },
       { href: '/dashboard/admin/courses', icon: Presentation, labelKey: 'nav.allCourses' },
       { href: '/dashboard/admin/placement', icon: Layers, labelKey: 'nav.placement', label: 'Course placement', superOnly: true },
       { href: '/dashboard/admin/help', icon: HelpCircle, labelKey: 'nav.helpArticles', label: 'Admin help' },
@@ -324,8 +287,6 @@ const NAV: Record<Role, NavGroup[]> = {
       { href: '/dashboard/institution/usage', icon: PieChart, labelKey: 'nav.usage', label: 'Usage' },
       { href: '/dashboard/institution/onboarding', icon: ClipboardList, labelKey: 'nav.onboarding', label: 'Onboarding' },
       { href: '/dashboard/admin/institutions', icon: Users, labelKey: 'nav.institutions' },
-      { href: '/dashboard/studio', icon: Sparkles, labelKey: 'nav.aiStudio' },
-      { href: '/dashboard/studio/timetable', icon: Calendar, labelKey: 'nav.timetableStudio', label: 'Timetabler' },
       { href: '/courses', icon: Store, labelKey: 'nav.marketplace' },
       { href: '/reads', icon: BookMarked, labelKey: 'nav.books' },
       { href: '/dashboard/messages', icon: MessageSquare, labelKey: 'nav.messages' },
@@ -380,23 +341,36 @@ const NavItem = ({ entry, pathname, onClick, router, compact }: {
       type="button"
       onClick={() => { onClick(); router.push(entry.href); }}
       aria-current={active ? 'page' : undefined}
-      title={label}
-      className={`relative w-full min-h-12 px-3 rounded-[18px] flex items-center gap-3 cursor-pointer transition-colors text-start text-[13px] ${
-        compact ? 'justify-center' : ''
+      title={compact ? label : undefined}
+      data-nav-item
+      className={`relative flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-start text-[13px] transition-colors ${
+        compact ? 'justify-center px-0' : ''
       } ${
         active
-          ? 'bg-secondary text-secondary-foreground font-semibold'
-          : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground font-medium'
+          ? 'bg-card font-medium text-foreground shadow-[0_0_0_1px_var(--border),0_1px_2px_rgba(21,23,27,0.04)]'
+          : 'text-muted-foreground hover:bg-[var(--g-100)] hover:text-foreground'
       }`}
     >
-      {active && !compact && (
-        <span data-nav-marker className="absolute -start-3 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-full bg-primary" />
-      )}
-      <Icon className={`h-6 w-6 shrink-0 ${active ? 'text-primary' : ''}`} />
+      {active && !compact ? (
+        <span data-nav-marker aria-hidden className="absolute inset-y-2 start-0 w-0.5 rounded-full bg-primary" />
+      ) : null}
+      <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-foreground' : ''}`} strokeWidth={1.75} />
       {compact ? <span className="sr-only">{label}</span> : <span className="truncate">{label}</span>}
     </button>
   );
 };
+
+const NAV_FOLD_KEY = 'poket-nav-folded';
+
+function readFolded(): Record<string, boolean> {
+  try {
+    const raw = window.localStorage.getItem(NAV_FOLD_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed as Record<string, boolean> : {};
+  } catch {
+    return {};
+  }
+}
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { t, i18n } = useTranslation();
@@ -414,6 +388,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [mfaHold, setMfaHold] = useState(false);
   const [accessDenied, setAccessDenied] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [folded, setFolded] = useState<Record<string, boolean>>({});
+  useEffect(() => { setFolded(readFolded()); }, []);
+  const toggleFold = (key: string) => {
+    setFolded(current => {
+      const next = { ...current, [key]: !current[key] };
+      try { window.localStorage.setItem(NAV_FOLD_KEY, JSON.stringify(next)); } catch { /* private mode */ }
+      return next;
+    });
+  };
 
   const handleNavClick = () => {
     if (window.innerWidth < 1024) setSidebarOpen(false);
@@ -620,7 +603,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </p>
           <a
             href="mailto:support@poketschool.ai"
-            className="mt-6 inline-flex items-center justify-center h-11 px-6 rounded-full bg-foreground text-background font-bold text-sm"
+            className="mt-6 inline-flex items-center justify-center h-11 px-6 rounded-full bg-foreground text-background font-semibold text-sm"
           >
             {t('account.contactSupport')}
           </a>
@@ -663,16 +646,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
   const nav = (NAV[role] ?? NAV.student).map((group, index) => {
     const cmsItem: NavEntry = { href: '/dashboard/admin/curriculum', icon: Layers, labelKey: 'nav.curriculumCms' };
-    const bookItem: NavEntry = { href: '/dashboard/admin/books', icon: BookOpen, labelKey: 'nav.aiBookCreator', label: 'AI Book Creator' };
     const withCms = index !== 0 || role === 'admin' || !hasCmsAddon(profile) || (role !== 'teacher' && role !== 'institution_admin')
       ? group.items
-      : [bookItem, cmsItem, ...group.items];
+      : [cmsItem, ...group.items];
     return {
       ...group,
       items: withCms.filter((item) => (!item.superOnly || superAdmin) && (!item.contentOnly || can(staffRole, 'content')) && (!item.flag || isFeatureEnabled(flags, item.flag))),
     };
   }).filter(group => group.items.length > 0);
-  const accent = ROLE_ACCENT[role];
   const dashRole: DashRole = role === 'institution_admin' ? 'institution' : role === 'partner_merchant' ? 'student' : role;
   const compactNav = !sidebarOpen;
   const immersive = isAiToolPath(pathname);
@@ -682,24 +663,70 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const pathwayDesk = pathname.startsWith('/dashboard/admin/pathways');
   const fullBleed = immersive || pathwayDesk;
 
+  const accountName = profile.displayName || profile.name || 'User';
+  const accountInitial = (profile.name || profile.displayName || 'U').charAt(0).toUpperCase();
+  const language = i18n.resolvedLanguage ?? i18n.language;
+
   return (
     <div className="flex h-dvh overflow-hidden" data-dashboard-role={role} data-studio-immersive={immersive ? '1' : undefined} data-pathway-desk={pathwayDesk ? '1' : undefined} style={pathwayDesk ? { background: 'var(--background)', color: 'var(--foreground)' } : immersive ? undefined : { background: 'var(--background)' }}>
       <AcademySession />
-      <a href="#dashboard-main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-card focus:px-3 focus:py-2">
+      <a href="#dashboard-main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2">
         Skip to content
       </a>
-      {/* The signed-in Studio chat is the whole viewport. Other pages keep this sidebar. */}
+      {/* AI tools open in their own workspace, so they never draw this sidebar. */}
       {fullBleed ? null : (
-      <aside data-tour="sidebar" className={`relative bg-sidebar border-e border-sidebar-border flex-col motion-safe:transition-all motion-safe:duration-300 motion-reduce:transition-none shrink-0 ${sidebarOpen ? 'flex w-[264px] max-lg:fixed max-lg:inset-y-0 max-lg:z-50' : 'hidden lg:flex lg:w-[76px]'}`}>
+      <>
+      {sidebarOpen ? (
+        <button type="button" aria-label="Close menu" className="fixed inset-0 z-40 bg-foreground/20 lg:hidden" onClick={() => setSidebarOpen(false)} />
+      ) : null}
+      <aside data-tour="sidebar" className={`relative shrink-0 flex-col border-e border-sidebar-border bg-sidebar ${sidebarOpen ? 'flex w-[248px] max-lg:fixed max-lg:inset-y-0 max-lg:z-50' : 'hidden lg:flex lg:w-[64px]'}`}>
+        <div className={`flex h-14 shrink-0 items-center ${compactNav ? 'justify-center' : 'px-4'}`}>
+          <Link href="/" aria-label={t('header.home')} className="flex items-center rounded-md">
+            {compactNav ? <PoketMark className="h-7 w-7 text-foreground" /> : <PoketWordmark className="!w-[92px]" />}
+          </Link>
+        </div>
 
-        <Link href="/" aria-label={t("header.home")} className="flex h-20 items-center px-5 shrink-0">
-          {compactNav ? <PoketMark className="h-8 w-8 text-foreground" /> : <PoketWordmark className="!w-32" />}
-        </Link>
-        {/* Who you are, at the top — the reference design leads with identity
-            rather than a logo lockup. */}
-        <div className="px-4 pt-4 pb-3 shrink-0">
+        <nav aria-label="Dashboard" className="relative flex-1 overflow-y-auto px-2 pb-3 pt-1 [scrollbar-width:thin]">
+          {nav.map((group, gi) => {
+            const heading = group.sectionLabel && language.startsWith('en')
+              ? group.sectionLabel
+              : group.sectionKey ? t(group.sectionKey) : group.sectionLabel;
+            const key = group.sectionKey ?? group.sectionLabel ?? String(gi);
+            const holdsActive = group.items.some(entry => isNavActive(entry.href, pathname));
+            const closed = Boolean(heading) && !compactNav && folded[key] && !holdsActive;
+            return (
+              <div key={gi} className={gi === 0 ? 'space-y-0.5' : 'mt-5 space-y-0.5'}>
+                {heading && !compactNav ? (
+                  <button
+                    type="button"
+                    onClick={() => toggleFold(key)}
+                    aria-expanded={!closed}
+                    className="group/fold flex h-6 w-full items-center justify-between rounded-md px-2.5 text-[12px] font-medium text-[var(--g-500)] hover:text-foreground"
+                  >
+                    {heading}
+                    <ChevronDown className={`h-3.5 w-3.5 opacity-0 transition-[transform,opacity] group-hover/fold:opacity-100 ${closed ? '-rotate-90 opacity-100' : ''}`} aria-hidden />
+                  </button>
+                ) : null}
+                {heading && compactNav && gi > 0 ? <div className="mx-3 mb-2 h-px bg-sidebar-border" aria-hidden /> : null}
+                {closed ? null : group.items.map(entry => (
+                  <NavItem key={entry.href} entry={entry} pathname={pathname} onClick={handleNavClick} router={router} compact={compactNav} />
+                ))}
+              </div>
+            );
+          })}
+        </nav>
+
+        <div className="shrink-0 space-y-0.5 border-t border-sidebar-border p-2">
+          <Link
+            href="/dashboard/helpdesk"
+            title={compactNav ? t('nav.helpCenter') : undefined}
+            className={`flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13px] text-muted-foreground transition-colors hover:bg-[var(--g-100)] hover:text-foreground ${compactNav ? 'justify-center px-0' : ''}`}
+          >
+            <HelpCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} /> {compactNav ? <span className="sr-only">{t('nav.helpCenter')}</span> : t('nav.helpCenter')}
+          </Link>
+          <PipGuide role={role as TourRole} variant="row" compact={compactNav} />
           <AccountMenu
-            name={profile.displayName || profile.name || 'User'}
+            name={accountName}
             email={user.email || profile.email || ''}
             roleLabel={roleLabel}
             staffHome={Boolean(staffRole)}
@@ -708,121 +735,69 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             onSwitchMode={showModes ? chooseMode : undefined}
             onBecomeInstructor={become}
           >
-            <span className="flex items-center gap-3 p-2 -m-2 rounded-2xl hover:bg-muted transition-colors">
-              <Avatar className="w-10 h-10 border border-border shrink-0">
+            <span className={`flex items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-[var(--g-100)] ${compactNav ? 'justify-center' : ''}`}>
+              <Avatar className="h-7 w-7 shrink-0">
                 <AvatarImage src={profile.avatarUrl ?? user.photoURL ?? undefined} />
-                <AvatarFallback className="bg-secondary text-secondary-foreground text-xs font-bold">
-                  {profile.name?.charAt(0)?.toUpperCase() ?? 'U'}
-                </AvatarFallback>
+                <AvatarFallback className="bg-[var(--g-150)] text-[11px] font-medium text-foreground">{accountInitial}</AvatarFallback>
               </Avatar>
               {compactNav ? null : (
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13.5px] font-semibold text-foreground truncate leading-tight">
-                    {profile.displayName || profile.name || 'User'}
-                  </span>
-                  <span className="block text-[11px] text-muted-foreground truncate mt-0.5">
-                    {roleLabel}
-                  </span>
+                  <span className="block truncate text-[13px] font-medium leading-tight text-foreground">{accountName}</span>
+                  <span className="block truncate text-[12px] leading-tight text-muted-foreground">{roleLabel}</span>
                 </span>
               )}
-              {compactNav ? null : <ChevronsUpDown className="w-3.5 h-3.5 text-muted-foreground shrink-0" />}
+              {compactNav ? null : <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />}
             </span>
           </AccountMenu>
           {profile.membershipStatus === 'pending' && !compactNav ? (
-            <p className="mt-2 rounded-full bg-[#d9efff] px-3 py-1 text-xs font-semibold text-[#11131b]" data-pending-approval="1">
+            <p className="px-2.5 pt-1 text-[12px] text-muted-foreground" data-pending-approval="1">
               {SIGNUP_SCHOOL.pending}{profile.pendingInstitutionName ? ` · ${profile.pendingInstitutionName}` : ''}
             </p>
           ) : null}
         </div>
-
-        {/* Nav */}
-        <nav className="relative flex-1 overflow-y-auto px-3 pb-2 space-y-0.5 [scrollbar-width:thin]">
-          {nav.map((group, gi) => (
-            <div key={gi} className="space-y-0.5">
-              {(group.sectionLabel || group.sectionKey) && !compactNav && (
-                <p className="text-[11px] font-medium text-muted-foreground px-3 pt-5 pb-1.5">
-                  {group.sectionLabel && (i18n.resolvedLanguage ?? i18n.language).startsWith('en')
-                    ? group.sectionLabel
-                    : group.sectionKey
-                      ? t(group.sectionKey)
-                      : group.sectionLabel}
-                </p>
-              )}
-              {group.items.map(entry => (
-                <NavItem key={entry.href} entry={entry} pathname={pathname} onClick={handleNavClick} router={router} compact={compactNav} />
-              ))}
-            </div>
-          ))}
-        </nav>
-
-        {/* Footer actions */}
-        <div className="px-3 py-3 shrink-0 border-t border-sidebar-border">
-          <Link
-            href="/dashboard/helpdesk"
-            className="flex items-center gap-3 px-3 h-9 rounded-xl text-[13px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-          >
-            <HelpCircle className="h-6 w-6 shrink-0" /> {compactNav ? <span className="sr-only">{t('nav.helpCenter')}</span> : t('nav.helpCenter')}
-          </Link>
-          <button
-            onClick={() => {
-              clearViewAs();
-              void reportActivity({ action: 'auth.logout', targetType: 'session', targetId: user.uid }).finally(() => {
-                void signOut(auth).then(() => {
-                  useAuthSTORE.getState().setUser(null);
-                  router.push(staffRole ? '/admin/login' : '/login');
-                });
-              });
-            }}
-            className="w-full flex items-center gap-3 px-3 h-9 rounded-xl text-[13px] font-medium text-muted-foreground hover:bg-[var(--ps-tile-wash)] hover:text-[var(--ps-tile-ink)] transition-colors"
-          >
-            <LogOut className="h-6 w-6 shrink-0" /> {compactNav ? <span className="sr-only">{t('nav.signOut')}</span> : t('nav.signOut')}
-          </button>
-        </div>
       </aside>
+      </>
       )}
 
       {/* ── Main Content ── */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <AdminViewAsBanner />
         {fullBleed ? null : (
-        <header className="relative @container/header h-[72px] min-w-0 bg-background/80 backdrop-blur-xl flex items-center justify-between gap-3 px-4 lg:px-6 shrink-0 z-10">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <Button variant="ghost" size="icon" className="rounded-xl shrink-0" onClick={() => setSidebarOpen(!sidebarOpen)} aria-label={t('nav.toggleSidebar')} aria-expanded={sidebarOpen}>
-              <Menu className="w-5 h-5 text-muted-foreground" />
-            </Button>
-            <PipGuide role={role as TourRole} />
+        <header className="relative @container/header z-10 flex h-14 min-w-0 shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-3 lg:px-6">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <button type="button" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" onClick={() => setSidebarOpen(!sidebarOpen)} aria-label={t('nav.toggleSidebar')} aria-expanded={sidebarOpen}>
+              <PanelLeft className="h-4 w-4" strokeWidth={1.75} />
+            </button>
+            <div className="hidden min-w-0 @min-[560px]/header:block"><Breadcrumbs /></div>
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
+            <span data-tour="search" className="hidden w-[280px] @min-[860px]/header:block"><DashboardSearch /></span>
             <button
               type="button"
               data-search-toggle
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted @min-[680px]/header:hidden"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground @min-[860px]/header:hidden"
               aria-label="Search"
               aria-expanded={searchOpen}
               onClick={() => setSearchOpen(true)}
             >
-              <Search className="h-4 w-4" />
+              <Search className="h-4 w-4" strokeWidth={1.75} />
             </button>
-            <span data-tour="search" className="hidden min-w-[22rem] flex-1 @min-[680px]/header:block"><DashboardSearch /></span>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <ThemeToggle />
-            {showModes && (
-              <span className="hidden @min-[1100px]/header:inline-flex">
-                <ModeSwitch
-                  modes={account.modes}
-                  active={account.mode}
-                  onSwitch={chooseMode}
-                  onBecomeInstructor={become}
-                />
-              </span>
-            )}
-            <span className="hidden @min-[900px]/header:inline-flex" data-tour="sparks"><SparksChip /></span>
-            <span data-tour="language"><LanguageSwitcher dense /></span>
-            <span className="hidden @min-[1100px]/header:inline-flex"><CurrencySwitcher /></span>
+            <Link
+              href="/dashboard/studio/tools"
+              data-ai-workspace-link
+              className="ms-1 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-muted"
+            >
+              <Asterisk className="h-4 w-4 text-primary" strokeWidth={2} aria-hidden />
+              <span className="hidden @min-[480px]/header:inline">AI Studio</span>
+              <span className="sr-only @min-[480px]/header:hidden">AI Studio</span>
+            </Link>
+            <span className="hidden @min-[700px]/header:inline-flex" data-tour="sparks"><SparksChip /></span>
+            <span className="hidden @min-[620px]/header:inline-flex" data-tour="language"><LanguageSwitcher dense /></span>
             {actionCentre ? <TaskBell /> : null}
             <span data-tour="notifications"><NotificationsBell /></span>
             <span className="ms-1 shrink-0" data-tour="profile" data-header-account>
               <AccountMenu
-                name={profile.displayName || profile.name || 'User'}
+                name={accountName}
                 email={user.email || profile.email || ''}
                 roleLabel={roleLabel}
                 staffHome={Boolean(staffRole)}
@@ -831,11 +806,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 onSwitchMode={showModes ? chooseMode : undefined}
                 onBecomeInstructor={become}
               >
-                <Avatar className="w-9 h-9 border-2 border-border cursor-pointer hover:ring-2 hover:ring-primary/40 transition-all">
+                <Avatar className="h-8 w-8 cursor-pointer transition-shadow hover:ring-2 hover:ring-border">
                   <AvatarImage src={profile.avatarUrl ?? user.photoURL ?? undefined} />
-                  <AvatarFallback className="bg-primary text-primary-foreground text-sm font-bold">
-                    {profile.name?.charAt(0)?.toUpperCase() ?? 'U'}
-                  </AvatarFallback>
+                  <AvatarFallback className="bg-[var(--g-150)] text-[12px] font-medium text-foreground">{accountInitial}</AvatarFallback>
                 </Avatar>
               </AccountMenu>
             </span>
@@ -843,50 +816,38 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </header>
         )}
 
-        {/* New device warning banner */}
         {newDevice && (
-          <div className="bg-[var(--ps-cyan-soft)] border-b border-[var(--ps-cyan-border)]/20 px-4 py-2.5 flex items-center justify-between gap-3 text-sm text-[var(--ps-cyan-text)] dark:text-[var(--ps-cyan-text)] shrink-0">
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 py-2 text-[13px] text-foreground lg:px-6">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[var(--ps-cyan-text)] shrink-0" />
-              <span><strong>New device detected.</strong> If this wasn't you, change your password immediately in My Profile.</span>
+              <ShieldCheck className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+              <span>New device signed in. If this was not you, change your password in Profile and settings.</span>
             </div>
-            <button onClick={() => setNewDevice(false)} className="text-[var(--ps-cyan-text)] hover:text-[var(--ps-cyan-text)] shrink-0">
-              <X className="w-4 h-4" />
+            <button type="button" aria-label="Dismiss" onClick={() => setNewDevice(false)} className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground">
+              <X className="h-4 w-4" />
             </button>
           </div>
         )}
 
-        {/* Scrollable Main with ambient gradient wash */}
-        {fullBleed ? null : (
-        <div className="px-4 lg:px-6 pb-2">
-          <Breadcrumbs />
-        </div>
-        )}
         <main id="dashboard-main" className={fullBleed ? 'flex min-h-0 flex-1 flex-col overflow-hidden' : 'relative flex-1 overflow-y-auto pb-20 lg:pb-0'}>
-          {fullBleed ? null : (
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-[360px] bg-transparent" />
-          )}
           <OfflineBanner />
-          <div className={fullBleed ? 'relative flex min-h-0 flex-1 flex-col overflow-hidden' : 'relative px-4 pb-6 pt-4 lg:px-6 lg:pb-10'}>
+          <div className={fullBleed ? 'relative flex min-h-0 flex-1 flex-col overflow-hidden' : 'relative px-4 pb-8 pt-6 lg:px-8 lg:pb-12 lg:pt-8'}>
             {pathwayDesk || (immersive && shellOwnsPage) ? children : immersive ? <ToolShell>{children}</ToolShell> : (
               <>
             {accessDenied && (
-              <div role="alert" className="mb-4 rounded-2xl border border-[var(--ps-cyan-border)] bg-[var(--ps-tile-wash)] px-4 py-3 text-sm text-[var(--ps-tile-ink)]">
+              <div role="alert" className="mb-4 rounded-xl border border-border bg-card px-4 py-3 text-[13px] text-foreground">
                 {ACCESS_DENIED_MESSAGE}
               </div>
             )}
-            {/* Onboarding belongs on the role's landing page. It used to sit above
-                every page and pushed the page's own content below the fold. */}
+            {role === 'teacher' || role === 'institution_admin' || role === 'admin' ? <AllStaffBanner /> : null}
+            <ActiveTimeTracker />
+            {children}
+            {/* First-visit help sits under the role's home, never above a page's own content. */}
             {roleHomePage ? (
-              <div className="flex flex-col lg:flex-row lg:items-stretch lg:gap-4 [&>*]:min-w-0 [&>*]:flex-1">
+              <div className="mt-6 grid gap-4 lg:grid-cols-2 [&>*]:min-w-0 empty:hidden">
                 <WelcomeResume role={role} />
                 <RoleChecklist role={role} />
               </div>
             ) : null}
-            <PagePurpose pathname={pathname} />
-            {role === 'teacher' || role === 'institution_admin' || role === 'admin' ? <AllStaffBanner /> : null}
-            <ActiveTimeTracker />
-            {children}
               </>
             )}
           </div>
@@ -894,14 +855,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </div>
 
       {fullBleed ? null : <MobileNav role={role} onMore={() => setSidebarOpen(true)} />}
-      {/* The landing page already carries this action in its hero. */}
-      {fullBleed || roleHomePage || pathname.includes('/lessons/') ? null : <DashFab role={role} />}
       <CommandPalette role={dashRole} />
-      {viewAs || fullBleed ? null : <AITutor />}
       {searchOpen && !fullBleed && typeof document !== 'undefined' ? createPortal(
         <div data-search-overlay>
-          <button type="button" className="fixed inset-0 z-[70] bg-background/40 lg:hidden" aria-label="Close" onClick={() => setSearchOpen(false)} />
-          <div className="fixed inset-x-4 top-20 z-[80] lg:hidden">
+          <button type="button" className="fixed inset-0 z-[70] bg-foreground/20" aria-label="Close" onClick={() => setSearchOpen(false)} />
+          <div className="fixed inset-x-4 top-16 z-[80] mx-auto max-w-lg">
             <DashboardSearch autoFocus inputId="dashboard-search-overlay" />
           </div>
         </div>,

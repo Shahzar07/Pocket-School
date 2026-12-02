@@ -106,7 +106,7 @@ export function FeaturedCarousel({
       aria-roledescription="carousel"
       aria-labelledby={labelId}
       tabIndex={0}
-      className={`relative overflow-hidden rounded-3xl border border-[#096ab7]/15 bg-[#0B1417] text-white outline-none focus-visible:ring-2 focus-visible:ring-[#d9efff] ${hero ? 'min-h-[280px]' : 'min-h-[220px]'}`}
+      className={`relative overflow-hidden rounded-3xl border border-border/15 bg-background text-white outline-none focus-visible:ring-2 focus-visible:ring-ring ${hero ? 'min-h-[280px]' : 'min-h-[220px]'}`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -134,7 +134,7 @@ export function FeaturedCarousel({
         if (start - end > 40) go(index + 1);
       }}
     >
-      <h2 id={labelId} className={hero ? 'sr-only' : 'px-5 pt-4 text-xs font-bold uppercase tracking-[0.16em] text-[#d9efff]'}>
+      <h2 id={labelId} className={hero ? 'sr-only' : 'px-5 pt-4 text-xs font-medium text-[#d9efff]'}>
         {PLACE.featuredCourses}
       </h2>
       <p className="sr-only" aria-live="polite">{`${slide.title}. ${position}`}</p>
@@ -146,7 +146,7 @@ export function FeaturedCarousel({
           ) : (
             <div className="absolute inset-0 bg-[linear-gradient(160deg,#096ab7,#0B1417)]" />
           )}
-          <span className="absolute left-4 top-4 rounded-full bg-white/95 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#11131b]">
+          <span className="absolute left-4 top-4 rounded-full bg-white/95 px-2 py-1 text-[12px] font-medium text-foreground">
             {kindLabel(slide.kind)}
           </span>
         </div>
@@ -167,7 +167,7 @@ export function FeaturedCarousel({
           ) : null}
           <p className="mt-2 text-lg font-semibold text-white">{slide.priceLabel || PLACE.included}</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link href={slide.buyHref} onClick={trackClick} className="inline-flex min-h-11 items-center rounded-xl bg-[#d9efff] px-4 text-sm font-bold text-[#11131b]">
+            <Link href={slide.buyHref} onClick={trackClick} className="inline-flex min-h-11 items-center rounded-xl bg-secondary px-4 text-sm font-semibold text-foreground">
               {PLACE.buy}
             </Link>
             <Link href={slide.enrolHref} onClick={trackClick} className="inline-flex min-h-11 items-center rounded-xl border border-white/40 px-4 text-sm font-semibold">
@@ -188,7 +188,7 @@ export function FeaturedCarousel({
                 type="button"
                 aria-label={`${PLACE.slide} ${dot + 1}`}
                 aria-current={dot === index}
-                className={`h-2.5 w-2.5 rounded-full ${dot === index ? 'bg-[#d9efff]' : 'bg-white/40'}`}
+                className={`h-2.5 w-2.5 rounded-full ${dot === index ? 'bg-secondary' : 'bg-white/40'}`}
                 onClick={() => go(dot)}
               />
             ))}

@@ -98,7 +98,7 @@ export default function SchoolLeadsPage() {
       <Panel>
         <PanelHeader title="Homepage threshold" />
         <div className="flex flex-wrap items-end gap-3 p-5">
-          <label className="text-sm font-medium text-[#11131b]">
+          <label className="text-sm font-medium text-foreground">
             Minimum students
             <Input
               type="number"
@@ -145,7 +145,7 @@ export default function SchoolLeadsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-border text-left text-[12px] text-muted-foreground">
                 <th className="px-4 py-3 font-semibold">School</th>
                 <th className="px-4 py-3 font-semibold">Country</th>
                 <th className="px-4 py-3 font-semibold">State / region</th>
@@ -156,7 +156,7 @@ export default function SchoolLeadsPage() {
             <tbody>
               {leads.map((lead) => (
                 <tr key={lead.key} className="border-b border-border last:border-0">
-                  <td className="px-4 py-3 font-semibold text-[#11131b]">
+                  <td className="px-4 py-3 font-semibold text-foreground">
                     {lead.name}
                     {lead.alumniCount ? <span className="mt-1 block text-xs font-medium text-muted-foreground">{lead.alumniCount} alumni asked to join</span> : null}
                     {lead.registeredInstitutionId ? <span className="mt-1 block text-xs font-medium text-muted-foreground">Now on Poket School</span> : null}

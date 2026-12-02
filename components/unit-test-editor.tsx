@@ -113,7 +113,7 @@ export function UnitTestEditor({
       <VersionList label="Version B" questions={content.versionB} lessons={lessonChoices} onChange={(rows) => setVersion('B', rows)} />
 
       <div className="rounded-xl border border-dashed border-border p-3 space-y-2">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Bulk import</p>
+        <p className="text-[12px] font-medium text-muted-foreground">Bulk import</p>
         <p className="text-[11px] text-muted-foreground">JSON, CSV, or a DOCX that contains that JSON. Schema: docs/unit-test-schema.md.</p>
         <Textarea value={raw} onChange={(event) => setRaw(event.target.value)} placeholder="Paste JSON or CSV" className="min-h-24 rounded-xl text-xs font-mono" />
         <div className="flex flex-wrap gap-2">
@@ -151,7 +151,7 @@ function VersionList({
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{label}</h3>
+        <h3 className="text-xs font-medium text-muted-foreground">{label}</h3>
         <Button type="button" variant="outline" className="h-8 rounded-xl text-xs" onClick={() => onChange([...questions, blankQuestion(questions.length)])}>
           Add question
         </Button>

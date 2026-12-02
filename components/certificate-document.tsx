@@ -116,32 +116,32 @@ export function CertificateDocument({
   }, []);
   return (
     <div className={compact ? '' : 'bg-card border border-border rounded-3xl overflow-hidden card-glow'}>
-      <div className="bg-white text-[#1c2b30] border-[10px] m-3 sm:m-4 rounded-sm" style={{ borderColor: accent }}>
+      <div className="bg-white text-foreground border-[10px] m-3 sm:m-4 rounded-sm" style={{ borderColor: accent }}>
         <div className="border-2 px-6 py-8 sm:px-10 sm:py-10 text-center" style={{ borderColor: accent }}>
           <div className="flex flex-col items-center justify-center gap-2" style={{ color: accent }}>
             {logo ? <img src={logo} alt="" className="h-14 w-14 object-contain" /> : <Award className="w-4 h-4" />}
-            <p className="text-[11px] font-bold tracking-[0.28em]">{header.brand}</p>
+            <p className="text-[11px] font-semibold tracking-[0.28em]">{header.brand}</p>
           </div>
-          <h2 className="font-heading text-3xl sm:text-4xl mt-3 text-[#1c2b30]">Certificate of Achievement</h2>
-          <p className={`inline-block mt-3 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.16em] ${status === 'revoked' ? 'bg-[#eaf6ff] text-[#096ab7]' : 'bg-[#E7F6F1] text-[#0F6E56]'}`}>
+          <h2 className="font-heading text-3xl sm:text-4xl mt-3 text-foreground">Certificate of Achievement</h2>
+          <p className={`inline-block mt-3 px-3 py-1 rounded-full text-[12px] font-medium ${status === 'revoked' ? 'bg-muted text-primary' : 'bg-[#E7F6F1] text-[#0F6E56]'}`}>
             {status === 'revoked' ? 'Revoked' : 'Valid'}
           </p>
-          <p className="text-sm text-[#526066] mt-4">This is to certify that</p>
+          <p className="text-sm text-muted-foreground mt-4">This is to certify that</p>
           <p className="font-heading text-3xl italic mt-2" style={{ color: accent }}>{certificate.studentName}</p>
           {studentNumber ? (
-            <p className="mt-3 text-sm text-[#1c2b30]">
-              <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#526066]">Student number</span>
+            <p className="mt-3 text-sm text-foreground">
+              <span className="block text-[12px] font-medium text-muted-foreground">Student number</span>
               <span className="font-mono text-lg tracking-wide">{studentNumber}</span>
             </p>
           ) : null}
-          <p className="text-sm text-[#526066] mt-4">has completed the module</p>
+          <p className="text-sm text-muted-foreground mt-4">has completed the module</p>
           <p className="font-heading text-2xl mt-1">{moduleTitle || certificate.courseTitle}</p>
-          {moduleTitle ? <p className="text-sm text-[#526066] mt-1">{certificate.courseTitle}</p> : null}
-          <p className="text-sm text-[#526066] mt-4">
+          {moduleTitle ? <p className="text-sm text-muted-foreground mt-1">{certificate.courseTitle}</p> : null}
+          <p className="text-sm text-muted-foreground mt-4">
             {formatCertificateDate(certificate.issuedAt)} · {certificate.issuedByName || CERTIFICATE_ISSUER_NAME}
           </p>
           <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-5">
-            <div className="bg-white p-2 border border-[#DADCE0]">
+            <div className="bg-white p-2 border border-border">
               <QRCodeSVG
                 value={verify}
                 size={168}
@@ -151,40 +151,40 @@ export function CertificateDocument({
                 fgColor="#111111"
                 title="Scan to open the public verification page for this certificate"
               />
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#526066] mt-1">Scan to verify</p>
+              <p className="text-[12px] font-medium text-muted-foreground mt-1">Scan to verify</p>
             </div>
             <div className="text-left min-w-0 max-w-sm">
               {studentNumber ? (
                 <>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#526066]">Student number</p>
-                  <p className="font-mono text-sm text-[#1c2b30]">{studentNumber}</p>
+                  <p className="text-[12px] font-medium text-muted-foreground">Student number</p>
+                  <p className="font-mono text-sm text-foreground">{studentNumber}</p>
                 </>
               ) : null}
-              <p className={`text-[10px] font-bold uppercase tracking-[0.16em] text-[#526066] ${studentNumber ? 'mt-3' : ''}`}>Certificate ID</p>
-              <p className="font-mono text-sm break-all text-[#1c2b30]">{certificate.id}</p>
-              <p className="text-[11px] text-[#526066] mt-2">Scanning the QR code opens</p>
-              <p className="font-mono text-[11px] break-all text-[#096ab7] mt-1">{verify}</p>
+              <p className={`text-[12px] font-medium text-muted-foreground ${studentNumber ? 'mt-3' : ''}`}>Certificate ID</p>
+              <p className="font-mono text-sm break-all text-foreground">{certificate.id}</p>
+              <p className="text-[11px] text-muted-foreground mt-2">Scanning the QR code opens</p>
+              <p className="font-mono text-[11px] break-all text-primary mt-1">{verify}</p>
             </div>
           </div>
-          <p className="text-[11px] text-[#6b7c82] mt-6 max-w-md mx-auto leading-relaxed">{CERTIFICATE_DISCLAIMER}</p>
-          {certificate.certificateFooter?.trim() ? <p className="text-[11px] text-[#6b7c82] mt-3 max-w-md mx-auto">{certificate.certificateFooter.trim()}</p> : null}
-          <p className="text-[11px] text-[#6b7c82] mt-3">{certificateCopyright(certificate.issuedAt)}</p>
-          {header.poweredBy ? <p className="text-[11px] text-[#6b7c82] mt-2">Powered by Poket School</p> : null}
+          <p className="text-[11px] text-muted-foreground mt-6 max-w-md mx-auto leading-relaxed">{CERTIFICATE_DISCLAIMER}</p>
+          {certificate.certificateFooter?.trim() ? <p className="text-[11px] text-muted-foreground mt-3 max-w-md mx-auto">{certificate.certificateFooter.trim()}</p> : null}
+          <p className="text-[11px] text-muted-foreground mt-3">{certificateCopyright(certificate.issuedAt)}</p>
+          {header.poweredBy ? <p className="text-[11px] text-muted-foreground mt-2">Powered by Poket School</p> : null}
         </div>
       </div>
       {actions ? (
         <div className="flex flex-wrap gap-2 px-4 pb-4">
-          <Button type="button" size="sm" variant="outline" className="rounded-full font-bold gap-2" onClick={() => downloadCertificate(certificate)}>
+          <Button type="button" size="sm" variant="outline" className="rounded-full font-semibold gap-2" onClick={() => downloadCertificate(certificate)}>
             <Download className="w-3.5 h-3.5" /> Download PDF
           </Button>
-          <Button type="button" size="sm" variant="outline" className="rounded-full font-bold gap-2" onClick={() => printCertificate(certificate)}>
+          <Button type="button" size="sm" variant="outline" className="rounded-full font-semibold gap-2" onClick={() => printCertificate(certificate)}>
             <Printer className="w-3.5 h-3.5" /> Print
           </Button>
-          <Button type="button" size="sm" variant="outline" className="rounded-full font-bold gap-2" onClick={() => shareCertificate(certificate).catch(() => toast.error(i18n.t('certificate.shareFailed')))}>
+          <Button type="button" size="sm" variant="outline" className="rounded-full font-semibold gap-2" onClick={() => shareCertificate(certificate).catch(() => toast.error(i18n.t('certificate.shareFailed')))}>
             <Share2 className="w-3.5 h-3.5" /> Share
           </Button>
           <a
-            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'rounded-full font-bold')}
+            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'rounded-full font-semibold')}
             href={linkedInCertificationUrl({
               name: moduleTitle || certificate.courseTitle,
               organizationId,
@@ -198,14 +198,14 @@ export function CertificateDocument({
             Add to LinkedIn
           </a>
           <a
-            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'rounded-full font-bold')}
+            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'rounded-full font-semibold')}
             href={shareLinks(verify, moduleTitle || certificate.courseTitle).linkedin}
             target="_blank"
             rel="noreferrer"
           >
             Share to LinkedIn
           </a>
-          <a className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'rounded-full font-bold')} href={`/api/credentials/${encodeURIComponent(certificate.id)}/image`}>
+          <a className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'rounded-full font-semibold')} href={`/api/credentials/${encodeURIComponent(certificate.id)}/image`}>
             Download badge
           </a>
         </div>

@@ -2,7 +2,7 @@ import { LEGAL_DOCS, type LegalBlock } from '@/lib/legal-content';
 
 function Block({ block }: { block: LegalBlock }) {
   if (block.type === 'p') return <p className="mb-3 text-sm leading-relaxed text-foreground/80">{block.text}</p>;
-  if (block.type === 'sub') return <h3 className="mb-2 mt-4 text-sm font-bold">{block.text}</h3>;
+  if (block.type === 'sub') return <h3 className="mb-2 mt-4 text-sm font-semibold">{block.text}</h3>;
   if (block.type === 'ul' || block.type === 'ol') {
     const List = block.type === 'ul' ? 'ul' : 'ol';
     return (

@@ -128,7 +128,7 @@ export default function ExamPrepPage({ params }: { params: Promise<{ id: string 
         <div className="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
         <div className="relative grid lg:grid-cols-[1fr_auto] gap-6 items-start">
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">{prep.subject || 'Exam prep'}</p>
+            <p className="text-[12px] font-medium text-primary">{prep.subject || 'Exam prep'}</p>
             <h1 className="font-heading text-[30px] sm:text-[36px] leading-[1.08] tracking-[-0.04em] text-foreground mt-1">{prep.title}</h1>
             <p className="text-[14px] text-muted-foreground mt-1.5">
               {stats.left > 0 ? <>Exam in <span className="font-semibold text-foreground">{stats.left} day{stats.left === 1 ? '' : 's'}</span> · {examDay}</> : stats.left === 0 ? <span className="font-semibold text-[var(--ps-tile-ink)]">Exam day — you&apos;ve got this.</span> : 'Exam finished'}
@@ -215,7 +215,7 @@ export default function ExamPrepPage({ params }: { params: Promise<{ id: string 
               <motion.div key={t.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
                 <Link href={`/dashboard/studio/exam-prep/${prep.id}/topic/${t.id}`} className="block h-full bg-card border border-border rounded-2xl shadow-[var(--shadow-card)] p-5 hover:border-primary/40 transition-colors">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-[11px] font-bold text-muted-foreground tabular-nums">TOPIC {i + 1}</span>
+                    <span className="text-[11px] font-semibold text-muted-foreground tabular-nums">TOPIC {i + 1}</span>
                     <span className="text-[var(--ps-cyan-text)] text-[12px] tracking-tight" aria-label={`Weight ${t.weight}`}>{'★'.repeat(t.weight)}<span className="text-muted-foreground/30">{'★'.repeat(5 - t.weight)}</span></span>
                   </div>
                   <p className="font-semibold text-[16px] text-foreground mt-1 leading-snug">{t.title}</p>
@@ -236,7 +236,7 @@ export default function ExamPrepPage({ params }: { params: Promise<{ id: string 
           <Panel className="lg:col-span-4 text-center">
             <p className="text-[13px] font-semibold text-muted-foreground">Estimated {GRADE_SCALES[prep.gradeScale].label} grade</p>
             <motion.p initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-              className="font-heading text-[96px] leading-none mt-3 bg-gradient-to-b from-primary to-success bg-clip-text text-transparent">{stats.grade}</motion.p>
+              className="font-heading text-[96px] leading-none mt-3 bg-[var(--ps-good)]">{stats.grade}</motion.p>
             <p className="text-[13px] text-muted-foreground mt-3">{stats.grade === '—' ? 'Appears after your first quiz or mock.' : 'From your mastery across all topics, weighted by how much each one counts. Mocks move it most.'}</p>
           </Panel>
           <Panel className="lg:col-span-8">
@@ -250,7 +250,7 @@ export default function ExamPrepPage({ params }: { params: Promise<{ id: string 
                     <span className="text-[12px] font-semibold tabular-nums">{m}%</span>
                     <div className="col-span-2 relative h-2 rounded-full bg-muted mt-1">
                       <motion.div className={`absolute inset-y-0 left-0 rounded-full ${m >= prep.targetScore ? 'bg-success' : 'bg-primary'}`} initial={{ width: 0 }} animate={{ width: `${m}%` }} />
-                      <span className="absolute -top-0.5 w-0.5 h-3 bg-[#096ab7]" style={{ left: `${prep.targetScore}%` }} />
+                      <span className="absolute -top-0.5 w-0.5 h-3 bg-primary" style={{ left: `${prep.targetScore}%` }} />
                     </div>
                   </li>
                 );
@@ -267,7 +267,7 @@ export default function ExamPrepPage({ params }: { params: Promise<{ id: string 
       {tab === 'exams' && (
         <div className="grid lg:grid-cols-12 gap-5">
           <div className="lg:col-span-7 grid sm:grid-cols-2 gap-4">
-            <Link href={`/dashboard/studio/exam-prep/${prep.id}/mock`} className="group rounded-2xl p-5 bg-gradient-to-br from-[#0f2f3a] to-[#1b5566] text-white shadow-lg">
+            <Link href={`/dashboard/studio/exam-prep/${prep.id}/mock`} className="group rounded-2xl p-5 bg-primary text-primary-foreground shadow-lg">
               <GraduationCap className="w-8 h-8 mb-6 opacity-90" />
               <p className="font-heading text-xl">Timed mock exam</p>
               <p className="text-[13px] text-white/70 mt-1">A full paper in the style of the real thing, marked against a mark scheme, with your gaps.</p>
@@ -298,12 +298,12 @@ export default function ExamPrepPage({ params }: { params: Promise<{ id: string 
             )}
             {attempts[0]?.gaps?.length ? (
               <div className="mt-5">
-                <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-muted-foreground mb-2">Latest gaps</p>
+                <p className="text-[12px] font-medium text-muted-foreground mb-2">Latest gaps</p>
                 <ul className="space-y-2">
                   {attempts[0].gaps!.slice(0, 3).map((g, i) => (
                     <li key={i}>
                       <Link href={`/dashboard/studio/exam-prep/${prep.id}/topic/${g.topicId}`} className="block rounded-xl border border-border px-3 py-2 hover:border-primary/40">
-                        <span className={`text-[11px] font-bold uppercase ${g.severity === 'weakest' ? 'text-[var(--ps-tile-ink)]' : g.severity === 'attention' ? 'text-[var(--ps-cyan-text)]' : 'text-muted-foreground'}`}>{g.severity === 'weakest' ? 'Weakest area' : g.severity === 'attention' ? 'Needs attention' : 'Minor gap'}</span>
+                        <span className={`text-[11px] font-semibold uppercase ${g.severity === 'weakest' ? 'text-[var(--ps-tile-ink)]' : g.severity === 'attention' ? 'text-[var(--ps-cyan-text)]' : 'text-muted-foreground'}`}>{g.severity === 'weakest' ? 'Weakest area' : g.severity === 'attention' ? 'Needs attention' : 'Minor gap'}</span>
                         <span className="block text-[14px] font-semibold text-foreground">{g.topic}</span>
                         <span className="block text-[12px] text-muted-foreground">{g.fix}</span>
                       </Link>
@@ -353,7 +353,7 @@ function StudyCalendar({ days, examDate }: { days: string[]; examDate: string })
       <div className="grid grid-rows-7 grid-flow-col gap-1 w-max">
         {cells.map(d => (
           <span key={d} title={d}
-            className={`w-3.5 h-3.5 rounded-[4px] ${d === examDate ? 'bg-[#096ab7]' : set.has(d) ? 'bg-primary' : d > today ? 'bg-transparent' : 'bg-muted'}`} />
+            className={`w-3.5 h-3.5 rounded-[4px] ${d === examDate ? 'bg-primary' : set.has(d) ? 'bg-primary' : d > today ? 'bg-transparent' : 'bg-muted'}`} />
         ))}
       </div>
     </div>

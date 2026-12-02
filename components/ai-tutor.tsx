@@ -60,26 +60,26 @@ export function AITutor() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className={`fixed right-6 z-50 w-[420px] max-w-[calc(100vw-2rem)] rounded-3xl shadow-2xl border border-border overflow-hidden flex flex-col bg-[#121E22] h-[min(720px,calc(100dvh-3rem))] max-lg:h-[min(720px,calc(100dvh-6rem-env(safe-area-inset-bottom)-var(--ps-lesson-dock,0px)-var(--ps-quiz-dock,0px)))] ${phoneDock}`}
+            className={`fixed right-6 z-50 w-[420px] max-w-[calc(100vw-2rem)] rounded-3xl shadow-2xl border border-border overflow-hidden flex flex-col bg-card h-[min(720px,calc(100dvh-3rem))] max-lg:h-[min(720px,calc(100dvh-6rem-env(safe-area-inset-bottom)-var(--ps-lesson-dock,0px)-var(--ps-quiz-dock,0px)))] ${phoneDock}`}
           >
             <div className="bg-primary text-primary-foreground px-3 py-2 flex items-center justify-between shrink-0">
-              <span className="font-bold">ET AI</span>
+              <span className="font-semibold">ET AI</span>
               <div className="flex items-center gap-1">
                 <Link
                   href="/dashboard/studio/maths"
-                  className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-white/20 hover:bg-white/30 transition-colors inline-flex items-center gap-1"
+                  className="text-[12px] font-medium px-2 py-1 rounded-full bg-white/20 hover:bg-white/30 transition-colors inline-flex items-center gap-1"
                   title="Scan a maths problem"
                 >
                   <Camera className="w-3 h-3" /> Maths
                 </Link>
                 <Link
                   href="/dashboard/studio/teachers"
-                  className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-white/20 hover:bg-white/30 transition-colors"
+                  className="text-[12px] font-medium px-2 py-1 rounded-full bg-white/20 hover:bg-white/30 transition-colors"
                   title="Open AI Teachers"
                 >
                   AI Teachers
                 </Link>
-                <CloseControl onClose={() => setIsOpen(false)} className="text-[#11131b] hover:bg-black/10" />
+                <CloseControl onClose={() => setIsOpen(false)} className="text-foreground hover:bg-black/10" />
               </div>
             </div>
             <div className="px-3 py-2 border-b border-white/10 bg-white/5 flex items-center gap-2 shrink-0">

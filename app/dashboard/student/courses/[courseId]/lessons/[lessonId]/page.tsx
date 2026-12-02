@@ -127,7 +127,7 @@ function FlashcardViewer({ cards }: { cards: { question: string; answer: string 
           </div>
           {/* Back */}
           <div style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)', position: 'absolute', inset: 0 }}
-            className="bg-gradient-to-br from-primary/5 to-[#8bc9f5] border border-primary/20 rounded-3xl p-8 flex flex-col items-center justify-center text-center shadow-card"
+            className="bg-primary border border-primary/20 rounded-3xl p-8 flex flex-col items-center justify-center text-center shadow-card"
           >
             <Badge className="mb-4 text-xs rounded-full bg-success/10 text-success border-success/20">Answer</Badge>
             <p className="text-base text-foreground leading-relaxed">{card.answer}</p>
@@ -236,7 +236,7 @@ function QuizViewer({
       {question && shown && (
         <div className="bg-card border border-border rounded-3xl p-5" data-quiz-question={index}>
           <p className="font-semibold text-foreground mb-4 text-sm leading-relaxed">
-            <span className="text-primary font-bold">{index + 1}. </span>{shown.question}
+            <span className="text-primary font-semibold">{index + 1}. </span>{shown.question}
           </p>
           <div className="space-y-2">
             {question.options.map((opt, k) => {
@@ -461,7 +461,7 @@ function UnitQuizMode({
           <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-white/10 blur-2xl" />
           <div className="absolute -bottom-20 -left-10 w-56 h-56 rounded-full bg-white/5 blur-3xl" />
           <div className="relative">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary-foreground/70 mb-3">{unitMode ? 'Unit Test' : 'Mastery Challenge'}</p>
+            <p className="text-[12px] font-medium text-primary-foreground/70 mb-3">{unitMode ? 'Unit Test' : 'Mastery Challenge'}</p>
             <Trophy className="w-10 h-10 mx-auto mb-3 text-primary-foreground" />
             <h2 className="font-heading text-3xl mb-2">{unit.title} — {paperName}{unitMode ? ` ${gate.nextVersion}` : ''}</h2>
             <p className="text-primary-foreground/80 text-sm max-w-md mx-auto">
@@ -488,7 +488,7 @@ function UnitQuizMode({
 
         {unitMode && gate.locked ? (
           <div className="bg-primary/5 border border-primary/20 rounded-3xl p-5">
-            <h3 className="font-bold text-foreground text-sm mb-1">Review these lessons</h3>
+            <h3 className="font-semibold text-foreground text-sm mb-1">Review these lessons</h3>
             <p className="text-xs text-muted-foreground mb-3">The unit test stays locked until you complete them again. The retake will be Version {gate.nextVersion}.</p>
             <div className="space-y-2">
               {gate.pendingLessonIds.map(id => {
@@ -508,7 +508,7 @@ function UnitQuizMode({
             </div>
           </div>
         ) : (
-          <Button onClick={startQuiz} disabled={unitMode && questions.length === 0} className="w-full h-12 rounded-full font-bold bg-primary text-primary-foreground text-base gap-2">
+          <Button onClick={startQuiz} disabled={unitMode && questions.length === 0} className="w-full h-12 rounded-full font-semibold bg-primary text-primary-foreground text-base gap-2">
             <Timer className="w-4 h-4" />
             {attempts.length ? `Retake ${paperName}` : `Start ${paperName}`}{unitMode ? ` ${gate.nextVersion}` : ''} — your time will be recorded
           </Button>
@@ -539,8 +539,8 @@ function UnitQuizMode({
       <motion.div initial="hidden" animate="visible" variants={fadeUp} className="max-w-2xl mx-auto py-8 space-y-5">
         <div className={`relative overflow-hidden rounded-3xl p-8 text-center border ${
           result.passed
-            ? 'bg-gradient-to-br from-success/10 to-success/5 border-success/20'
-            : 'bg-gradient-to-br from-[var(--ps-cyan)]/10 to-[#8bc9f5] border-[var(--ps-cyan-border)]/20'
+            ? 'bg-[var(--ps-good)] border-success/20'
+            : 'bg-primary border-[var(--ps-cyan-border)]/20'
         }`}>
           {result.passed
             ? <Trophy className="w-10 h-10 mx-auto mb-3 text-success" />
@@ -549,7 +549,7 @@ function UnitQuizMode({
           <p className={`text-sm font-semibold mt-2 ${result.passed ? 'text-success' : 'text-[var(--ps-cyan-text)]'}`}>
             {result.marksAwarded ?? result.score}/{result.marksMax ?? result.total} marks · {formatTime(result.timeTakenSeconds)} · attempt #{result.attemptNumber}{result.version ? ` · Version ${result.version}` : ''}
           </p>
-          <p className={`text-base font-bold mt-3 ${result.passed ? 'text-success' : 'text-[var(--ps-cyan-text)]'}`}>
+          <p className={`text-base font-semibold mt-3 ${result.passed ? 'text-success' : 'text-[var(--ps-cyan-text)]'}`}>
             {result.passed
               ? `Passed! +${UNIT_PASS_REWARD}⚡ — the next module is now unlocked.`
               : `Not yet — you need ${threshold}% to pass. Review these lessons, then the unit test unlocks on Version ${result.version === 'A' ? 'B' : 'A'}.`}
@@ -559,13 +559,13 @@ function UnitQuizMode({
         {/* Per-objective breakdown */}
         {Object.keys(wrongByObjective).length > 0 && (
           <div className="bg-card border border-border rounded-3xl p-5">
-            <h3 className="font-bold text-foreground text-sm mb-3">Breakdown by objective</h3>
+            <h3 className="font-semibold text-foreground text-sm mb-3">Breakdown by objective</h3>
             <div className="space-y-2">
               {Object.entries(wrongByObjective).map(([code, stats]) => {
                 const pct = Math.round(((stats.total - stats.wrong) / stats.total) * 100);
                 return (
                   <div key={code} className="flex items-center gap-3">
-                    <span className={`text-xs font-mono font-bold w-20 shrink-0 ${
+                    <span className={`text-xs font-mono font-semibold w-20 shrink-0 ${
                       code === result.weakestObjective ? 'text-[var(--ps-tile-ink)]' : 'text-muted-foreground'
                     }`}>
                       {code}
@@ -587,7 +587,7 @@ function UnitQuizMode({
         {/* Adaptive review */}
         {!result.passed && reviewLessons.length > 0 && (
           <div className="bg-primary/5 border border-primary/20 rounded-3xl p-5">
-            <h3 className="font-bold text-foreground text-sm mb-1">Review these lessons</h3>
+            <h3 className="font-semibold text-foreground text-sm mb-1">Review these lessons</h3>
             <p className="text-xs text-primary mb-3">Complete them again to unlock the retake:</p>
             <div className="space-y-2">
               {reviewLessons.map(l => (
@@ -609,13 +609,13 @@ function UnitQuizMode({
 
         <div className="flex gap-3">
           {!result.passed && (result.recommendedLessonIds?.length ?? 0) === 0 && (
-            <Button onClick={startQuiz} variant="outline" className="flex-1 h-11 rounded-full font-bold gap-2">
+            <Button onClick={startQuiz} variant="outline" className="flex-1 h-11 rounded-full font-semibold gap-2">
               <RotateCcw className="w-4 h-4" /> Retake
             </Button>
           )}
           <Button
             onClick={() => router.push(`/dashboard/student/courses/${courseId}`)}
-            className={`flex-1 h-11 rounded-full font-bold ${result.passed ? 'bg-primary text-primary-foreground' : ''}`}
+            className={`flex-1 h-11 rounded-full font-semibold ${result.passed ? 'bg-primary text-primary-foreground' : ''}`}
             variant={result.passed ? 'default' : 'outline'}
           >
             Back to course
@@ -644,7 +644,7 @@ function UnitQuizMode({
         <div key={i} className="bg-card border border-border rounded-3xl p-5">
           <div className="flex items-start justify-between gap-2 mb-4">
             <p className="font-semibold text-foreground text-sm leading-relaxed">
-              <span className="text-primary font-bold">{i + 1}. </span>{shown.question}
+              <span className="text-primary font-semibold">{i + 1}. </span>{shown.question}
             </p>
             {q.objectiveCode && (
               <Badge variant="outline" className="text-[10px] font-mono rounded-full shrink-0">{q.objectiveCode}</Badge>
@@ -677,7 +677,7 @@ function UnitQuizMode({
       <Button
         onClick={handleSubmit}
         disabled={submitting || Object.keys(answers).length < questions.length}
-        className="w-full h-12 rounded-full font-bold bg-primary text-primary-foreground"
+        className="w-full h-12 rounded-full font-semibold bg-primary text-primary-foreground"
       >
         {submitting ? 'Saving attempt…' : `Submit ${paperName} (${Object.keys(answers).length}/${questions.length})`}
       </Button>
@@ -699,7 +699,7 @@ function FormatLockCard({
     >
       <div className="absolute -top-16 -right-16 w-44 h-44 rounded-full bg-[var(--ps-cyan-soft)] blur-2xl" />
       <div className="relative">
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--ps-cyan-text)] mb-3">Premium Format</p>
+        <p className="text-[12px] font-medium text-[var(--ps-cyan-text)] mb-3">Premium Format</p>
         <div className="w-14 h-14 rounded-2xl bg-[var(--ps-cyan-soft)] flex items-center justify-center mx-auto mb-4">
           <Lock className="w-6 h-6 text-[var(--ps-cyan-text)]" />
         </div>
@@ -718,7 +718,7 @@ function FormatLockCard({
           <Button
             onClick={onUnlock}
             disabled={!canAfford || unlocking}
-            className="rounded-full h-11 px-6 font-bold gap-2 border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] text-[var(--ps-cyan-ink)]"
+            className="rounded-full h-11 px-6 font-semibold gap-2 border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] text-[var(--ps-cyan-ink)]"
           >
             <Zap className="w-4 h-4 fill-white" />
             {unlocking ? 'Unlocking…' : `Unlock for ⚡${cost}`}
@@ -1057,7 +1057,7 @@ export default function LessonPage() {
       <AlertTriangle className="w-10 h-10 mx-auto mb-4 text-[var(--ps-cyan-text)]" />
       <p className="font-semibold text-foreground mb-1">{t('lesson.loadFailed')}</p>
       <p className="text-sm text-muted-foreground mb-6">{loadError}</p>
-      <Button onClick={() => setReloadKey(k => k + 1)} className="rounded-full px-6 font-bold gap-2">
+      <Button onClick={() => setReloadKey(k => k + 1)} className="rounded-full px-6 font-semibold gap-2">
         <RotateCcw className="w-4 h-4" /> {t('lesson.retry')}
       </Button>
     </div>
@@ -1072,7 +1072,7 @@ export default function LessonPage() {
       <Lock className="w-10 h-10 mx-auto mb-4 text-muted-foreground" />
       <h1 className="font-heading text-xl text-foreground mb-2">{lesson.title}</h1>
       <p className="text-sm text-muted-foreground mb-6">{closedReason}</p>
-      <Button onClick={() => router.push(`/dashboard/student/courses/${courseId}`)} className="rounded-full px-6 font-bold gap-2">
+      <Button onClick={() => router.push(`/dashboard/student/courses/${courseId}`)} className="rounded-full px-6 font-semibold gap-2">
         <ArrowLeft className="w-4 h-4" /> {t('lesson.backToCourse')}
       </Button>
     </div>
@@ -1109,7 +1109,7 @@ export default function LessonPage() {
             <ArrowLeft className="w-4 h-4" />
           </Button>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">{t('lesson.mastery')}</p>
+            <p className="text-[12px] font-medium text-primary">{t('lesson.mastery')}</p>
             <h1 className="font-heading text-foreground text-lg truncate">{copy.title}</h1>
             {languageNotice}
           </div>
@@ -1185,7 +1185,7 @@ export default function LessonPage() {
             <ArrowLeft className="w-4 h-4" />
           </Button>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">{isCurriculum ? t('lesson.unit') : t('lesson.course')}</p>
+            <p className="text-[12px] font-medium text-primary">{isCurriculum ? t('lesson.unit') : t('lesson.course')}</p>
             <h1 className="font-heading text-foreground text-2xl truncate">{copy.title}</h1>
             {languageNotice}
             {!aiOutputs && !copy.text.trim() && <p className="text-xs text-muted-foreground">{t('lesson.empty')}</p>}
@@ -1201,7 +1201,7 @@ export default function LessonPage() {
           <Button
             size="sm"
             variant="outline"
-            className="h-auto min-h-11 max-w-full rounded-full px-4 py-2 font-bold whitespace-normal"
+            className="h-auto min-h-11 max-w-full rounded-full px-4 py-2 font-semibold whitespace-normal"
             onClick={() => { void handleBookmark(); }}
             aria-pressed={bookmarked}
           >
@@ -1216,7 +1216,7 @@ export default function LessonPage() {
           ) : (
             <Button
               size="sm"
-              className="h-auto min-h-11 max-w-full whitespace-normal rounded-full px-5 py-2 text-center font-bold bg-primary text-primary-foreground gap-1.5"
+              className="h-auto min-h-11 max-w-full whitespace-normal rounded-full px-5 py-2 text-center font-semibold bg-primary text-primary-foreground gap-1.5"
               onClick={handleComplete}
               disabled={completing}
             >
@@ -1251,7 +1251,7 @@ export default function LessonPage() {
               <TabsTrigger key={t.id} value={t.id} className="rounded-full h-8 px-3.5 text-xs font-semibold gap-1.5 text-muted-foreground hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm">
                 {t.icon}{t.label}
                 {isFormatLocked(t.format) && (
-                  <span className="flex items-center gap-0.5 text-[10px] font-bold text-[var(--ps-cyan-text)]">
+                  <span className="flex items-center gap-0.5 text-[10px] font-semibold text-[var(--ps-cyan-text)]">
                     <Lock className="w-2.5 h-2.5" />⚡{FORMAT_COSTS[t.format!]}
                   </span>
                 )}
@@ -1341,8 +1341,8 @@ export default function LessonPage() {
                   {slides.map((slide, i) => (
                     <motion.div key={i} initial="hidden" animate="visible" variants={fadeUp} custom={i} className="bg-card border border-border rounded-3xl p-6 card-glow">
                       <div className="flex items-center gap-3 mb-4">
-                        <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm shrink-0">{i + 1}</div>
-                        <h3 className="font-bold text-foreground">{slide.title}</h3>
+                        <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center text-primary-foreground font-semibold text-sm shrink-0">{i + 1}</div>
+                        <h3 className="font-semibold text-foreground">{slide.title}</h3>
                       </div>
                       <ul className="space-y-2">
                         {slide.bullets.map((b, j) => (
@@ -1421,7 +1421,7 @@ export default function LessonPage() {
                         <BookMarked className="w-4 h-4 text-[var(--ps-tile-ink)]" />
                       </div>
                       <div>
-                        <p className="font-bold text-foreground">{g.term}</p>
+                        <p className="font-semibold text-foreground">{g.term}</p>
                         <p className="text-sm text-muted-foreground mt-0.5 leading-relaxed">{g.definition}</p>
                       </div>
                     </motion.div>
@@ -1446,7 +1446,7 @@ export default function LessonPage() {
             <motion.div initial="hidden" animate="visible" variants={fadeUp} className="bg-card border border-border rounded-3xl p-6 space-y-4 card-glow">
               <div className="flex items-center justify-between">
                 <h3 className="font-heading text-2xl text-foreground">My Personal Notes</h3>
-                <Button size="sm" variant="outline" onClick={handleSaveNote} disabled={noteSaving} className="rounded-full font-bold">
+                <Button size="sm" variant="outline" onClick={handleSaveNote} disabled={noteSaving} className="rounded-full font-semibold">
                   {noteSaving ? 'Saving…' : 'Save Note'}
                 </Button>
               </div>

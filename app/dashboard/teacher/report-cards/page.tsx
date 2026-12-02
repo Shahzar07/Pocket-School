@@ -215,7 +215,7 @@ export default function ReportCardsPage() {
       {/* Page header */}
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-success">REPORT CARDS</p>
+          <p className="text-[12px] font-medium text-success">REPORT CARDS</p>
           <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight">
             Student <span className="gradient-text italic">Reports</span>
           </h1>
@@ -288,7 +288,7 @@ export default function ReportCardsPage() {
           <Button
             onClick={generateReports}
             disabled={generating || !selectedCourse}
-            className="rounded-full h-11 px-5 font-bold bg-gradient-to-r from-success to-teal-600 text-white hover:shadow-lg hover:shadow-emerald-600/25 transition-all gap-2"
+            className="rounded-full h-11 px-5 font-semibold bg-[var(--ps-good)] text-white hover:shadow-lg hover:shadow-emerald-600/25 transition-all gap-2"
           >
             {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             Generate Reports
@@ -351,12 +351,12 @@ export default function ReportCardsPage() {
             {/* Header */}
             <div className="flex items-start justify-between border-b border-border pb-4 mb-4">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-success">Poket School · Report Card</p>
-                <h2 className="text-xl font-bold text-foreground mt-1">{r.studentName}</h2>
+                <p className="text-[12px] font-medium text-success">Poket School · Report Card</p>
+                <h2 className="text-xl font-semibold text-foreground mt-1">{r.studentName}</h2>
                 <p className="text-sm text-muted-foreground">{selectedCourseName}</p>
               </div>
               <div className="text-right">
-                <Badge className={`text-lg font-bold px-3 py-1 ${GRADE_COLORS[letterGrade(r.overall)] ?? ''}`}>
+                <Badge className={`text-lg font-semibold px-3 py-1 ${GRADE_COLORS[letterGrade(r.overall)] ?? ''}`}>
                   {letterGrade(r.overall)}
                 </Badge>
                 <p className="text-sm text-muted-foreground mt-1">{r.overall.toFixed(1)}% overall</p>
@@ -368,7 +368,7 @@ export default function ReportCardsPage() {
               {Object.entries(r.avgByType).map(([type, d]) => (
                 <div key={type} className="bg-muted rounded-2xl p-3 text-center">
                   <p className="text-xs text-muted-foreground capitalize">{type}</p>
-                  <p className="text-xl font-bold text-foreground">{d.avg.toFixed(0)}%</p>
+                  <p className="text-xl font-semibold text-foreground">{d.avg.toFixed(0)}%</p>
                   <p className="text-xs text-muted-foreground">{d.count} assessment{d.count !== 1 ? 's' : ''}</p>
                 </div>
               ))}
@@ -378,7 +378,7 @@ export default function ReportCardsPage() {
             <div className="bg-success/10 border border-success/20 rounded-2xl p-4">
               <div className="flex items-center gap-2 mb-2">
                 <Sparkles className="w-4 h-4 text-success" />
-                <p className="text-xs font-bold text-success">Teacher&apos;s Comment</p>
+                <p className="text-xs font-semibold text-success">Teacher&apos;s Comment</p>
               </div>
               {r.loadingComment ? (
                 <div className="flex items-center gap-2 text-sm text-success"><Loader2 className="w-3.5 h-3.5 animate-spin" /> Generating comment...</div>
@@ -393,7 +393,7 @@ export default function ReportCardsPage() {
                 size="sm"
                 onClick={() => handleIssueCert(r)}
                 disabled={issuingCert === r.studentId}
-                className="print:hidden rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] text-[var(--ps-cyan-ink)] gap-1.5 text-xs font-bold"
+                className="print:hidden rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] text-[var(--ps-cyan-ink)] gap-1.5 text-xs font-semibold"
               >
                 {issuingCert === r.studentId ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Award className="w-3.5 h-3.5" />}
                 Check course certificate

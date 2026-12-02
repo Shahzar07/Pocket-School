@@ -45,7 +45,7 @@ export function ReadsOfferLetter() {
 
   return (
     <main id="top" className="bg-background text-foreground [color-scheme:light] dark:[color-scheme:dark]">
-      <a href="#letter" className={`sr-only top-3 left-3 z-50 rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground focus:not-sr-only focus:absolute ${focus}`}>
+      <a href="#letter" className={`sr-only top-3 left-3 z-50 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:absolute ${focus}`}>
         Skip to the letter
       </a>
 
@@ -64,7 +64,7 @@ export function ReadsOfferLetter() {
       </header>
 
       <div id="letter" className="mx-auto max-w-3xl px-4 pt-14 pb-4 sm:px-6 sm:pt-20">
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">A shelf you can subscribe to</p>
+        <p className="text-[12px] font-medium text-primary">A shelf you can subscribe to</p>
         <h1 className="mt-4 font-heading text-[2.6rem] leading-[0.98] tracking-[-0.045em] text-foreground sm:text-6xl">
           {READS_OFFER_HEADLINE}
         </h1>
@@ -102,7 +102,7 @@ export function ReadsOfferLetter() {
 
       <section className="bg-card" aria-labelledby="story-title">
         <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">How this started</p>
+          <p className="text-[12px] font-medium text-primary">How this started</p>
           <h2 id="story-title" className="mt-3 font-heading text-4xl tracking-[-0.04em] sm:text-5xl">A parent, a student, and a checkout that would not take the payment.</h2>
           <div className="mt-6 space-y-5 text-[17px] leading-[1.7]">
             <p>
@@ -122,7 +122,7 @@ export function ReadsOfferLetter() {
       </section>
 
       <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24" aria-labelledby="opportunity-title">
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">The new opportunity</p>
+        <p className="text-[12px] font-medium text-primary">The new opportunity</p>
         <h2 id="opportunity-title" className="mt-3 font-heading text-4xl tracking-[-0.04em] sm:text-5xl">Stop waiting for someone else’s library to open.</h2>
         <div className="mt-6 space-y-5 text-[17px] leading-[1.7]">
           <p>
@@ -142,25 +142,25 @@ export function ReadsOfferLetter() {
 
       <section className="bg-secondary" aria-labelledby="secrets-title">
         <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">Three false beliefs</p>
+          <p className="text-[12px] font-medium text-primary">Three false beliefs</p>
           <h2 id="secrets-title" className="mt-3 font-heading text-4xl tracking-[-0.04em] sm:text-5xl">The obstacle was never “people here do not read”.</h2>
           <ol className="mt-10 space-y-12">
             <li>
-              <p className="text-sm font-bold text-primary">Secret one. The vehicle.</p>
+              <p className="text-sm font-semibold text-primary">Secret one. The vehicle.</p>
               <h3 className="mt-2 font-heading text-3xl tracking-[-0.03em]">“A reading subscription is an American product, so it will never work for us.”</h3>
               <p className="mt-4 text-[17px] leading-[1.7]">
                 That belief felt true because the famous vehicle does not sell everywhere. The desire was fine. The shop was closed. Poket Reads is sold as its own product, in the currency this site already uses, through the same checkout as the rest of Poket. You are not borrowing someone else’s membership. You are joining a shelf that takes the payment methods this checkout already offers.
               </p>
             </li>
             <li>
-              <p className="text-sm font-bold text-primary">Secret two. The person.</p>
+              <p className="text-sm font-semibold text-primary">Secret two. The person.</p>
               <h3 className="mt-2 font-heading text-3xl tracking-[-0.03em]">“I am not a reader, and my child will not stick with a book.”</h3>
               <p className="mt-4 text-[17px] leading-[1.7]">
                 Most reading products are designed for people who already read. This one also has to work on a Tuesday when fifteen minutes is a win. Set a goal. Keep a streak. Change the type if the letters swim. Save a chapter for the car or a classroom with a sulky connection. On Reads Family, a child’s profile hides books that are too old for them, and the leaderboards use nicknames for minors, whether the board is the world, a country or a school. A parent profile can see reading time and books finished, and a parent can be alerted when a goal is still open the next day.
               </p>
             </li>
             <li>
-              <p className="text-sm font-bold text-primary">Secret three. The outside world.</p>
+              <p className="text-sm font-semibold text-primary">Secret three. The outside world.</p>
               <h3 className="mt-2 font-heading text-3xl tracking-[-0.03em]">“The books we need are not on any service I can join.”</h3>
               <p className="mt-4 text-[17px] leading-[1.7]">
                 This one was partly true, and it is the reason the page exists. A third-party reading subscription is not sold here, so “just subscribe” was never an instruction you could follow. Poket Reads publishes into that gap. New titles are reviewed by a person before they go on the shelf. The interface speaks {READS_OFFER_LANGUAGE_COUNT} languages, and a book can be translated instead of being swapped for a different book. The titles below are ones you can open today, not a promise of a catalogue we have not printed.
@@ -175,7 +175,7 @@ export function ReadsOfferLetter() {
 
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24" aria-labelledby="devices-title">
         <div className="max-w-3xl">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">The product, not a sketch</p>
+          <p className="text-[12px] font-medium text-primary">The product, not a sketch</p>
           <h2 id="devices-title" className="mt-3 font-heading text-4xl tracking-[-0.04em] sm:text-5xl">The shelf, the page, and Ask ET.</h2>
           <p className="mt-4 text-[17px] leading-[1.7] text-muted-foreground">
             These are the running Reads screens, with the books that ship in the catalogue. The phone is the shelf. The tablet is the reader. The laptop is Ask ET beside the chapter.
@@ -183,7 +183,7 @@ export function ReadsOfferLetter() {
         </div>
         <ul className="mt-10 grid gap-8 lg:grid-cols-3">
           {OFFER_DEVICES.map(device => (
-            <li key={device.src} className="overflow-hidden rounded-3xl bg-[#f8fafc] ring-1 ring-border">
+            <li key={device.src} className="overflow-hidden rounded-3xl bg-muted ring-1 ring-border">
               <OfferShot src={device.src} alt={device.alt} width={device.width} height={device.height} sizes="(min-width: 1024px) 30vw, 100vw" />
             </li>
           ))}
@@ -193,7 +193,7 @@ export function ReadsOfferLetter() {
       <section className="bg-card" aria-labelledby="covers-title">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
           <div className="max-w-3xl">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">Covers from the catalogue</p>
+            <p className="text-[12px] font-medium text-primary">Covers from the catalogue</p>
             <h2 id="covers-title" className="mt-3 font-heading text-4xl tracking-[-0.04em] sm:text-5xl">Academic books and the ones you read for the story.</h2>
             <p className="mt-4 text-[17px] leading-[1.7] text-muted-foreground">
               Every cover here is a published Poket Reads title. There is no invented A-Level jacket. A-Level is a tag the shelf uses. The books you can see are Primary, Lower Secondary, IGCSE, LLB, a novel, a history and a picture book.
@@ -207,7 +207,7 @@ export function ReadsOfferLetter() {
             {OFFER_COVERS.map(cover => (
               <li key={cover.id}>
                 <OfferShot src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} sizes="(min-width: 1024px) 160px, 45vw" className="rounded-lg shadow-[var(--shadow-card)]" />
-                <p className="mt-2 text-xs font-bold uppercase tracking-[0.14em] text-primary">{cover.label}</p>
+                <p className="mt-2 text-xs font-medium text-primary">{cover.label}</p>
               </li>
             ))}
           </ul>
@@ -229,7 +229,7 @@ export function ReadsOfferLetter() {
       </section>
 
       <section id="read" className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24" aria-labelledby="read-title">
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">Read a page</p>
+        <p className="text-[12px] font-medium text-primary">Read a page</p>
         <h2 id="read-title" className="mt-3 font-heading text-4xl tracking-[-0.04em] sm:text-5xl">The opening, from the book, not from the advert.</h2>
         <p className="mt-4 text-[17px] leading-[1.7] text-muted-foreground">
           These are the first paragraphs of published chapters. Academic books on one tab. Stories on the other.
@@ -238,10 +238,10 @@ export function ReadsOfferLetter() {
           <legend className="sr-only">Choose academic books or stories</legend>
           <input id="excerpt-academic" name="reads-excerpt" type="radio" defaultChecked className="peer/academic sr-only" />
           <input id="excerpt-stories" name="reads-excerpt" type="radio" className="peer/stories sr-only" />
-          <label htmlFor="excerpt-academic" className={`inline-flex h-11 cursor-pointer items-center rounded-full bg-foreground px-4 text-sm font-bold text-background peer-focus-visible/academic:outline peer-focus-visible/academic:outline-2 peer-focus-visible/academic:outline-offset-2 peer-focus-visible/academic:outline-primary peer-checked/stories:bg-card peer-checked/stories:text-foreground peer-checked/stories:ring-1 peer-checked/stories:ring-border ${focus}`}>
+          <label htmlFor="excerpt-academic" className={`inline-flex h-11 cursor-pointer items-center rounded-full bg-foreground px-4 text-sm font-semibold text-background peer-focus-visible/academic:outline peer-focus-visible/academic:outline-2 peer-focus-visible/academic:outline-offset-2 peer-focus-visible/academic:outline-primary peer-checked/stories:bg-card peer-checked/stories:text-foreground peer-checked/stories:ring-1 peer-checked/stories:ring-border ${focus}`}>
             Academic
           </label>
-          <label htmlFor="excerpt-stories" className={`inline-flex h-11 cursor-pointer items-center rounded-full bg-card px-4 text-sm font-bold text-foreground ring-1 ring-border peer-checked/stories:bg-foreground peer-checked/stories:text-background peer-checked/stories:ring-0 peer-focus-visible/stories:outline peer-focus-visible/stories:outline-2 peer-focus-visible/stories:outline-offset-2 peer-focus-visible/stories:outline-primary ${focus}`}>
+          <label htmlFor="excerpt-stories" className={`inline-flex h-11 cursor-pointer items-center rounded-full bg-card px-4 text-sm font-semibold text-foreground ring-1 ring-border peer-checked/stories:bg-foreground peer-checked/stories:text-background peer-checked/stories:ring-0 peer-focus-visible/stories:outline peer-focus-visible/stories:outline-2 peer-focus-visible/stories:outline-offset-2 peer-focus-visible/stories:outline-primary ${focus}`}>
             Stories
           </label>
           <ExcerptList items={academic} named="academic" />
@@ -251,7 +251,7 @@ export function ReadsOfferLetter() {
 
       <section className="bg-card" aria-labelledby="stack-title">
         <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">What you are buying</p>
+          <p className="text-[12px] font-medium text-primary">What you are buying</p>
           <h2 id="stack-title" className="mt-3 font-heading text-4xl tracking-[-0.04em] sm:text-5xl">The books and the shelf, priced only where we have a price.</h2>
           <p className="mt-4 text-[17px] leading-[1.7]">
             The shelf price for a book is {readsMoneyWords(READS_BOOK_USD)}. {booksVersusUnlimitedLine()}. Each title below uses the price stored for that book. Buying each of them once comes to {readsMoneyWords(ownedTotal)}. That is the cost of owning those files, not a value of the subscription. The subscription does not include the LLB book or the IGCSE book.
@@ -296,7 +296,7 @@ export function ReadsOfferLetter() {
 
       <section id="price" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24" aria-labelledby="price-title">
         <div className="max-w-3xl">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">The price</p>
+          <p className="text-[12px] font-medium text-primary">The price</p>
           <h2 id="price-title" className="mt-3 font-heading text-4xl tracking-[-0.04em] sm:text-5xl">Four ways to pay. No clock in the corner.</h2>
           <p className="mt-4 text-[17px] leading-[1.7] text-muted-foreground">
             {ownOrReadLine()}. {booksVersusUnlimitedLine()}. Spread over 30 days, the monthly price is about {readsMoneyWords(readsDailyUsd('reads'))} a day. The yearly price is the figure on the yearly card. It does not expire tonight. Choose a currency above if you want the local figure. Checkout uses the same pricing library.
@@ -307,12 +307,12 @@ export function ReadsOfferLetter() {
             <li key={item.id} className="flex flex-col rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)]">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">{item.audience}</p>
+                  <p className="text-[12px] font-medium text-primary">{item.audience}</p>
                   <h3 className="mt-2 font-heading text-3xl tracking-[-0.03em]">{item.name}</h3>
                 </div>
-                {item.badge ? <p className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-secondary-foreground">{item.badge}</p> : null}
+                {item.badge ? <p className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">{item.badge}</p> : null}
               </div>
-              <p className="mt-4 text-3xl font-bold tracking-[-0.03em]"><OfferMoney usd={item.usd} cadence={item.cadence} /></p>
+              <p className="mt-4 text-3xl font-semibold tracking-[-0.03em]"><OfferMoney usd={item.usd} cadence={item.cadence} /></p>
               <p className="mt-3 flex-1 text-[15px] leading-relaxed text-muted-foreground">{item.detail}</p>
               <div className="mt-6">
                 <OfferCta href={readsCheckoutHref(item.sku, item.interval)} id={item.id}>{item.cta}</OfferCta>
@@ -324,7 +324,7 @@ export function ReadsOfferLetter() {
 
       <section className="bg-muted" aria-labelledby="founder-title">
         <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">Founder&apos;s note</p>
+          <p className="text-[12px] font-medium text-primary">Founder&apos;s note</p>
           <h2 id="founder-title" className="mt-3 font-heading text-4xl tracking-[-0.04em] sm:text-5xl">A note from {READS_OFFER_FOUNDER.name}.</h2>
           <div className="mt-6 space-y-5 text-[17px] leading-[1.7]">
             {READS_OFFER_FOUNDER.paragraphs.map(paragraph => (
@@ -339,7 +339,7 @@ export function ReadsOfferLetter() {
       <ReadPageCallout excerpts={excerpts} />
 
       <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24" aria-labelledby="first-title">
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">Reviews</p>
+        <p className="text-[12px] font-medium text-primary">Reviews</p>
         <h2 id="first-title" className="mt-3 font-heading text-4xl tracking-[-0.04em] sm:text-5xl">Be one of our first readers.</h2>
         <p className="mt-4 text-[17px] leading-[1.7] text-muted-foreground">
           There are no reader reviews on this page. If you subscribe, or you buy a book, write and tell us what you thought. A review we can publish, in your words and with your permission, can be added here. Until then, this list stays empty.
@@ -347,7 +347,7 @@ export function ReadsOfferLetter() {
         <div className="mt-8">
           <a
             href={`mailto:${READS_OFFER_REVIEW_MAIL}?subject=${encodeURIComponent('Poket Reads review')}`}
-            className={`inline-flex min-h-12 items-center justify-center rounded-full border border-border bg-card px-5 text-center text-sm font-bold text-foreground ${focus}`}
+            className={`inline-flex min-h-12 items-center justify-center rounded-full border border-border bg-card px-5 text-center text-sm font-semibold text-foreground ${focus}`}
           >
             Write to {READS_OFFER_REVIEW_MAIL}
           </a>
@@ -416,7 +416,7 @@ function ReadPageCallout({ excerpts }: { excerpts: ReturnType<typeof readsOfferE
 
   return (
     <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24" aria-labelledby="callout-title">
-      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">Read a page</p>
+      <p className="text-[12px] font-medium text-primary">Read a page</p>
       <h2 id="callout-title" className="mt-3 font-heading text-4xl tracking-[-0.04em] sm:text-5xl">A line from the book, before you take our word for it.</h2>
       <p className="mt-4 text-[17px] leading-[1.7] text-muted-foreground">
         One academic opening and one story. Each line is the first sentence of a published chapter.
@@ -424,14 +424,14 @@ function ReadPageCallout({ excerpts }: { excerpts: ReturnType<typeof readsOfferE
       <ul className="mt-8 space-y-6">
         {pulls.map(item => (
           <li key={item.id} className="rounded-3xl border border-border bg-card px-6 py-5">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">{item.kicker}</p>
+            <p className="text-[12px] font-medium text-primary">{item.kicker}</p>
             <blockquote className="mt-3 text-[17px] leading-[1.7]">“{firstSentence(item.paragraphs[0] ?? '')}”</blockquote>
             <p className="mt-3 text-sm text-muted-foreground">{item.title}. {item.chapter}.</p>
           </li>
         ))}
       </ul>
       <div className="mt-8">
-        <a href="#read" className={`inline-flex min-h-12 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-bold text-foreground ${focus}`}>
+        <a href="#read" className={`inline-flex min-h-12 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold text-foreground ${focus}`}>
           Read the openings
         </a>
       </div>
@@ -451,7 +451,7 @@ function ExcerptList({ items, named }: { items: ReturnType<typeof readsOfferExce
     <div aria-label={named === 'academic' ? 'Academic excerpts' : 'Story excerpts'} className={`mt-6 space-y-10 ${hidden}`}>
       {items.map(item => (
         <article key={item.id} className="border-t border-border pt-6">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">{item.kicker}</p>
+          <p className="text-[12px] font-medium text-primary">{item.kicker}</p>
           <h3 className="mt-2 font-heading text-3xl tracking-[-0.03em]">{item.title}</h3>
           <p className="mt-1 text-sm text-muted-foreground">{item.chapter}</p>
           <div className="mt-4 space-y-4 text-[17px] leading-[1.75]">

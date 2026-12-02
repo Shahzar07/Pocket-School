@@ -121,7 +121,7 @@ export default function AnnouncementsPage() {
         className="pt-2 flex flex-col sm:flex-row sm:items-end justify-between gap-6"
       >
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary flex items-center gap-2">
+          <p className="text-[12px] font-medium text-primary flex items-center gap-2">
             <span className="w-5 h-px bg-primary inline-block" /> School news
           </p>
           <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight mt-3">
@@ -131,7 +131,7 @@ export default function AnnouncementsPage() {
         </div>
         {canCreate && (
           <Button onClick={() => setShowCreate(true)}
-            className="rounded-full h-11 px-5 gap-2 font-bold bg-primary hover:opacity-90 text-primary-foreground shrink-0"
+            className="rounded-full h-11 px-5 gap-2 font-semibold bg-primary hover:opacity-90 text-primary-foreground shrink-0"
           >
             <Plus className="w-4 h-4" /> New Announcement
           </Button>
@@ -185,7 +185,7 @@ export default function AnnouncementsPage() {
               />
             </div>
           </div>
-          <Button onClick={handleCreate} disabled={saving} className="w-full rounded-full h-11 font-bold bg-primary text-primary-foreground gap-2">
+          <Button onClick={handleCreate} disabled={saving} className="w-full rounded-full h-11 font-semibold bg-primary text-primary-foreground gap-2">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Megaphone className="w-4 h-4" />}
             Post Announcement
           </Button>
@@ -212,7 +212,7 @@ export default function AnnouncementsPage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap mb-2">
                     {ann.pinned && <Pin className="w-3.5 h-3.5 text-[var(--ps-cyan-text)] shrink-0" />}
-                    <h3 className="font-bold text-foreground">{ann.title}</h3>
+                    <h3 className="font-semibold text-foreground">{ann.title}</h3>
                     <Badge className={`rounded-full text-[10px] ${PRIORITY_STYLES[ann.priority]}`}>{ann.priority}</Badge>
                     <Badge className="rounded-full text-[10px] bg-muted text-muted-foreground">{describeTargets(ann.targets?.length ? ann.targets : [ann.audience])}</Badge>
                   </div>

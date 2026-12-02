@@ -132,7 +132,7 @@ export function CertificateVerify({ initialId }: { initialId: string }) {
   const claimId = verified === true ? 'certificate' : 'lookup';
 
   return (
-    <div className="min-h-screen bg-[#F4F7F8] px-4 py-10 text-[#11131b] dark:bg-[#0B1417] dark:text-[#E8F4F6]">
+    <div className="min-h-screen bg-muted px-4 py-10 text-foreground dark:bg-background">
       <div className="max-w-3xl mx-auto">
         <FlowTrail
           steps={claimSteps}
@@ -145,14 +145,14 @@ export function CertificateVerify({ initialId }: { initialId: string }) {
           }}
         />
         <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2 text-[#096ab7] font-bold tracking-[0.22em] text-[11px] dark:text-[#d9efff]">
+          <Link href="/" className="inline-flex items-center gap-2 text-primary font-semibold tracking-[0.22em] text-[11px] dark:text-foreground">
             <Award className="w-4 h-4" /> POKET SCHOOL
           </Link>
-          <h1 className="font-heading text-4xl text-[#1c2b30] mt-3 dark:text-[#E8F4F6]">Verify a certificate</h1>
-          <p className="text-sm text-[#526066] mt-2 dark:text-[#d9efff]">Anyone can confirm a certificate. This page shows the student number, name, course and issue date.</p>
+          <h1 className="font-heading text-4xl text-foreground mt-3">Verify a certificate</h1>
+          <p className="text-sm text-muted-foreground mt-2 dark:text-foreground">Anyone can confirm a certificate. This page shows the student number, name, course and issue date.</p>
         </div>
         {!checksOpen && (
-          <p className="rounded-2xl border border-[#11131b]/10 bg-white px-4 py-4 text-sm text-center">Certificate checks are with a super admin at the moment.</p>
+          <p className="rounded-2xl border border-foreground/10 bg-white px-4 py-4 text-sm text-center">Certificate checks are with a super admin at the moment.</p>
         )}
 
         {checksOpen && <div className="flex gap-2 mb-8 max-w-xl mx-auto">
@@ -163,7 +163,7 @@ export function CertificateVerify({ initialId }: { initialId: string }) {
             placeholder="Certificate ID"
             className="flex-1 h-12 rounded-xl bg-white font-mono text-sm"
           />
-          <Button onClick={() => handleVerify()} disabled={loading || !uuid.trim()} className="h-12 rounded-xl border border-[#096ab7] bg-[#d9efff] px-5 text-[#11131b] hover:brightness-110">
+          <Button onClick={() => handleVerify()} disabled={loading || !uuid.trim()} className="h-12 rounded-xl border border-primary bg-secondary px-5 text-foreground hover:brightness-110">
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
           </Button>
         </div>}
@@ -172,7 +172,7 @@ export function CertificateVerify({ initialId }: { initialId: string }) {
           <>
           {portfolioUrl ? (
             <p className="mb-4 text-center text-sm">
-              <Link href={portfolioUrl} className="font-semibold text-[#096ab7]">Public portfolio</Link>
+              <Link href={portfolioUrl} className="font-semibold text-primary">Public portfolio</Link>
             </p>
           ) : null}
           <VerificationRecord
@@ -203,13 +203,13 @@ export function CertificateVerify({ initialId }: { initialId: string }) {
         {verified === false && (
           <div className="text-center p-8 bg-white border border-[#E7B3AE] rounded-3xl max-w-xl mx-auto">
             <XCircle className="w-12 h-12 text-[#E53935] mx-auto mb-4" />
-            <h2 className="text-xl font-bold text-[#E53935] mb-2">No matching certificate</h2>
-            <p className="text-[#526066] text-sm">Poket School has no certificate with this ID. Check the full ID and try again.</p>
+            <h2 className="text-xl font-semibold text-[#E53935] mb-2">No matching certificate</h2>
+            <p className="text-muted-foreground text-sm">Poket School has no certificate with this ID. Check the full ID and try again.</p>
           </div>
         )}
 
-        <p className="text-center text-xs text-[#6b7c82] mt-8 max-w-lg mx-auto">{CERTIFICATE_DISCLAIMER}</p>
-        <p className="text-center text-xs text-[#6b7c82] mt-3">{copyrightLine(new Date().getFullYear())}</p>
+        <p className="text-center text-xs text-muted-foreground mt-8 max-w-lg mx-auto">{CERTIFICATE_DISCLAIMER}</p>
+        <p className="text-center text-xs text-muted-foreground mt-3">{copyrightLine(new Date().getFullYear())}</p>
         <FlowNav
           backDisabled={verified !== true}
           onBack={() => {
@@ -253,17 +253,17 @@ function VerificationRecord({
   ];
   return (
     <div className="space-y-4">
-      <div className={`rounded-3xl border p-6 ${revoked ? 'bg-[#FDE8E8] border-[#E7B3AE]' : sample ? 'bg-[#E7FAF7] border-[#d9efff]' : 'bg-[#E7F6F1] border-[#B7E4D4]'}`}>
-        <div className={`flex items-center justify-center gap-2 font-semibold ${revoked ? 'text-[#9B1C1C]' : sample ? 'text-[#11131b]' : 'text-[#0F6E56]'}`}>
+      <div className={`rounded-3xl border p-6 ${revoked ? 'bg-[#FDE8E8] border-[#E7B3AE]' : sample ? 'bg-[#E7FAF7] border-border' : 'bg-[#E7F6F1] border-[#B7E4D4]'}`}>
+        <div className={`flex items-center justify-center gap-2 font-semibold ${revoked ? 'text-[#9B1C1C]' : sample ? 'text-foreground' : 'text-[#0F6E56]'}`}>
           {revoked ? <XCircle className="w-5 h-5" /> : <CheckCircle2 className="w-5 h-5" />}
           {revoked ? 'Revoked' : sample ? 'Template sample' : 'Valid'}
         </div>
-        {sample ? <p className="mt-3 text-center text-sm text-[#11131b]">This is the certificate template sample. It shows that the verify link resolves. It is not a student award.</p> : null}
-        <dl className="mt-4 bg-white rounded-2xl border border-[#DADCE0] divide-y divide-[#DADCE0]">
+        {sample ? <p className="mt-3 text-center text-sm text-foreground">This is the certificate template sample. It shows that the verify link resolves. It is not a student award.</p> : null}
+        <dl className="mt-4 bg-white rounded-2xl border border-border divide-y divide-border">
           {rows.map((row) => (
             <div key={row.label} className="flex justify-between gap-4 px-4 py-3 text-sm">
-              <dt className="text-[#526066] shrink-0">{row.label}</dt>
-              <dd className={`font-semibold text-right break-all ${row.label === 'Certificate ID' || row.label === 'Student number' ? 'font-mono text-xs sm:text-sm' : ''} ${row.label === 'Status' ? (revoked ? 'text-[#9B1C1C]' : sample ? 'text-[#11131b]' : 'text-[#0F6E56]') : 'text-[#1c2b30]'}`}>
+              <dt className="text-muted-foreground shrink-0">{row.label}</dt>
+              <dd className={`font-semibold text-right break-all ${row.label === 'Certificate ID' || row.label === 'Student number' ? 'font-mono text-xs sm:text-sm' : ''} ${row.label === 'Status' ? (revoked ? 'text-[#9B1C1C]' : sample ? 'text-foreground' : 'text-[#0F6E56]') : 'text-foreground'}`}>
                 {row.value}
               </dd>
             </div>

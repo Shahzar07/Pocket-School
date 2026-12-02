@@ -106,7 +106,7 @@ export default function StudentBillingPage() {
       <div className="bg-card border border-border rounded-3xl p-8 text-center max-w-md w-full card-glow">
         <p className="font-heading text-xl text-foreground mb-2">Couldn&apos;t load this page.</p>
         <p className="text-sm text-muted-foreground mb-6 break-words">{error}</p>
-        <Button onClick={load} className="rounded-full h-11 px-6 font-bold">Retry</Button>
+        <Button onClick={load} className="rounded-full h-11 px-6 font-semibold">Retry</Button>
       </div>
     </div>
   );
@@ -115,7 +115,7 @@ export default function StudentBillingPage() {
     <div className="max-w-6xl mx-auto px-0 sm:px-2 pb-12 space-y-10">
       {/* Header */}
       <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0}>
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">
+        <p className="text-[12px] font-medium text-primary">
           PAYMENTS
         </p>
         <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight mt-1.5">
@@ -138,11 +138,11 @@ export default function StudentBillingPage() {
         {typeof profile?.alumniDiscount === 'number' && profile.alumniDiscount > 0 && !profile.institutionId && (() => {
           const offer = individualOffer(profile.academyLevel ?? '', profile.alumniDiscount ?? 0);
           return (
-            <div id="alumni-upgrade" className={`mt-3 max-w-2xl rounded-2xl border bg-card px-4 py-3 ${alumniLink ? 'border-[#096ab7] ring-2 ring-[#096ab7]' : 'border-border'}`}>
-              <p className="text-sm text-[#11131b]">
+            <div id="alumni-upgrade" className={`mt-3 max-w-2xl rounded-2xl border bg-card px-4 py-3 ${alumniLink ? 'border-border ring-2 ring-ring' : 'border-border'}`}>
+              <p className="text-sm text-foreground">
                 Alumni discount of {offer.percent}% on the individual plan. The list price is {formatMoney(offer.listMonthly, 'USD')} a month. Checkout applies the discount when you continue, so the plan is {formatMoney(offer.monthly, 'USD')} a month before tax. Certificates and the transcript stay on this account.
               </p>
-              <Link href={offer.href} className="mt-3 inline-flex h-11 items-center rounded-full border border-[#096ab7] bg-[#d9efff] px-5 text-sm font-semibold text-[#11131b]">
+              <Link href={offer.href} className="mt-3 inline-flex h-11 items-center rounded-full border border-primary bg-secondary px-5 text-sm font-semibold text-foreground">
                 Continue with the alumni discount
               </Link>
             </div>
@@ -188,7 +188,7 @@ export default function StudentBillingPage() {
         >
           <span className="absolute top-0 left-6 right-6 h-[3px] rounded-b-full bg-[var(--ps-cyan)] opacity-80" />
           <div>
-            <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">
+            <p className="text-xs text-muted-foreground font-medium">
               Outstanding Balance
             </p>
             <p className="font-heading text-4xl sm:text-5xl text-foreground mt-1">
@@ -231,7 +231,7 @@ export default function StudentBillingPage() {
           className="space-y-4"
         >
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">
+            <p className="text-[12px] font-medium text-primary">
               OUTSTANDING
             </p>
             <h2 className="font-heading text-3xl text-foreground mt-1.5">
@@ -281,7 +281,7 @@ export default function StudentBillingPage() {
                   </div>
                   <Button
                     onClick={() => handlePay(inv)}
-                    className="rounded-full h-11 px-5 font-bold bg-primary text-primary-foreground border-0 gap-2"
+                    className="rounded-full h-11 px-5 font-semibold bg-primary text-primary-foreground border-0 gap-2"
                   >
                     <CreditCard className="w-4 h-4" /> Pay
                   </Button>
@@ -302,7 +302,7 @@ export default function StudentBillingPage() {
           className="space-y-4"
         >
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">
+            <p className="text-[12px] font-medium text-primary">
               COMPLETED
             </p>
             <h2 className="font-heading text-3xl text-foreground mt-1.5">
@@ -403,11 +403,11 @@ export default function StudentBillingPage() {
           )}
           <DialogFooter>
             {payDialogInvoice && (payDialogInvoice.status === 'sent' || payDialogInvoice.status === 'overdue') && (
-              <Link href={`/dashboard/checkout?kind=invoice&sku=${payDialogInvoice.id}`} className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground">
+              <Link href={`/dashboard/checkout?kind=invoice&sku=${payDialogInvoice.id}`} className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">
                 Pay this invoice
               </Link>
             )}
-            <Button onClick={() => setPayDialogInvoice(null)} variant="outline" className="rounded-full h-11 px-6 font-bold">
+            <Button onClick={() => setPayDialogInvoice(null)} variant="outline" className="rounded-full h-11 px-6 font-semibold">
               Close
             </Button>
           </DialogFooter>

@@ -385,7 +385,7 @@ function StatTiles({ stats, dark }: { stats: Stat[]; dark: boolean }) {
             }`}
           >
             <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${a.grad}`} />
-            <p className={`text-xl sm:text-2xl font-bold leading-none tracking-tight ${a.text}`}>{s.value}</p>
+            <p className={`text-xl sm:text-2xl font-semibold leading-none tracking-tight ${a.text}`}>{s.value}</p>
             {s.label && (
               <p className={`mt-2 text-[11px] leading-snug ${dark ? 'text-slate-400' : 'text-muted-foreground'}`}>
                 {s.label}
@@ -461,17 +461,17 @@ export function InfographicRenderer({ content, dark = false }: InfographicRender
     <div
       className={`w-full rounded-2xl p-5 sm:p-8 ${
         dark
-          ? 'bg-gradient-to-br from-[#0B0F1A] to-[#070A14] border border-white/10'
-          : 'bg-gradient-to-br from-white to-slate-50 border border-border'
+          ? 'bg-primary border border-white/10'
+          : 'bg-primary border border-border'
       }`}
     >
       {/* Eyebrow + export toolbar */}
       <div className="mb-5 flex flex-col gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#096ab7] to-[#11131b] flex items-center justify-center shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center shrink-0">
             <BarChart3 className="w-4 h-4 text-white" />
           </div>
-          <p className={`text-[11px] font-semibold uppercase tracking-[0.18em] truncate ${dark ? 'text-slate-400' : 'text-muted-foreground'}`}>
+          <p className={`text-[12px] font-medium truncate ${dark ? 'text-slate-400' : 'text-muted-foreground'}`}>
             Infographic
           </p>
         </div>
@@ -480,10 +480,10 @@ export function InfographicRenderer({ content, dark = false }: InfographicRender
 
       {/* Title */}
       <div className="mb-6">
-        <h2 className={`text-2xl sm:text-3xl font-bold leading-tight tracking-tight ${dark ? 'text-white' : 'text-foreground'}`}>
+        <h2 className={`text-2xl sm:text-3xl font-semibold leading-tight tracking-tight ${dark ? 'text-white' : 'text-foreground'}`}>
           {doc.title}
         </h2>
-        <div className="mt-3 h-1 w-20 rounded-full bg-gradient-to-r from-[#096ab7] via-[#d9efff] to-[#d9efff]" />
+        <div className="mt-3 h-1 w-20 rounded-full bg-primary" />
       </div>
 
       {/* Lead paragraphs */}
@@ -509,7 +509,7 @@ export function InfographicRenderer({ content, dark = false }: InfographicRender
             >
               <div className="flex items-center gap-3 mb-3">
                 <div className={`w-8 h-8 rounded-xl bg-gradient-to-br ${a.grad} ${a.frame} flex items-center justify-center shrink-0 shadow-sm`}>
-                  <span className={`${a.on} text-xs font-bold`}>{i + 1}</span>
+                  <span className={`${a.on} text-xs font-semibold`}>{i + 1}</span>
                 </div>
                 <h3 className={`text-base font-semibold leading-tight ${dark ? 'text-white' : 'text-foreground'}`}>
                   {s.title}
@@ -533,7 +533,7 @@ export function InfographicRenderer({ content, dark = false }: InfographicRender
               <Lightbulb className="w-4 h-4 text-[var(--ps-cyan-ink)]" />
             </div>
             <div>
-              <p className={`text-[10px] font-bold uppercase tracking-[0.18em] mb-1 ${dark ? 'text-[var(--ps-cyan)]' : 'text-[var(--ps-cyan-text)]'}`}>
+              <p className={`text-[12px] font-medium mb-1 ${dark ? 'text-[var(--ps-cyan)]' : 'text-[var(--ps-cyan-text)]'}`}>
                 Key takeaway
               </p>
               <p className={`text-sm leading-relaxed ${dark ? 'text-[var(--ps-cyan)]' : 'text-[var(--ps-cyan-text)]'}`}>

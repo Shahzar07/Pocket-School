@@ -165,7 +165,7 @@ Write encouraging, constructive feedback in 2-3 sentences that acknowledges what
     <div className="max-w-6xl mx-auto px-0 sm:px-2 pb-12 space-y-10">
       {/* Page header */}
       <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0}>
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-success mb-2">
+        <p className="text-[12px] font-medium text-success mb-2">
           GRADEBOOK
         </p>
         <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight">
@@ -253,7 +253,7 @@ Write encouraging, constructive feedback in 2-3 sentences that acknowledges what
             {/* Feedback */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-sm font-bold text-foreground">Teacher Feedback</label>
+                <label className="text-sm font-semibold text-foreground">Teacher Feedback</label>
                 <Button
                   size="sm"
                   variant="outline"
@@ -277,7 +277,7 @@ Write encouraging, constructive feedback in 2-3 sentences that acknowledges what
             <Button
               onClick={handleSave}
               disabled={saving}
-              className="w-full rounded-full h-11 px-5 font-bold bg-gradient-to-r from-success to-teal-600 text-white hover:shadow-lg hover:shadow-emerald-600/25 transition-all"
+              className="w-full rounded-full h-11 px-5 font-semibold bg-[var(--ps-good)] text-white hover:shadow-lg hover:shadow-emerald-600/25 transition-all"
             >
               {saving ? 'Saving…' : 'Save Grade & Feedback'}
             </Button>
@@ -289,7 +289,7 @@ Write encouraging, constructive feedback in 2-3 sentences that acknowledges what
       {ungraded.length > 0 && (
         <section className="space-y-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-success mb-1">
+            <p className="text-[12px] font-medium text-success mb-1">
               NEEDS GRADING · {ungraded.length}
             </p>
             <h2 className="font-heading text-3xl text-foreground">Pending Reviews</h2>
@@ -307,14 +307,14 @@ Write encouraging, constructive feedback in 2-3 sentences that acknowledges what
                 <div className="absolute left-0 top-0 bottom-0 w-1 rounded-l-2xl bg-[var(--ps-cyan)]" />
                 <ClipboardList className="w-5 h-5 text-[var(--ps-cyan-text)] shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <p className="font-bold text-foreground text-sm">{sub.lessonTitle}</p>
+                  <p className="font-semibold text-foreground text-sm">{sub.lessonTitle}</p>
                   <p className="text-xs text-muted-foreground">
                     {sub.studentName || 'Student'} · {sub.answers.filter(a => a.correct).length}/{sub.maxScore} correct
                   </p>
                 </div>
                 <Button
                   size="sm"
-                  className="rounded-full h-11 px-5 font-bold bg-gradient-to-r from-success to-teal-600 text-white hover:shadow-lg hover:shadow-emerald-600/25 transition-all shrink-0"
+                  className="rounded-full h-11 px-5 font-semibold bg-[var(--ps-good)] text-white hover:shadow-lg hover:shadow-emerald-600/25 transition-all shrink-0"
                   onClick={() => openSubmission(sub)}
                 >
                   Grade
@@ -329,7 +329,7 @@ Write encouraging, constructive feedback in 2-3 sentences that acknowledges what
       {graded.length > 0 && (
         <section className="space-y-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-success mb-1">
+            <p className="text-[12px] font-medium text-success mb-1">
               GRADED · {graded.length}
             </p>
             <h2 className="font-heading text-3xl text-foreground">Completed</h2>
@@ -347,7 +347,7 @@ Write encouraging, constructive feedback in 2-3 sentences that acknowledges what
                 <div className="absolute left-0 top-0 bottom-0 w-1 rounded-l-2xl bg-success" />
                 <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <p className="font-bold text-foreground text-sm">{sub.lessonTitle}</p>
+                  <p className="font-semibold text-foreground text-sm">{sub.lessonTitle}</p>
                   <p className="text-xs text-muted-foreground">{sub.studentName || 'Student'}</p>
                 </div>
                 <Badge className="rounded-full bg-success/10 text-success border border-success/20 text-xs shrink-0">

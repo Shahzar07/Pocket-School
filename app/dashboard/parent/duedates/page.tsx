@@ -75,7 +75,7 @@ export default function ParentDueDates() {
 
       {/* Header */}
       <motion.header variants={fadeUp} initial="hidden" animate="visible" custom={0} className="pt-2">
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--ps-cyan-text)] flex items-center gap-2">
+        <p className="text-[12px] font-medium text-[var(--ps-cyan-text)] flex items-center gap-2">
           <span className="w-5 h-px bg-[var(--ps-cyan)] inline-block" /> Deadline tracker
         </p>
         <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight mt-3">
@@ -102,14 +102,14 @@ export default function ParentDueDates() {
                 <div className="bg-card border border-border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 card-glow">
                   <div className="flex items-center gap-4">
                     <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-md ${
-                      u === 'high' ? 'bg-gradient-to-br from-[#096ab7] to-[#d9efff]' :
+                      u === 'high' ? 'bg-primary' :
                       u === 'medium' ? 'border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)]' :
-                      'bg-gradient-to-br from-success to-teal-600'
+                      'bg-[var(--ps-good)]'
                     }`}>
                       {u === 'high' ? <AlertCircle className="w-5 h-5 text-white" /> : <Calendar className={`w-5 h-5 ${u === 'medium' ? 'text-[var(--ps-cyan-ink)]' : 'text-white'}`} />}
                     </div>
                     <div>
-                      <h3 className="font-bold text-foreground">{item.assignment.title}</h3>
+                      <h3 className="font-semibold text-foreground">{item.assignment.title}</h3>
                       <p className="text-sm text-muted-foreground">{item.courseTitle} · {item.childName}</p>
                       <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
                         <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> {formatDate(item.assignment.dueDate)}</span>

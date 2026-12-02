@@ -17,7 +17,7 @@ export default function VerifyReportPage() {
 
   return (
     <main className="max-w-lg mx-auto px-6 py-16">
-      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">Poket School</p>
+      <p className="text-[12px] font-medium text-primary">Poket School</p>
       <h1 className="font-heading text-4xl mt-2">Report verification</h1>
       {card === undefined && <p className="mt-6 text-sm text-muted-foreground">Checking this card…</p>}
       {card === null && <p className="mt-6 text-sm">This link does not match a published report.</p>}

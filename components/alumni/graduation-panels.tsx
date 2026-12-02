@@ -47,14 +47,14 @@ export function GraduationCelebration({ card }: { card: GraduationCard }) {
     <section className="relative overflow-hidden rounded-[28px] bg-hero px-6 py-8">
       <Confetti />
       <div className="relative">
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-bright">Graduation</p>
+        <p className="text-[12px] font-medium text-blue-bright">Graduation</p>
         <h2 className="mt-1 font-heading text-4xl tracking-tight">You graduated</h2>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/80">
           {card.name}, this account is now individual. Your records stay, and the academy seat is free.
         </p>
         <div className="mt-6 grid items-center gap-4 sm:grid-cols-[1fr_160px]">
           <article className="rounded-3xl bg-wash p-5 text-ink">
-            <span className="inline-flex rounded-full bg-brand-primary px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-white">Graduate</span>
+            <span className="inline-flex rounded-full bg-brand-primary px-3 py-1 text-xs font-medium text-white">Graduate</span>
             <h3 className="mt-3 font-heading text-3xl tracking-tight">{card.publicName}</h3>
             <p className="mt-1 text-sm">{card.institutionName}{card.level ? ` · ${card.level}` : ''}</p>
             <p className="mt-3 font-mono text-sm">{card.studentNumber}</p>
@@ -85,7 +85,7 @@ export function GraduationDesk({
   return (
     <section className="space-y-4 rounded-[28px] border border-line bg-white p-5 text-ink">
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-deep">Ready to graduate</p>
+        <p className="text-[12px] font-medium text-blue-deep">Ready to graduate</p>
         <h2 className="font-heading text-3xl tracking-tight">Final level</h2>
         <p className="mt-1 text-sm leading-relaxed">
           {suggestions.length === 0

@@ -217,25 +217,25 @@ export function VideoStoryboard({ script, dark }: { script: string; dark?: boole
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 mb-2">
-        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#096ab7] to-[#d9efff] flex items-center justify-center">
+        <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
           <Video className="w-4 h-4 text-white" />
         </div>
         <div>
-          <p className={`text-xs font-semibold uppercase tracking-widest ${labelColor}`}>Video Storyboard</p>
+          <p className={`text-xs font-medium ${labelColor}`}>Video Storyboard</p>
           <p className={`text-[10px] ${dark ? 'text-slate-500' : 'text-muted-foreground/60'}`}>Scene-by-scene script with visual directions</p>
         </div>
       </div>
       {scenes.map((scene, i) => (
         <div key={i} className={`relative rounded-xl border overflow-hidden ${cardBg}`}>
           <div className={`bg-gradient-to-r ${headerBg} px-5 py-3 border-b flex items-center gap-3`}>
-            <div className={`flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold shrink-0 ${numBg}`}>
+            <div className={`flex items-center justify-center w-7 h-7 rounded-full text-xs font-semibold shrink-0 ${numBg}`}>
               {i + 1}
             </div>
             <h4 className={`font-heading text-sm ${titleColor}`}>{scene.title}</h4>
           </div>
           {scene.visual && (
             <div className={`px-5 py-2.5 border-b flex items-start gap-2 ${visualBg}`}>
-              <span className={`text-[10px] font-bold uppercase tracking-widest shrink-0 mt-0.5 ${visualLabel}`}>Visual</span>
+              <span className={`text-[12px] font-medium shrink-0 mt-0.5 ${visualLabel}`}>Visual</span>
               <p className={`text-xs italic ${narrationColor}`}>{scene.visual}</p>
             </div>
           )}

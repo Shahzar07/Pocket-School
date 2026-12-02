@@ -138,7 +138,7 @@ export function SafetyDeskQueue({ sample = false }: { sample?: boolean }) {
         <ul className="grid gap-3">
           {cases.map(item => (
             <li key={item.id} className="rounded-[24px] border border-border bg-card p-4">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">{item.status}</p>
+              <p className="text-xs font-medium text-primary">{item.status}</p>
               <h2 className="mt-1 font-heading text-xl">{item.title || item.safetyType || 'Safety report'}</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 {item.parentsExcluded ? 'Parents were not notified.' : 'Linked guardians at tier 2 were included.'}
@@ -146,7 +146,7 @@ export function SafetyDeskQueue({ sample = false }: { sample?: boolean }) {
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <input className="min-h-12 rounded-xl border border-border px-3" value={assignee} onChange={event => setAssignee(event.target.value)} aria-label="Assignee" placeholder="Staff user id" />
-                <button type="button" className="min-h-12 rounded-xl bg-primary px-4 font-bold text-primary-foreground" onClick={() => void assign(item.id)}>Assign</button>
+                <button type="button" className="min-h-12 rounded-xl bg-primary px-4 font-semibold text-primary-foreground" onClick={() => void assign(item.id)}>Assign</button>
               </div>
             </li>
           ))}
@@ -172,7 +172,7 @@ export function SafetyDeskQueue({ sample = false }: { sample?: boolean }) {
         <label className="grid gap-1 text-sm font-semibold">Backup
           <input className="min-h-12 rounded-xl border border-border px-3 font-normal" value={backupUid} onChange={event => setBackupUid(event.target.value)} aria-label="Backup on call" placeholder="User id" />
         </label>
-        <button type="submit" className="min-h-12 rounded-xl bg-foreground px-4 font-bold text-background">Save rota</button>
+        <button type="submit" className="min-h-12 rounded-xl bg-foreground px-4 font-semibold text-background">Save rota</button>
         <ul className="text-sm text-muted-foreground">
           {slots.map(slot => (
             <li key={`${slot.weekday}-${slot.startMinutes}`}>{WEEKDAYS[slot.weekday]} {clock(slot.startMinutes)}–{clock(slot.endMinutes)}</li>

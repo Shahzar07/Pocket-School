@@ -35,13 +35,13 @@ export function StudyLaunchpad() {
   return (
     <div className="grid md:grid-cols-[1.35fr_1fr] gap-4">
       <motion.div data-tour="study-exam-prep" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-2xl p-5 sm:p-6 text-white bg-gradient-to-br from-[#0f2f3a] via-[#15475a] to-[#096ab7] shadow-[var(--shadow-card)]">
+        className="relative overflow-hidden rounded-xl p-5 sm:p-6 text-primary-foreground bg-primary">
         <div className="absolute -right-16 -bottom-16 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none" />
         {next === undefined ? (
           <div className="h-32 animate-pulse rounded-xl bg-white/10" />
         ) : next ? (
           <div className="relative">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/60 inline-flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Next exam · {left === 0 ? 'today' : `${left} day${left === 1 ? '' : 's'}`}</p>
+            <p className="text-[12px] font-medium text-white/60 inline-flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Next exam · {left === 0 ? 'today' : `${left} day${left === 1 ? '' : 's'}`}</p>
             <p className="font-heading text-[26px] leading-tight mt-1.5 line-clamp-1">{next.title}</p>
             <div className="mt-4 flex items-center gap-5 text-[13px] text-white/80">
               <span className="inline-flex items-center gap-1.5"><CalendarDays className="w-4 h-4" /> {due ? `${due} to do today` : 'Today done ✓'}</span>
@@ -49,19 +49,19 @@ export function StudyLaunchpad() {
             </div>
             <div className="mt-4 relative h-2 rounded-full bg-white/15">
               <div className="absolute inset-y-0 left-0 rounded-full bg-white" style={{ width: `${mastery}%` }} />
-              <span className="absolute -top-1 w-0.5 h-4 bg-[#096ab7] rounded" style={{ left: `${next.targetScore}%` }} />
+              <span className="absolute -top-1 w-0.5 h-4 bg-primary rounded" style={{ left: `${next.targetScore}%` }} />
             </div>
             <p className="text-[12px] text-white/60 mt-1.5">{mastery}% mastered · target {next.targetGrade}</p>
-            <Link href={`/dashboard/studio/exam-prep/${next.id}`} className="mt-4 inline-flex h-10 px-4 rounded-full bg-white text-[#0f2f3a] text-[13px] font-semibold items-center gap-1.5 hover:bg-white/90">
+            <Link href={`/dashboard/studio/exam-prep/${next.id}`} className="mt-4 inline-flex h-10 px-4 rounded-full bg-white text-foreground text-[13px] font-semibold items-center gap-1.5 hover:bg-white/90">
               {due ? 'Continue today’s plan' : 'Open my plan'} <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         ) : (
           <div className="relative">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/60">Exam Prep</p>
+            <p className="text-[12px] font-medium text-white/60">Exam Prep</p>
             <p className="font-heading text-[26px] leading-tight mt-1.5">Your notes in.<br />Your study plan out.</p>
             <p className="text-[13px] text-white/70 mt-2 max-w-md">Upload notes, slides or past papers and set your exam date — ET AI builds a day-by-day plan with lessons, quizzes, podcasts and a mock.</p>
-            <Link href="/dashboard/studio/exam-prep/new" className="mt-4 inline-flex h-10 px-4 rounded-full bg-white text-[#0f2f3a] text-[13px] font-semibold items-center gap-1.5 hover:bg-white/90">
+            <Link href="/dashboard/studio/exam-prep/new" className="mt-4 inline-flex h-10 px-4 rounded-full bg-white text-foreground text-[13px] font-semibold items-center gap-1.5 hover:bg-white/90">
               <Sparkles className="w-4 h-4" /> Create my plan
             </Link>
           </div>
@@ -70,7 +70,7 @@ export function StudyLaunchpad() {
 
       <motion.div data-tour="study-maths" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
         className="rounded-2xl p-5 sm:p-6 bg-card border border-border shadow-[var(--shadow-card)] flex flex-col">
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">ET Maths</p>
+        <p className="text-[12px] font-medium text-primary">ET Maths</p>
         <p className="font-heading text-[24px] leading-tight mt-1.5">Stuck on a problem?</p>
         <p className="text-[13px] text-muted-foreground mt-1">Snap it. ET AI walks you through it, one step at a time.</p>
         <Link href="/dashboard/studio/maths" className="mt-4 inline-flex h-10 px-4 rounded-full bg-primary text-primary-foreground text-[13px] font-semibold items-center gap-1.5 w-fit hover:opacity-90">

@@ -38,12 +38,12 @@ export function SparksChip() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1.5 px-3 h-9 rounded-full bg-secondary border border-border text-secondary-foreground hover:bg-muted transition-colors"
+        className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-foreground transition-colors hover:bg-muted"
         aria-label={`Sparks balance ${balance}. Opens your Sparks history.`}
         title={t('sparks.title')}
       >
-        <Zap className="w-4 h-4 fill-[var(--ps-cyan-text)] text-[var(--ps-cyan-text)]" />
-        <span className="text-sm font-bold">{formatAppNumber(balance, i18n.language)}</span>
+        <Zap className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
+        <span className="text-[13px] font-medium tabular-nums">{formatAppNumber(balance, i18n.language)}</span>
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
@@ -92,8 +92,8 @@ export function SparksChip() {
                     {t('sparks.balance', { count: formatAppNumber(tx.balanceAfter, i18n.language) })}
                   </p>
                 </div>
-                <span className={`text-sm font-bold shrink-0 ${tx.amount >= 0 ? 'text-success' : 'text-[var(--ps-cyan-text)]'}`}>
-                  {tx.amount >= 0 ? '+' : ''}{formatAppNumber(tx.amount, i18n.language)}⚡
+                <span className={`text-sm font-semibold shrink-0 ${tx.amount >= 0 ? 'text-success' : 'text-[var(--ps-cyan-text)]'}`}>
+                  {tx.amount >= 0 ? '+' : ''}{formatAppNumber(tx.amount, i18n.language)}
                 </span>
               </div>
               );

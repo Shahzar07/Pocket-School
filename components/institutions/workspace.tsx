@@ -585,7 +585,7 @@ function BrandTab({
       </form>
       <div className="space-y-4">
         <article className="rounded-3xl border border-border p-5" style={{ borderColor: color }}>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em]" style={{ color }}>Login</p>
+          <p className="text-[12px] font-medium" style={{ color }}>Login</p>
           <h3 className="font-heading text-3xl mt-2">{draft.loginHeadline || draft.displayName}</h3>
           <p className="text-sm text-muted-foreground mt-2">{draft.loginBody || draft.tagline || 'Sign in to your academy.'}</p>
           {!draft.hidePoweredBy && <p className="mt-4 text-xs">Powered by Poket School</p>}
@@ -599,7 +599,7 @@ function BrandTab({
         </article>
         <article className="mx-auto w-[220px] rounded-[2rem] border border-border p-3" style={{ background: /^#[0-9a-fA-F]{6}$/.test(draft.splashColor) ? draft.splashColor : color }}>
           <div className="rounded-[1.4rem] bg-white p-4 text-center text-slate-900">
-            <p className="text-xs uppercase tracking-wider">App</p>
+            <p className="text-xs">App</p>
             <p className="font-semibold mt-2">{draft.mobileAppName || draft.displayName}</p>
             {!draft.hidePoweredBy && <p className="text-[10px] mt-3">Powered by Poket School</p>}
           </div>

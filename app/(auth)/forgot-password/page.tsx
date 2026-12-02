@@ -53,7 +53,7 @@ export default function ForgotPasswordPage() {
       {!sent ? (
         <>
           <div className="mb-9">
-            <h2 className="text-3xl font-bold text-foreground mb-2">{t('authForm.resetTitle')}</h2>
+            <h2 className="text-2xl font-medium text-foreground mb-1">{t('authForm.resetTitle')}</h2>
             <p className="text-muted-foreground text-sm">
               {t('authForm.resetHint')}
             </p>
@@ -61,12 +61,12 @@ export default function ForgotPasswordPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-muted-foreground text-xs font-semibold uppercase tracking-wider">{t('authForm.email')}</Label>
+              <Label htmlFor="email" className="text-foreground text-[13px] font-medium">{t('authForm.email')}</Label>
               <Input
                 id="email"
                 type="email"
                 placeholder="name@example.com"
-                className="h-12 rounded-2xl bg-muted border-border text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 transition-all"
+                className="h-10 rounded-lg bg-card border-border text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 transition-all"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 disabled={loading}
@@ -75,7 +75,7 @@ export default function ForgotPasswordPage() {
             </div>
             <Button
               type="submit"
-              className="w-full h-12 rounded-2xl bg-primary text-primary-foreground hover:brightness-110 font-semibold text-base shadow-lg shadow-blue-900/30 transition-all mt-2"
+              className="w-full h-10 rounded-lg bg-foreground text-background hover:opacity-90 font-medium text-sm transition-opacity mt-2"
               disabled={loading}
             >
               {loading ? t('authForm.sending') : t('authForm.sendReset')}
@@ -84,17 +84,17 @@ export default function ForgotPasswordPage() {
         </>
       ) : (
         <div className="text-center">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center mb-6">
+          <div className="mx-auto w-10 h-10 rounded-[10px] bg-card border border-border flex items-center justify-center mb-6">
             <MailCheck className="w-7 h-7 text-primary" />
           </div>
-          <h2 className="text-3xl font-bold text-foreground mb-2">{t('authForm.inboxTitle')}</h2>
+          <h2 className="text-2xl font-medium text-foreground mb-1">{t('authForm.inboxTitle')}</h2>
           <p className="text-muted-foreground text-sm mb-8">
             {t('authForm.inboxBody', { email })}
           </p>
           <Button
             onClick={() => { setSent(false); setEmail(''); }}
             variant="outline"
-            className="rounded-2xl border-border bg-muted text-foreground hover:bg-muted hover:text-foreground"
+            className="rounded-lg border-input bg-card text-foreground hover:bg-muted"
           >
             {t('authForm.differentEmail')}
           </Button>

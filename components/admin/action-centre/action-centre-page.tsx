@@ -7,7 +7,7 @@ import { TaskList } from './task-list';
 import { useAdminTasks } from './use-admin-tasks';
 
 const fieldClass = 'min-h-11 w-full rounded-2xl border border-border bg-card px-3 text-sm text-foreground';
-const buttonClass = 'inline-flex min-h-11 items-center rounded-full bg-[#d9efff] px-4 text-sm font-semibold text-[#11131b]';
+const buttonClass = 'inline-flex min-h-11 items-center rounded-full bg-secondary px-4 text-sm font-semibold text-foreground';
 
 const TYPES: Array<AdminTaskType | 'all'> = ['all', ...ADMIN_TASK_TYPES];
 const TYPE_LABEL: Record<AdminTaskType, string> = {
@@ -96,13 +96,13 @@ export function ActionCentrePage() {
             <li key={row.type}>
               <button type="button" className="rounded-full border border-border bg-card px-3 py-2 text-sm font-semibold text-foreground" onClick={() => setType(row.type)}>
                 {row.type.replace(/_/g, ' ')} {row.total}
-                {row.urgent > 0 ? <span className="text-[#096ab7] dark:text-[#d9efff]"> · {row.urgent} urgent</span> : null}
+                {row.urgent > 0 ? <span className="text-primary dark:text-foreground"> · {row.urgent} urgent</span> : null}
               </button>
             </li>
           ))}
         </ul>
       ) : null}
-      {note ? <p className="text-sm text-[#096ab7]" role="status">{note}</p> : null}
+      {note ? <p className="text-sm text-primary" role="status">{note}</p> : null}
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="text-sm font-semibold text-foreground">
           Type

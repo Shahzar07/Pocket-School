@@ -111,7 +111,7 @@ export function CookieConsent() {
                   <Cookie className="w-4.5 h-4.5 text-[var(--ps-cyan-text)]" />
                 </span>
                 <div className="flex-1 min-w-0">
-                  <h2 className="font-bold text-foreground text-sm mb-1">{t('cookie.title')}</h2>
+                  <h2 className="font-semibold text-foreground text-sm mb-1">{t('cookie.title')}</h2>
                   <p className="text-sm text-muted-foreground leading-relaxed">
                     {t('cookie.intro')}{' '}
                     <Link href="/legal?doc=cookies" className="text-primary hover:underline font-medium">{t('cookie.cookiePolicy')}</Link>{' '}
@@ -147,7 +147,7 @@ export function CookieConsent() {
                             />
                             <span className="min-w-0">
                               <span className="block text-sm font-semibold text-foreground">
-                                {t(c.labelKey)}{c.locked && <span className="ms-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{t('cookie.alwaysOn')}</span>}
+                                {t(c.labelKey)}{c.locked && <span className="ms-2 text-[12px] font-medium text-muted-foreground">{t('cookie.alwaysOn')}</span>}
                               </span>
                               <span className="block text-xs text-muted-foreground leading-relaxed mt-0.5">{t(c.descKey)}</span>
                             </span>
@@ -162,7 +162,7 @@ export function CookieConsent() {
               <div className="mt-4 flex flex-wrap gap-2">
                 <button
                   onClick={acceptAll}
-                  className="h-11 w-full shrink-0 rounded-xl bg-primary text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90"
+                  className="h-11 w-full shrink-0 rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                 >
                   {t('cookie.acceptAll')}
                 </button>

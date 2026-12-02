@@ -247,7 +247,7 @@ export default function TeacherAssignmentsPage() {
         className="flex items-center justify-between"
       >
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-success">Assignments</p>
+          <p className="text-[12px] font-medium text-success">Assignments</p>
           <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight mt-1">
             Manage <span className="gradient-text italic">Assignments</span>
           </h1>
@@ -256,7 +256,7 @@ export default function TeacherAssignmentsPage() {
         {view === 'list' && (
           <Button
             onClick={() => setView('create')}
-            className="rounded-full h-11 px-5 font-bold bg-gradient-to-r from-success to-teal-600 hover:opacity-90 text-white gap-2"
+            className="rounded-full h-11 px-5 font-semibold bg-[var(--ps-good)] hover:opacity-90 text-white gap-2"
           >
             <Plus className="w-4 h-4" /> New Assignment
           </Button>
@@ -297,7 +297,7 @@ export default function TeacherAssignmentsPage() {
           className="bg-card border border-border rounded-3xl p-6 sm:p-8 card-glow space-y-5"
         >
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-success">Create</p>
+            <p className="text-[12px] font-medium text-success">Create</p>
             <h2 className="font-heading text-3xl text-foreground tracking-tight mt-1">New Assignment</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -424,7 +424,7 @@ export default function TeacherAssignmentsPage() {
           <Button
             onClick={handleCreate}
             disabled={saving}
-            className="rounded-full h-11 px-5 font-bold bg-gradient-to-r from-success to-teal-600 hover:opacity-90 text-white"
+            className="rounded-full h-11 px-5 font-semibold bg-[var(--ps-good)] hover:opacity-90 text-white"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null} Create Assignment
           </Button>
@@ -492,9 +492,9 @@ export default function TeacherAssignmentsPage() {
             custom={1}
             className="bg-card border border-border rounded-3xl p-5 sm:p-6 card-glow relative overflow-hidden"
           >
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-success to-teal-600" />
+            <div className="absolute top-0 left-0 right-0 h-1 bg-[var(--ps-good)]" />
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-success">Submissions</p>
+              <p className="text-[12px] font-medium text-success">Submissions</p>
               <h2 className="font-heading text-3xl text-foreground tracking-tight mt-1">{selectedAssignment.title}</h2>
               <p className="text-xs text-muted-foreground mt-1">{submissions.length} submission{submissions.length !== 1 ? 's' : ''} · Max score: {selectedAssignment.maxScore}</p>
             </div>
@@ -549,7 +549,7 @@ export default function TeacherAssignmentsPage() {
                     size="sm"
                     onClick={() => handleGrade(sub)}
                     disabled={gradingId === sub.id}
-                    className="rounded-full font-bold bg-gradient-to-r from-success to-teal-600 hover:opacity-90 text-white gap-1"
+                    className="rounded-full font-semibold bg-[var(--ps-good)] hover:opacity-90 text-white gap-1"
                   >
                     {gradingId === sub.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />} Grade
                   </Button>

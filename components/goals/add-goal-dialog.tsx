@@ -138,7 +138,7 @@ export function AddGoalDialog({
       <div className="relative bg-card border border-border rounded-2xl shadow-[var(--shadow-card)] w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4" data-add-goal>
         <CloseControl onClose={onClose} dirty={dirty} className="absolute top-2 right-2" />
         <div className="pe-12">
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">New goal</p>
+          <p className="text-[12px] font-medium text-primary">New goal</p>
           <h2 id="add-goal-title" className="font-heading text-2xl text-foreground">Add a goal</h2>
           <p className="text-sm text-muted-foreground mt-1">
             Finish on time and the server adds {GOAL_ON_TIME_BONUS} Sparks, plus {GOAL_STREAK_BONUS} when the streak reaches three days.
@@ -264,7 +264,7 @@ export function AddGoalDialog({
           Sparks bonus when this is finished on time
         </label>
         <Input value={reward} onChange={e => setReward(e.target.value)} placeholder="Optional reward, for example a film night" aria-label="Reward" />
-        <p className="text-sm text-[#096ab7]">Teachers and linked parents can see this goal.</p>
+        <p className="text-sm text-primary">Teachers and linked parents can see this goal.</p>
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={() => { if (confirmIfDirty(dirty)) onClose(); }}>Cancel</Button>
           <Button type="button" onClick={submit} disabled={saving || !title.trim()}>{saving ? 'Saving…' : 'Save goal'}</Button>

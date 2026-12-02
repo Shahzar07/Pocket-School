@@ -17,7 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter, usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowRight, ArrowLeft, Loader2, Send } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Compass, Loader2, Send } from 'lucide-react';
 import { COOKIE_CONSENT_EVENT, tourWaitsForCookieConsent } from '@/components/cookie-consent';
 import { CloseControl, useLayerDismiss } from '@/components/ui/close-control';
 import { placePipCard } from '@/lib/pip-card';
@@ -169,7 +169,7 @@ function waitForTarget(selector: string, timeout = 3000): Promise<Rect | null> {
 
 /* ── The guide ─────────────────────────────────────────────────── */
 
-export function PipGuide({ role, compact = false }: { role: TourRole; compact?: boolean }) {
+export function PipGuide({ role, compact = false, variant = 'pill' }: { role: TourRole; compact?: boolean; variant?: 'pill' | 'row' }) {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -365,7 +365,24 @@ export function PipGuide({ role, compact = false }: { role: TourRole; compact?: 
 
   return (
     <>
-      {/* Trigger — top-left of the dashboard chrome */}
+      {variant === 'row' ? (
+        <button
+          type="button"
+          onClick={() => {
+            if (open) { close(); return; }
+            if (tourWaitsForCookieConsent()) return;
+            startTour(defaultTour(role));
+          }}
+          data-tour="pip-trigger"
+          data-pip-launcher=""
+          title={compact ? 'Take the tour' : undefined}
+          aria-label="Open the guided tour"
+          className={`flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13px] text-muted-foreground transition-colors hover:bg-[var(--g-100)] hover:text-foreground ${compact ? 'justify-center px-0' : ''}`}
+        >
+          <Compass className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
+          {compact ? <span className="sr-only">Take the tour</span> : 'Take the tour'}
+        </button>
+      ) : (
       <button
         onClick={() => {
           if (open) { close(); return; }
@@ -376,12 +393,12 @@ export function PipGuide({ role, compact = false }: { role: TourRole; compact?: 
         data-pip-launcher=""
         title="Show me around"
         aria-label="Open the guided tour"
-        className="relative flex items-center gap-2 h-9 pl-1 pr-3 rounded-full border border-border bg-card hover:bg-muted transition-colors group"
+        className="relative flex h-8 items-center gap-2 rounded-lg border border-border bg-card pl-1 pr-2.5 transition-colors hover:bg-muted"
       >
-        <PipCharacter size={28} mood="waving" />
-        <span className={compact ? 'sr-only' : 'text-xs font-bold text-foreground hidden @min-[1300px]/header:inline'}>Show me around</span>
-        <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] opacity-0 group-hover:opacity-100 transition-opacity" />
+        <PipCharacter size={24} mood="waving" />
+        <span className={compact ? 'sr-only' : 'text-xs font-medium text-foreground hidden @min-[1300px]/header:inline'}>Show me around</span>
       </button>
+      )}
 
       {typeof document !== 'undefined' && createPortal(
       <AnimatePresence>
@@ -407,7 +424,7 @@ export function PipGuide({ role, compact = false }: { role: TourRole; compact?: 
                 ] as const).map(panel => (
                   <motion.div
                     key={panel.key}
-                    className="absolute bg-[#0B1417]/60 backdrop-blur-[1px]"
+                    className="absolute bg-background/60 backdrop-blur-[1px]"
                     style={panel.style}
                     animate={panel.style}
                     transition={SPOTLIGHT_SPRING}
@@ -426,7 +443,7 @@ export function PipGuide({ role, compact = false }: { role: TourRole; compact?: 
                 />
               </>
             ) : (
-              <div className="absolute inset-0 bg-[#0B1417]/70 backdrop-blur-[2px]" onClick={close} />
+              <div className="absolute inset-0 bg-background/70 backdrop-blur-[2px]" onClick={close} />
             )}
 
             {/* The card */}
@@ -440,12 +457,12 @@ export function PipGuide({ role, compact = false }: { role: TourRole; compact?: 
               style={cardStyle}
             >
               {/* header */}
-              <div className="flex items-start gap-3 p-5 pb-3 bg-gradient-to-br from-primary/8 to-[#096ab7]/8">
+              <div className="flex items-start gap-3 p-5 pb-3 bg-primary">
                 <div className="shrink-0 -mt-1">
                   <PipCharacter size={56} mood={moving || asking ? 'thinking' : 'happy'} />
                 </div>
                 <div className="min-w-0 flex-1 pt-1">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#096ab7]">
+                  <p className="text-[12px] font-medium text-primary">
                     Pip · your guide
                   </p>
                   <h3 className="font-heading text-lg text-foreground leading-snug mt-0.5">
@@ -457,7 +474,7 @@ export function PipGuide({ role, compact = false }: { role: TourRole; compact?: 
 
               <div className="px-5 pb-4">
                 {intro && index === 0 && (
-                  <p className="text-xs text-[#096ab7] font-semibold mb-2">{intro}</p>
+                  <p className="text-xs text-primary font-semibold mb-2">{intro}</p>
                 )}
                 <p className="text-sm text-foreground/80 leading-relaxed">
                   {(step && notes[step.id]) || step?.body}
@@ -472,7 +489,7 @@ export function PipGuide({ role, compact = false }: { role: TourRole; compact?: 
                     placeholder="Ask me anything — e.g. how do I add a course?"
                     aria-label="Ask Pip what you want to learn"
                     disabled={asking}
-                    className="flex-1 min-w-0 h-9 rounded-full border border-border bg-background px-3.5 text-xs outline-none focus:border-[#096ab7] disabled:opacity-60"
+                    className="flex-1 min-w-0 h-9 rounded-full border border-border bg-background px-3.5 text-xs outline-none focus:border-primary disabled:opacity-60"
                   />
                   <button
                     onClick={ask} disabled={asking || !question.trim()}
@@ -490,7 +507,7 @@ export function PipGuide({ role, compact = false }: { role: TourRole; compact?: 
                   {steps.map((s, i) => (
                     <span key={s.id}
                       className={`h-1.5 rounded-full transition-all ${
-                        i === index ? 'w-5 bg-[#096ab7]' : i < index ? 'w-1.5 bg-[#096ab7]/40' : 'w-1.5 bg-border'
+                        i === index ? 'w-5 bg-primary' : i < index ? 'w-1.5 bg-primary/40' : 'w-1.5 bg-border'
                       }`} />
                   ))}
                 </div>
@@ -505,12 +522,12 @@ export function PipGuide({ role, compact = false }: { role: TourRole; compact?: 
 
                 {isLast ? (
                   <button onClick={close}
-                    className="h-9 px-4 rounded-full text-xs font-bold bg-foreground text-background">
+                    className="h-9 px-4 rounded-full text-xs font-semibold bg-foreground text-background">
                     Got it
                   </button>
                 ) : (
                   <button onClick={() => setIndex(i => i + 1)} disabled={moving}
-                    className="h-9 px-4 rounded-full text-xs font-bold bg-primary text-primary-foreground flex items-center gap-1.5 disabled:opacity-60">
+                    className="h-9 px-4 rounded-full text-xs font-semibold bg-primary text-primary-foreground flex items-center gap-1.5 disabled:opacity-60">
                     {moving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <>Next <ArrowRight className="w-3.5 h-3.5" /></>}
                   </button>
                 )}

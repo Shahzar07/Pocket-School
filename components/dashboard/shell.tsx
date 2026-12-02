@@ -41,7 +41,7 @@ export function DashboardShell({ role, hour = 9 }: { role: DashRole; hour?: numb
         <aside className={`hidden shrink-0 border-e border-sidebar-border bg-sidebar lg:flex lg:flex-col ${collapsed ? 'w-[76px]' : 'w-[248px]'}`}>
           <div className="flex items-center gap-3 px-3 py-4">
             <span
-              className="grid h-12 w-12 shrink-0 place-items-center rounded-[18px] text-sm font-bold"
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-[18px] text-sm font-semibold"
               style={{
                 background: 'var(--ps-tile-wash)',
                 color: 'var(--ps-tile-ink)',
@@ -60,7 +60,7 @@ export function DashboardShell({ role, hour = 9 }: { role: DashRole; hour?: numb
             {groups.map(group => (
               <div key={group.category}>
                 {collapsed ? null : (
-                  <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                  <p className="px-2 pb-1 text-[12px] font-medium text-muted-foreground">
                     {CATEGORY_STYLE[group.category].label}
                   </p>
                 )}
@@ -111,7 +111,7 @@ export function DashboardShell({ role, hour = 9 }: { role: DashRole; hour?: numb
                 onClick={() => { setBellOpen(value => !value); setSearchOpen(false); setProfileOpen(false); }}
               >
                 <Bell className="h-6 w-6" />
-                <span className="absolute end-2 top-2 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                <span className="absolute end-2 top-2 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
                   {preview.notices.length}
                 </span>
               </button>
@@ -157,7 +157,7 @@ export function DashboardShell({ role, hour = 9 }: { role: DashRole; hour?: numb
               <CloseControl onClose={() => setBellOpen(false)} className="absolute top-2 right-2" />
               {notices.map(group => (
                 <section key={group.category} className="mb-3">
-                  <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{group.label}</h2>
+                  <h2 className="text-[12px] font-medium text-muted-foreground">{group.label}</h2>
                   <ul>
                     {group.items.map(item => (
                       <li key={item.id} className="flex min-h-12 items-center text-sm">{item.title}</li>

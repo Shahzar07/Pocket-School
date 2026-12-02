@@ -4,7 +4,7 @@ import Link from 'next/link';
 export default function PayAskPage() {
   return (
     <main className="mx-auto max-w-lg space-y-4 px-4 py-16">
-      <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Billing</p>
+      <p className="text-[12px] font-medium text-primary">Billing</p>
       <h1 className="font-heading text-4xl text-foreground">A child asked for a plan</h1>
       <p className="text-sm text-muted-foreground">
         Approve and pay from family billing, or decline. The child never sees a payment form.

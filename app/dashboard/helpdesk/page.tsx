@@ -148,7 +148,7 @@ export default function HelpdeskPage() {
         className="pt-2 flex flex-col sm:flex-row sm:items-end justify-between gap-6"
       >
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary flex items-center gap-2">
+          <p className="text-[12px] font-medium text-primary flex items-center gap-2">
             <span className="w-5 h-px bg-primary inline-block" /> Support center
           </p>
           <h1 className="font-heading text-4xl sm:text-5xl text-foreground tracking-tight mt-3">
@@ -160,7 +160,7 @@ export default function HelpdeskPage() {
         </div>
         {!isAdmin && (
           <Button onClick={() => setShowCreate(true)}
-            className="rounded-full h-11 px-5 gap-2 font-bold bg-primary hover:opacity-90 text-primary-foreground shrink-0"
+            className="rounded-full h-11 px-5 gap-2 font-semibold bg-primary hover:opacity-90 text-primary-foreground shrink-0"
           >
             <Plus className="w-4 h-4" /> New Ticket
           </Button>
@@ -171,7 +171,7 @@ export default function HelpdeskPage() {
 
       {!isAdmin && (
         <section className="rounded-3xl border border-border bg-card p-5">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#096ab7]">ET AI</p>
+          <p className="text-[12px] font-medium text-primary">ET AI</p>
           <h2 className="mt-1 font-heading text-2xl">Ask a common question</h2>
           <form className="mt-3 flex flex-col gap-3 sm:flex-row" onSubmit={(event) => {
             event.preventDefault();
@@ -244,7 +244,7 @@ export default function HelpdeskPage() {
               </SelectContent>
             </Select>
           </div>
-          <Button onClick={handleCreate} disabled={saving} className="w-full rounded-full h-11 font-bold bg-primary text-primary-foreground gap-2">
+          <Button onClick={handleCreate} disabled={saving} className="w-full rounded-full h-11 font-semibold bg-primary text-primary-foreground gap-2">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <MessageSquare className="w-4 h-4" />}
             Submit Ticket
           </Button>
@@ -272,7 +272,7 @@ export default function HelpdeskPage() {
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <h3 className="font-bold text-foreground">{ticket.subject}</h3>
+                    <h3 className="font-semibold text-foreground">{ticket.subject}</h3>
                     <Badge className="rounded-full text-[10px] bg-muted text-muted-foreground">{ticket.id ? ticketNumber(ticket.id) : 'PS'}</Badge>
                     <Badge className={`rounded-full text-[10px] ${STATUS_STYLES[canonicalStatus(ticket.status)]}`}>{statusLabel(ticket.status)}</Badge>
                     <Badge className={`rounded-full text-[10px] ${PRIORITY_STYLES[ticket.priority]}`}>{ticket.priority}</Badge>
@@ -291,7 +291,7 @@ export default function HelpdeskPage() {
                   </div>
                   {ticket.response && (
                     <div className="mt-3 bg-primary/5 border border-primary/20 rounded-2xl p-3">
-                      <p className="text-xs font-bold text-primary mb-1">Support Reply:</p>
+                      <p className="text-xs font-semibold text-primary mb-1">Support Reply:</p>
                       <p className="text-sm text-foreground">{ticket.response}</p>
                     </div>
                   )}
@@ -354,7 +354,7 @@ export default function HelpdeskPage() {
               className="rounded-xl text-sm resize-none min-h-24 bg-muted/50"
             />
             <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Internal note" className="rounded-xl text-sm min-h-16 bg-muted/50" />
-            <Button onClick={handleReply} disabled={!reply.trim()} className="w-full rounded-full h-11 font-bold bg-primary text-primary-foreground gap-2">
+            <Button onClick={handleReply} disabled={!reply.trim()} className="w-full rounded-full h-11 font-semibold bg-primary text-primary-foreground gap-2">
               <MessageSquare className="w-4 h-4" /> Send Reply
             </Button>
           </motion.div>
