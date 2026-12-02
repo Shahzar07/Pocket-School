@@ -4076,3 +4076,7 @@ components/student-pass-card.tsx	Poket School
 components/student-pass-card.tsx	Student number
 components/studio/ai-studio.tsx	Sign in to use ET AI
 components/studio/ai-studio.tsx	What are you working on?
+app/(auth)/layout.tsx	Aligned with four exam boards
+app/dashboard/studio/tools/page.tsx	What are you
+app/dashboard/studio/tools/page.tsx	today?
+app/dashboard/studio/tools/page.tsx	working on

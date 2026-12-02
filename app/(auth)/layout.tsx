@@ -4,97 +4,89 @@ import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { AcademyLockup } from '@/components/academy-lockup';
+import { PoketMark } from '@/components/poket-wordmark';
 import { useWhiteLabel } from '@/components/white-label-provider';
 import './auth.css';
 
-/** A 9x9 code with three finder squares, drawn as cells. */
-const QR = (() => {
-  const cells: boolean[] = [];
-  const finder = (r: number, c: number, or: number, oc: number) => {
-    const y = r - or, x = c - oc;
-    return y >= 0 && y < 3 && x >= 0 && x < 3 && !(y === 1 && x === 1);
-  };
-  const noise = [13, 15, 22, 24, 31, 33, 39, 40, 42, 48, 50, 51, 57, 59, 60, 66, 68, 70, 76, 78];
-  for (let i = 0; i < 81; i++) {
-    const r = Math.floor(i / 9), c = i % 9;
-    cells.push(finder(r, c, 0, 0) || finder(r, c, 0, 6) || finder(r, c, 6, 0) || (r > 3 || c > 3) && !(r < 3 && c > 5) && !(r > 5 && c < 3) && noise.includes(i));
-  }
-  return cells;
-})();
-
-/** Exam boards and frameworks the home page already names. */
-const ALIGNED = ['Cambridge International', 'Pearson Edexcel', 'Oxford AQA', 'IB Diploma'];
+/** Exam boards the courses align with, shown as monograms in the proof card. */
+const BOARDS = [
+  { mark: 'C', name: 'Cambridge International' },
+  { mark: 'E', name: 'Pearson Edexcel' },
+  { mark: 'O', name: 'Oxford AQA' },
+  { mark: 'IB', name: 'IB Diploma' },
+];
 
 /**
- * Split screen. The story panel is a quiet desk surface holding one object, the
- * student pass every learner gets. The form panel is plain paper.
+ * A framed glass card on a soft blue sky. Left: the art panel, a light wash
+ * with the Poket name and a glass sphere half under frosted glass. Right: the
+ * form on a quiet panel, and a proof card under it.
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
   const { branding } = useWhiteLabel();
-  const accent = branding.isWhiteLabel && /^#[0-9a-fA-F]{6}$/.test(branding.primaryColor ?? '') ? branding.primaryColor : undefined;
-  const brand = (
-    <AcademyLockup
-      name={branding.isWhiteLabel ? branding.displayName : 'Poket'}
-      logoUrl={branding.isWhiteLabel ? branding.logoUrl : null}
-      accent={accent}
-      powered={branding.isWhiteLabel && !branding.hidePoweredBy}
-      tone="light"
-    />
-  );
+  const white = branding.isWhiteLabel;
+  const accent = white && /^#[0-9a-fA-F]{6}$/.test(branding.primaryColor ?? '') ? branding.primaryColor : undefined;
+  const name = white ? branding.displayName : 'Poket';
+
   return (
     <div className="poket-auth pk-auth" style={{ fontFamily: 'var(--font-institution, var(--font-sans))' }}>
-      <aside className="poket-auth__story" aria-label={t('auth.subtitle')}>
-        <Link href="/" className="poket-auth__brand">{brand}</Link>
+      <div className="pk-sky" aria-hidden="true" />
 
-        <div className="pk-auth__mid">
-          <div className="poket-auth__copy">
+      <div className="pk-frame">
+        <aside className="pk-art" aria-label={t('auth.subtitle')}>
+          <div className="pk-art__wash" aria-hidden="true" />
+          <Link href="/" className="pk-art__brand" aria-label={name}>
+            <PoketMark className="h-6 w-6" />
+            <span>{name}</span>
+          </Link>
+
+          <div className="pk-art__stage" aria-hidden="true">
+            <p className="pk-art__word">{white ? name.toUpperCase().slice(0, 8) : 'POKET'}</p>
+            <p className="pk-art__sub">{white ? 'ACADEMY' : 'SCHOOL'}</p>
+            <div className="pk-orb"><span className="pk-orb__shine" /></div>
+            <div className="pk-frost" />
+          </div>
+
+          <div className="pk-art__copy">
             <h1>{t('auth.line1')}</h1>
             <p>{t('auth.subtitle')}</p>
           </div>
+        </aside>
 
-          {/* The one object: a student pass, as it looks in the app. */}
-          <div className="pk-pass" aria-hidden="true">
-            <div className="pk-pass__top">
-              <span className="pk-pass__school">{branding.isWhiteLabel ? branding.displayName : 'Poket School'}</span>
-              <span className="pk-pass__kind">Student pass</span>
+        <div className="pk-side">
+          <main className="pk-panel">
+            <div className="poket-auth__language"><LanguageSwitcher /></div>
+            <div className="poket-auth__form-inner">
+              <Link href="/" className="pk-logo" aria-label={name}>
+                {white ? (
+                  <AcademyLockup name={name} logoUrl={branding.logoUrl} accent={accent} powered={!branding.hidePoweredBy} tone="light" />
+                ) : (
+                  <span className="pk-logo__tile"><PoketMark className="h-6 w-6" /></span>
+                )}
+              </Link>
+              {children}
             </div>
-            <div className="pk-pass__body">
-              <div>
-                <p className="pk-pass__name">Aisha Rahman</p>
-                <p className="pk-pass__level">IGCSE · Form 4</p>
-              </div>
-              <div className="pk-pass__qr">
-                {QR.map((on, i) => <span key={i} data-on={on ? '1' : undefined} />)}
-              </div>
-            </div>
-            <p className="pk-pass__number">PS-2026-0418-7731</p>
-          </div>
-        </div>
+          </main>
 
-        <div className="pk-auth__foot">
-          {!branding.isWhiteLabel ? (
-            <p className="pk-trust">
-              <span>Courses aligned with</span> {ALIGNED.join(' · ')}
-            </p>
+          {!white ? (
+            <div className="pk-proof">
+              <div className="pk-proof__marks" aria-hidden="true">
+                {BOARDS.map(board => <span key={board.mark}>{board.mark}</span>)}
+              </div>
+              <div className="min-w-0">
+                <p className="pk-proof__title">Aligned with four exam boards</p>
+                <p className="pk-proof__sub">{BOARDS.map(board => board.name).join(' · ')}</p>
+              </div>
+            </div>
           ) : null}
-          <p className="pk-legal">
-            © {new Date().getFullYear()} {branding.isWhiteLabel ? branding.displayName : 'Poket Media Sdn Bhd'}
-          </p>
-        </div>
-      </aside>
 
-      <div className="poket-auth__form">
-        <div className="poket-auth__language"><LanguageSwitcher /></div>
-        <div className="poket-auth__form-inner">
-          <Link href="/" className="poket-auth__mobile-brand">{brand}</Link>
-          {children}
+          <nav className="pk-foot" aria-label="Legal">
+            <span>© {new Date().getFullYear()} {white ? branding.displayName : 'Poket Media Sdn Bhd'}</span>
+            <Link href="/terms">Terms</Link>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/help">Support</Link>
+          </nav>
         </div>
-        <nav className="pk-foot" aria-label="Legal">
-          <Link href="/terms">Terms</Link>
-          <Link href="/privacy">Privacy</Link>
-          <Link href="/help">Support</Link>
-        </nav>
       </div>
     </div>
   );

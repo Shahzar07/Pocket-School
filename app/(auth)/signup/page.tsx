@@ -669,7 +669,7 @@ export default function SignupPage() {
             type="button"
             onClick={handleGoogleSignIn}
             disabled={loading}
-            className="w-full h-10 rounded-lg border border-input bg-card hover:bg-muted text-foreground text-sm font-medium transition-colors flex items-center justify-center gap-3 mb-5"
+            className="pk-quick mb-5"
           >
             <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -812,7 +812,7 @@ export default function SignupPage() {
               </div>
             )}
 
-            <CountrySelect label={t('signup.country', { defaultValue: 'Country' })} locale={i18n.language} value={country} onChange={setCountry} />
+            <CountrySelect id="signup-country" label={t('signup.country', { defaultValue: 'Country' })} locale={i18n.language} value={country} onChange={setCountry} />
             <PhoneField
               country={country}
               label={t('signup.phone')}

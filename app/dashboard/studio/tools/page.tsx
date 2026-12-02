@@ -3,10 +3,11 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, ArrowUp } from 'lucide-react';
+import { ArrowRight, ArrowUp, BookOpenText, ListChecks, Microscope, Sparkle } from 'lucide-react';
 import { useAuthSTORE } from '@/hooks/use-auth';
 import { sidebarTools, type SidebarTool } from '@/lib/studio/tool-inventory';
 import { ToolGlyph } from '@/components/studio/tool-shell';
+import '@/components/studio/studio-premium.css';
 
 /** Plain-language line under each tool. Tools without a line still show. */
 const BLURB: Record<string, string> = {
@@ -35,31 +36,31 @@ const BLURB: Record<string, string> = {
   'creator-store': 'Sell what you make to other learners',
 };
 
-const GROUPS: { title: string; ids: string[] }[] = [
-  { title: 'Study', ids: ['et-ai', 'ai-teachers', 'et-maths', 'et-exams', 'official-exams', 'et-essays', 'essay-writer', 'research-helper'] },
-  { title: 'Teach', ids: ['teacher-toolkit', 'lesson-generator', 'exam-builder', 'report-studio', 'course-architect', 'exam-packs', 'timetabler'] },
-  { title: 'Family', ids: ['parent-explainer'] },
-  { title: 'Create and read', ids: ['book-studio', 'ai-book-creator', 'poketreads', 'creator-store'] },
-  { title: 'Plan', ids: ['study-planner', 'planner', 'calendar'] },
+const GROUPS: { title: string; tone: string; ids: string[] }[] = [
+  { title: 'Study', tone: 'study', ids: ['et-ai', 'ai-teachers', 'et-maths', 'et-exams', 'official-exams', 'et-essays', 'essay-writer', 'research-helper'] },
+  { title: 'Teach', tone: 'teach', ids: ['teacher-toolkit', 'lesson-generator', 'exam-builder', 'report-studio', 'course-architect', 'exam-packs', 'timetabler'] },
+  { title: 'Family', tone: 'family', ids: ['parent-explainer'] },
+  { title: 'Create and read', tone: 'create', ids: ['book-studio', 'ai-book-creator', 'poketreads', 'creator-store'] },
+  { title: 'Plan', tone: 'plan', ids: ['study-planner', 'planner', 'calendar'] },
 ];
 
-const SUGGESTIONS = ['Explain photosynthesis with a diagram', 'Quiz me on quadratic equations', 'Summarise the causes of World War I'];
+const SUGGESTIONS = [
+  { text: 'Explain photosynthesis with a diagram', Icon: Microscope },
+  { text: 'Quiz me on quadratic equations', Icon: ListChecks },
+  { text: 'Summarise the causes of World War I', Icon: BookOpenText },
+];
 
-function ToolCard({ tool }: { tool: SidebarTool }) {
+function ToolCard({ tool, tone }: { tool: SidebarTool; tone: string }) {
   return (
-    <Link
-      href={tool.href}
-      data-studio-hub-tool={tool.id}
-      className="group flex items-start gap-3 rounded-xl border border-[var(--studio-border-soft)] bg-[var(--studio-surface)] p-4 transition-colors hover:border-[var(--studio-border)] hover:bg-[var(--studio-surface-hover)]"
-    >
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[var(--studio-border-soft)] text-[var(--studio-text)]">
+    <Link href={tool.href} data-studio-hub-tool={tool.id} className="studio-tool group">
+      <span className={`studio-tool__icon studio-tone-${tone}`}>
         <ToolGlyph name={tool.icon} />
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[14px] font-medium text-[var(--studio-text)]">{tool.label}</span>
-        {BLURB[tool.id] ? <span className="mt-0.5 block text-[13px] leading-snug text-[var(--studio-dim)]">{BLURB[tool.id]}</span> : null}
+      <span className="min-w-0 flex-1 pt-0.5">
+        <span className="block text-[14px] font-semibold tracking-[-0.01em] text-[var(--studio-text)]">{tool.label}</span>
+        {BLURB[tool.id] ? <span className="mt-1 block text-[13px] leading-snug text-[var(--studio-dim)]">{BLURB[tool.id]}</span> : null}
       </span>
-      <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-[var(--studio-faint)] transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100" aria-hidden />
+      <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-[var(--studio-faint)] opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100 rtl:-scale-x-100" aria-hidden />
     </Link>
   );
 }
@@ -74,10 +75,10 @@ export default function AiStudioHub() {
   const groups = GROUPS.map(group => {
     const items = group.ids.map(id => byId.get(id)).filter((tool): tool is SidebarTool => Boolean(tool));
     items.forEach(tool => placed.add(tool.id));
-    return { title: group.title, items };
+    return { title: group.title, tone: group.tone, items };
   }).filter(group => group.items.length > 0);
   const rest = tools.filter(tool => !placed.has(tool.id) && tool.id !== 'ai-studio');
-  if (rest.length) groups.push({ title: 'More', items: rest });
+  if (rest.length) groups.push({ title: 'More', tone: 'more', items: rest });
 
   const ask = (text: string) => {
     const q = text.trim();
@@ -91,66 +92,59 @@ export default function AiStudioHub() {
 
   return (
     <div className="h-full min-h-0 overflow-y-auto" data-studio-hub="1">
-      <div className="mx-auto w-full max-w-[1120px] px-4 pb-16 pt-10 sm:px-8 lg:pt-16">
-        <header className="max-w-2xl">
-          <p className="text-[13px] text-[var(--studio-dim)]">AI Studio</p>
-          <h1 className="mt-1 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[var(--studio-text)] sm:text-[32px]">
-            What are you working on?
-          </h1>
-          <p className="mt-2 text-[15px] leading-relaxed text-[var(--studio-dim)]">
+      <div className="mx-auto w-full max-w-[1120px] px-4 pb-16 pt-12 sm:px-8 lg:pt-20">
+        <section className="studio-hero mx-auto max-w-3xl text-center">
+          <div className="mx-auto mb-6 w-fit" style={{ ['--orb-size' as string]: '64px' }}><div className="studio-orb" aria-hidden /></div>
+          <p className="studio-chip mx-auto !h-7 w-fit !cursor-default !px-3 text-[12px]">
+            <Sparkle className="h-3.5 w-3.5 text-[var(--studio-accent-text)]" aria-hidden /> ET AI · AI Studio
+          </p>
+          <h1 className="studio-title mt-4">What are you <em>working on</em> today?</h1>
+          <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-[var(--studio-dim)]">
             Ask ET AI directly, or open one of the tools below. Everything you make is saved to your library.
           </p>
-        </header>
 
-        <form onSubmit={onSubmit} className="mt-6 max-w-2xl">
-          <div className="flex items-end gap-2 rounded-2xl border border-[var(--studio-border)] bg-[var(--studio-surface)] p-2 ps-4 focus-within:border-[var(--studio-text)]/30">
-            <label htmlFor="studio-hub-ask" className="sr-only">Ask ET AI</label>
-            <textarea
-              id="studio-hub-ask"
-              rows={2}
-              value={question}
-              onChange={event => setQuestion(event.target.value)}
-              onKeyDown={event => {
-                if (event.key === 'Enter' && !event.shiftKey) {
-                  event.preventDefault();
-                  ask(question);
-                }
-              }}
-              placeholder="Ask a question or name a topic"
-              className="min-h-[52px] flex-1 resize-none bg-transparent py-2 text-[15px] text-[var(--studio-text)] outline-none placeholder:text-[var(--studio-faint)]"
-            />
-            <button
-              type="submit"
-              aria-label="Ask ET AI"
-              disabled={!question.trim()}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--studio-text)] text-[var(--studio-bg)] transition-opacity disabled:opacity-30"
-            >
-              <ArrowUp className="h-4 w-4" strokeWidth={2} />
-            </button>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {SUGGESTIONS.map(text => (
-              <button
-                key={text}
-                type="button"
-                onClick={() => ask(text)}
-                className="h-8 rounded-lg border border-[var(--studio-border-soft)] px-3 text-[13px] text-[var(--studio-dim)] transition-colors hover:bg-[var(--studio-surface-hover)] hover:text-[var(--studio-text)]"
-              >
-                {text}
-              </button>
-            ))}
-          </div>
-        </form>
+          <form onSubmit={onSubmit} className="mt-8 text-start">
+            <div className="studio-composer">
+              <div className="flex items-end gap-2 p-2.5 ps-5">
+                <label htmlFor="studio-hub-ask" className="sr-only">Ask ET AI</label>
+                <textarea
+                  id="studio-hub-ask"
+                  rows={2}
+                  value={question}
+                  onChange={event => setQuestion(event.target.value)}
+                  onKeyDown={event => {
+                    if (event.key === 'Enter' && !event.shiftKey) {
+                      event.preventDefault();
+                      ask(question);
+                    }
+                  }}
+                  placeholder="Ask a question or name a topic"
+                  className="min-h-[64px] flex-1 resize-none bg-transparent py-2.5 text-[16px] text-[var(--studio-text)] outline-none placeholder:text-[var(--studio-faint)]"
+                />
+                <button type="submit" aria-label="Ask ET AI" disabled={!question.trim()} className="studio-send">
+                  <ArrowUp className="h-4 w-4" strokeWidth={2.25} />
+                </button>
+              </div>
+            </div>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              {SUGGESTIONS.map(({ text, Icon }) => (
+                <button key={text} type="button" onClick={() => ask(text)} className="studio-chip">
+                  <Icon aria-hidden /> {text}
+                </button>
+              ))}
+            </div>
+          </form>
+        </section>
 
-        <div className="mt-12 space-y-10">
+        <div className="mt-16 space-y-10">
           {groups.map(group => (
             <section key={group.title} aria-labelledby={`hub-${group.title}`}>
               <div className="mb-3 flex items-baseline justify-between gap-3">
-                <h2 id={`hub-${group.title}`} className="text-[14px] font-semibold text-[var(--studio-text)]">{group.title}</h2>
+                <h2 id={`hub-${group.title}`} className="text-[17px] font-semibold tracking-[-0.015em] text-[var(--studio-text)]">{group.title}</h2>
                 <span className="text-[12px] tabular-nums text-[var(--studio-faint)]">{group.items.length} {group.items.length === 1 ? 'tool' : 'tools'}</span>
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {group.items.map(tool => <ToolCard key={tool.id} tool={tool} />)}
+                {group.items.map(tool => <ToolCard key={tool.id} tool={tool} tone={group.tone} />)}
               </div>
             </section>
           ))}

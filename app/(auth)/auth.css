@@ -1,87 +1,281 @@
-/* Sign-in and sign-up: a quiet desk beside a paper form. Builds on .poket-auth. */
+/* Sign-in and sign-up: a framed glass card on a soft blue sky.
+   Colours come from Poket's blues: sky #e8f3ff, light #8bc9f5, bright #178bee,
+   deep #096ab7, ink #0b2545. */
 
-.poket-auth.pk-auth { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-
-/* ── Story panel ── */
-.pk-auth .poket-auth__story { padding: 32px clamp(24px, 4.5vw, 64px); gap: 32px; position: sticky; top: 0; height: 100dvh; }
-.pk-auth__mid { display: flex; flex-direction: column; gap: 48px; }
-.pk-auth .poket-auth__copy { max-width: 26rem; }
-
-/* The student pass: the one rendered object on the page. */
-.pk-pass {
-  position: relative; width: min(100%, 360px); aspect-ratio: 1.586; padding: 20px 22px;
-  display: flex; flex-direction: column; justify-content: space-between;
-  border-radius: 14px; color: #ededef;
-  background: linear-gradient(160deg, #26292f, #16171c);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 24px 48px -24px rgba(21, 23, 27, .45), 0 2px 6px rgba(21, 23, 27, .12);
-  transform: rotate(-2deg);
+.poket-auth.pk-auth {
+  --pk-ink: #0b1b33;
+  --pk-dim: #5a6a80;
+  --pk-faint: #8a97a8;
+  --pk-panel: #f6f9fd;
+  --pk-field: #ffffff;
+  --pk-line: rgba(11, 37, 69, 0.08);
+  --pk-blue: #178bee;
+  --pk-blue-deep: #096ab7;
+  position: relative; isolation: isolate; display: block; min-height: 100dvh;
+  padding: 24px; background: #eef4fb; color: var(--pk-ink); overflow-x: clip;
 }
-.pk-pass::before { content: ""; position: absolute; left: 0; top: 20px; bottom: 20px; width: 2px; border-radius: 2px; background: #4b9be6; }
-.pk-pass__top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 12px; }
-.pk-pass__school { font-weight: 500; }
-.pk-pass__kind { color: #9a9ea8; }
-.pk-pass__body { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
-.pk-pass__name { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
-.pk-pass__level { margin-top: 2px; font-size: 13px; color: #9a9ea8; }
-.pk-pass__qr { display: grid; grid-template-columns: repeat(9, 1fr); gap: 1px; width: 56px; height: 56px; padding: 5px; border-radius: 6px; background: #fff; }
-.pk-pass__qr span[data-on] { background: #15171b; border-radius: 1px; }
-.pk-pass__number { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; letter-spacing: .04em; color: #9a9ea8; font-variant-numeric: tabular-nums; }
 
-.pk-auth__foot { display: flex; flex-direction: column; gap: 8px; }
-.pk-trust { max-width: 40ch; font-size: 13px; line-height: 1.5; color: var(--foreground); }
-.pk-trust span { color: var(--muted-foreground); }
-.pk-legal { font-size: 12px; color: var(--muted-foreground); }
+/* The sky behind the frame: blurred blue light, like the room the card sits in. */
+.pk-sky {
+  position: fixed; inset: -10%; z-index: -1; pointer-events: none; filter: blur(60px);
+  background:
+    radial-gradient(40% 40% at 18% 12%, #b9dcff 0%, transparent 70%),
+    radial-gradient(36% 40% at 82% 8%, #d7e9ff 0%, transparent 70%),
+    radial-gradient(40% 46% at 8% 88%, #a6cdf7 0%, transparent 70%),
+    radial-gradient(44% 40% at 90% 92%, #c9e2fb 0%, transparent 70%),
+    #eef4fb;
+}
 
-/* ── Form panel ── */
-.pk-auth .poket-auth__form { flex-direction: column; padding: 72px 24px 0; min-height: 100dvh; }
-.pk-auth .poket-auth__form-inner { margin-block: auto; }
-.pk-foot { display: flex; justify-content: center; gap: 20px; padding: 24px 0 28px; }
-.pk-foot a { font-size: 13px; color: var(--muted-foreground); transition: color .15s; }
-.pk-foot a:hover { color: var(--foreground); }
+/* ── Frame ── */
+.pk-frame {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px;
+  max-width: 1280px; min-height: calc(100dvh - 48px); margin: 0 auto; padding: 12px;
+  border-radius: 32px; background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 40px 80px -40px rgba(11, 37, 69, 0.35), 0 8px 24px -12px rgba(11, 37, 69, 0.12);
+  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+}
 
-.pk-auth h2 { font-size: 24px !important; line-height: 1.25; letter-spacing: -.02em !important; font-weight: 500 !important; margin-bottom: 4px !important; }
+/* ── Art panel ── */
+.pk-art {
+  position: sticky; top: 36px; align-self: start; height: calc(100dvh - 72px); min-height: 560px;
+  display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+  padding: 32px 40px 40px; border-radius: 24px; isolation: isolate;
+}
+.pk-art__wash {
+  position: absolute; inset: 0; z-index: -2;
+  background:
+    radial-gradient(55% 45% at 72% 6%, #5aa9f5 0%, transparent 62%),
+    radial-gradient(50% 42% at 14% 34%, #2f86e6 0%, transparent 64%),
+    radial-gradient(46% 40% at 88% 46%, #a9d6ff 0%, transparent 66%),
+    radial-gradient(60% 40% at 12% 78%, #8cc6fb 0%, transparent 68%),
+    linear-gradient(180deg, #d7ebff 0%, #edf6ff 62%, #f6faff 100%);
+  animation: pk-drift 18s ease-in-out infinite alternate;
+  background-size: 120% 120%;
+}
+@keyframes pk-drift { from { background-position: 0% 0%; } to { background-position: 100% 60%; } }
+.pk-art__brand { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; color: var(--pk-ink); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+
+.pk-art__stage { --word: clamp(88px, 10.5vw, 148px); --orb: clamp(140px, 13.5vw, 196px); position: relative; height: calc(var(--word) * 0.9 + 120px); }
+.pk-art__word {
+  position: absolute; left: -6px; top: 24px; margin: 0;
+  font-size: var(--word); line-height: 0.9; font-weight: 700; letter-spacing: -0.06em;
+  color: #fff; text-shadow: 0 2px 30px rgba(9, 80, 160, 0.18);
+}
+.pk-art__sub {
+  position: absolute; z-index: 3; left: 56%; top: calc(24px + var(--word) * 0.78); margin: 0;
+  font-size: clamp(20px, 2.1vw, 28px); font-weight: 500; letter-spacing: -0.02em; color: rgba(255, 255, 255, 0.7);
+}
+
+/* The glass sphere: deep blue core, cyan bounce light, one window highlight. */
+.pk-orb {
+  position: absolute; z-index: 1; left: 31%; top: calc(24px + var(--word) * 0.36); width: var(--orb); aspect-ratio: 1; border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 82%, rgba(128, 236, 255, 0.95) 0%, rgba(128, 236, 255, 0) 38%),
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 22%),
+    radial-gradient(circle at 46% 42%, #9fd0ff 0%, #3f95f2 34%, #0b5fc0 62%, #06306a 88%);
+  box-shadow:
+    inset 0 -18px 36px rgba(110, 230, 255, 0.55),
+    inset 0 14px 28px rgba(255, 255, 255, 0.45),
+    inset -14px -4px 30px rgba(4, 30, 80, 0.45),
+    0 30px 60px -18px rgba(6, 48, 106, 0.55);
+  animation: pk-float 7s ease-in-out infinite;
+}
+.pk-orb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55); }
+.pk-orb__shine { position: absolute; left: 22%; top: 12%; width: 30%; height: 18%; border-radius: 50%; background: rgba(255, 255, 255, 0.85); filter: blur(5px); transform: rotate(-24deg); }
+@keyframes pk-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+/* Frosted glass across the lower half of the sphere. */
+.pk-frost {
+  position: absolute; z-index: 2; left: calc(31% - var(--orb) * 0.35); top: calc(24px + var(--word) * 0.36 + var(--orb) * 0.56);
+  width: calc(var(--orb) * 1.7); height: calc(var(--orb) * 0.9);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.04));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent), linear-gradient(180deg, #000 40%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent), linear-gradient(180deg, #000 40%, transparent);
+  mask-composite: intersect;
+}
+.pk-frost::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8) 30%, rgba(255, 255, 255, 0.8) 70%, transparent); }
+
+.pk-art__copy h1 { max-width: 13em; text-wrap: balance; font-size: clamp(26px, 2.4vw, 34px); line-height: 1.15; font-weight: 600; letter-spacing: -0.025em; color: var(--pk-ink); }
+.pk-art__copy p { margin-top: 12px; max-width: 34em; font-size: 16px; line-height: 1.6; color: #4a5b72; }
+
+/* ── Form side ── */
+.pk-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pk-panel {
+  position: relative; flex: 1; display: flex; align-items: center; justify-content: center;
+  padding: 72px 32px 48px; border-radius: 24px;
+  background: radial-gradient(70% 50% at 0% 0%, rgba(178, 216, 255, 0.35), transparent 70%), var(--pk-panel);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+.pk-auth .poket-auth__form-inner { width: 100%; max-width: 420px; margin: 0; }
+.pk-auth .poket-auth__language { position: absolute; top: 20px; right: 20px; }
+.pk-auth .poket-auth__mobile-brand { display: none !important; }
+
+.pk-logo { display: inline-flex; margin-bottom: 24px; }
+.pk-logo__tile {
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: #fff; color: var(--pk-blue-deep);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 1) inset, 0 8px 20px -8px rgba(11, 37, 69, 0.25), 0 0 0 1px var(--pk-line);
+}
+
+.pk-proof {
+  display: flex; align-items: center; gap: 16px; padding: 18px 24px; border-radius: 24px;
+  background: var(--pk-panel); border: 1px solid rgba(255, 255, 255, 0.8);
+}
+.pk-proof__marks { display: flex; flex: none; }
+.pk-proof__marks span {
+  display: grid; place-items: center; width: 40px; height: 40px; margin-inline-start: -10px; border-radius: 50%;
+  border: 2px solid var(--pk-panel); background: linear-gradient(160deg, #2b8ff0, #0a4f96); color: #fff; font-size: 13px; font-weight: 600;
+}
+.pk-proof__marks span:first-child { margin-inline-start: 0; background: linear-gradient(160deg, #0b1b33, #22324a); }
+.pk-proof__marks span:nth-child(3) { background: linear-gradient(160deg, #8bc9f5, #3f95f2); }
+.pk-proof__marks span:nth-child(4) { background: linear-gradient(160deg, #5a6a80, #2f3c50); }
+.pk-proof__title { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--pk-ink); }
+.pk-proof__sub { margin-top: 2px; font-size: 13px; color: var(--pk-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.pk-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; padding: 4px 0 4px; font-size: 13px; color: var(--pk-faint); }
+.pk-foot a { color: var(--pk-dim); transition: color .15s; }
+.pk-foot a:hover { color: var(--pk-ink); }
+
+/* ── Form controls ── */
+.pk-auth h2 { font-size: 32px !important; line-height: 1.15; letter-spacing: -0.03em !important; font-weight: 600 !important; color: var(--pk-ink) !important; margin-bottom: 6px !important; }
+.pk-auth h2 + p, .pk-auth .poket-auth__form-inner > div > div > p { color: var(--pk-dim); }
+.pk-auth label { letter-spacing: 0; text-transform: none; font-size: 14px; font-weight: 500; color: var(--pk-ink); }
 .pk-auth input:not([type="checkbox"]):not([type="radio"]),
 .pk-auth select {
-  height: 40px; border-radius: 8px; background: var(--card); border-color: var(--input);
-  box-shadow: none; font-size: 14px;
+  height: 48px; border-radius: 14px; background: var(--pk-field); border: 1px solid var(--pk-line); color: var(--pk-ink);
+  box-shadow: 0 1px 2px rgba(11, 37, 69, 0.04); font-size: 14px;
   transition: border-color .15s, box-shadow .15s;
 }
+.pk-auth input::placeholder { color: var(--pk-faint); }
 .pk-auth input:not([type="checkbox"]):not([type="radio"]):focus-visible,
-.pk-auth select:focus-visible { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); outline: none; }
-.pk-auth label { letter-spacing: 0; text-transform: none; font-size: 13px; font-weight: 500; color: var(--foreground); }
-.pk-auth button[type="submit"] { height: 40px; border-radius: 8px; font-size: 14px; font-weight: 500; transition: opacity .15s; }
-.pk-auth button[type="submit"]:hover { opacity: .9; filter: none; }
+.pk-auth select:focus-visible { border-color: var(--pk-blue); box-shadow: 0 0 0 4px rgba(23, 139, 238, 0.14); outline: none; }
+.pk-auth input[type="checkbox"] { accent-color: var(--pk-blue-deep); }
+.pk-auth a.text-primary, .pk-auth .text-primary { color: var(--pk-blue-deep); }
 
-/* Google: a quiet outline button, the same height as the fields. */
-.pk-quick {
-  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 40px; padding: 0 16px;
-  border: 1px solid var(--input); border-radius: 8px; background: var(--card); color: var(--foreground);
-  font-size: 14px; font-weight: 500; transition: background-color .15s;
+/* Primary: a glossy blue pill. */
+.pk-auth button[type="submit"] {
+  height: 50px; border-radius: 999px; font-size: 15px; font-weight: 600; color: #fff;
+  background: linear-gradient(180deg, #2b97f5 0%, #0f72cc 55%, #0a62b0 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 -2px 6px rgba(4, 40, 90, 0.25) inset, 0 14px 28px -12px rgba(10, 98, 176, 0.7);
+  transition: transform .15s, box-shadow .15s, filter .15s;
 }
-.pk-quick:hover { background: var(--muted); }
+.pk-auth button[type="submit"]:hover { filter: brightness(1.06); }
+.pk-auth button[type="submit"]:active { transform: translateY(1px); }
+
+/* Google: a white pill. */
+.pk-quick {
+  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 50px; padding: 0 16px;
+  border: 1px solid var(--pk-line); border-radius: 999px; background: #fff; color: var(--pk-ink);
+  font-size: 15px; font-weight: 500; box-shadow: 0 1px 2px rgba(11, 37, 69, 0.05); transition: box-shadow .15s, transform .15s;
+}
+.pk-quick:hover { box-shadow: 0 8px 20px -10px rgba(11, 37, 69, 0.25); }
 .pk-quick:disabled { opacity: .6; }
 .pk-quick__mark { display: grid; place-items: center; flex: none; }
-.pk-quick__mark svg { width: 16px; height: 16px; }
+.pk-quick__mark svg { width: 18px; height: 18px; }
 .pk-quick__label { flex: none; }
 .pk-pill { display: none; }
 
-.pk-or { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
-.pk-or::before, .pk-or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
-.pk-or span { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }
+.pk-or { display: flex; align-items: center; gap: 14px; margin: 22px 0; }
+.pk-or::before, .pk-or::after { content: ""; flex: 1; height: 1px; background: var(--pk-line); }
+.pk-or span { font-size: 13px; color: var(--pk-faint); white-space: nowrap; }
 
 .pk-control { position: relative; }
-.pk-control > svg { position: absolute; left: 12px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--muted-foreground); pointer-events: none; }
-.pk-control input { padding-left: 36px !important; }
-.pk-control--reveal input { padding-right: 44px !important; }
-.pk-reveal { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px; color: var(--muted-foreground); }
-.pk-reveal:hover { color: var(--foreground); }
-.pk-reveal svg { width: 16px; height: 16px; }
+.pk-control > svg { position: absolute; left: 16px; top: 50%; width: 17px; height: 17px; transform: translateY(-50%); color: var(--pk-faint); pointer-events: none; }
+.pk-control input { padding-left: 44px !important; }
+.pk-control--reveal input { padding-right: 48px !important; }
+.pk-reveal { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; color: var(--pk-faint); }
+.pk-reveal:hover { color: var(--pk-ink); }
+.pk-reveal svg { width: 17px; height: 17px; }
 
+/* Selection cards on sign-up (role, join path) pick up the blue. */
+.pk-auth button[aria-pressed="true"] { border-color: var(--pk-blue) !important; box-shadow: inset 0 0 0 1px var(--pk-blue) !important; background: #eef6ff !important; color: var(--pk-blue-deep) !important; }
+.pk-auth button[aria-pressed] { border-radius: 14px; }
+
+/* ── Dark ── */
+.dark .poket-auth.pk-auth {
+  --pk-ink: #eaf2fc; --pk-dim: #9fb0c6; --pk-faint: #6f8098; --pk-panel: #10161f; --pk-field: #0b1018;
+  --pk-line: rgba(160, 200, 255, 0.1); background: #070b12;
+}
+.dark .pk-sky {
+  background:
+    radial-gradient(40% 40% at 18% 12%, #0f3463 0%, transparent 70%),
+    radial-gradient(40% 46% at 8% 88%, #0b2a52 0%, transparent 70%),
+    radial-gradient(44% 40% at 90% 92%, #0d2240 0%, transparent 70%),
+    #070b12;
+}
+.dark .pk-frame { background: rgba(14, 20, 30, 0.7); border-color: rgba(160, 200, 255, 0.08); box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.8); }
+.dark .pk-art__wash {
+  background:
+    radial-gradient(55% 45% at 72% 6%, #1f6fd0 0%, transparent 62%),
+    radial-gradient(50% 42% at 14% 34%, #0e4a9a 0%, transparent 64%),
+    radial-gradient(46% 40% at 88% 46%, #2a6fb8 0%, transparent 66%),
+    radial-gradient(60% 40% at 12% 78%, #123d73 0%, transparent 68%),
+    linear-gradient(180deg, #0c2546 0%, #0a1a31 62%, #08131f 100%);
+}
+.dark .pk-art__copy h1, .dark .pk-art__brand { color: #eaf2fc; }
+.dark .pk-art__copy p { color: #a9bad0; }
+.dark .pk-panel, .dark .pk-proof { border-color: rgba(160, 200, 255, 0.06); }
+.dark .pk-panel { background: radial-gradient(70% 50% at 0% 0%, rgba(30, 100, 190, 0.18), transparent 70%), var(--pk-panel); }
+.dark .pk-logo__tile, .dark .pk-quick { background: #141c28; }
+.dark .pk-auth button[aria-pressed="true"] { background: rgba(23, 139, 238, 0.12) !important; color: #8bc9f5 !important; }
+
+/* ── Small screens: the form card only ── */
 @media (max-width: 1000px) {
-  .poket-auth.pk-auth { grid-template-columns: 1fr; }
-  .pk-auth .poket-auth__form { padding: 64px 20px 0; }
+  .poket-auth.pk-auth { padding: 12px; }
+  .pk-frame { grid-template-columns: 1fr; min-height: calc(100dvh - 24px); padding: 8px; border-radius: 26px; }
+  .pk-art { display: none; }
+  .pk-panel { padding: 64px 20px 32px; border-radius: 20px; }
+  .pk-proof { border-radius: 20px; padding: 16px; }
+  .pk-proof__sub { white-space: normal; }
 }
-@media (max-height: 720px) and (min-width: 1001px) {
-  .pk-auth__mid { gap: 32px; }
-  .pk-pass { width: min(100%, 300px); }
+@media (max-height: 760px) and (min-width: 1001px) {
+  .pk-art__stage { height: 220px; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .pk-art__wash, .pk-orb { animation: none !important; }
+}
+.pk-quick > svg { width: 18px; height: 18px; flex: none; }
+@media (max-width: 520px) {
+  .pk-proof { align-items: flex-start; gap: 12px; }
+  .pk-proof__marks span { width: 30px; height: 30px; margin-inline-start: -8px; font-size: 11px; }
+  .pk-proof__title { font-size: 15px; }
+}
+
+/* ── Lit icons ── */
+/* Logo: the Poket mark in white on a glossy blue tile. */
+.pk-logo__tile { color: #fff; background: linear-gradient(160deg, #3fa0f6 0%, #0a62b0 100%); box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 -3px 8px rgba(4,40,90,.25) inset, 0 12px 24px -10px rgba(10,98,176,.7); }
+
+/* Field icons sit in a small lit tile. */
+.pk-control::before {
+  content: ""; position: absolute; left: 8px; top: 50%; width: 32px; height: 32px; transform: translateY(-50%); border-radius: 10px; pointer-events: none;
+  background: linear-gradient(180deg, #f2f8ff 0%, #ddecff 100%);
+  box-shadow: inset 0 0 0 1px rgba(23, 139, 238, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.pk-control > svg { z-index: 1; left: 16px; width: 16px; height: 16px; color: #0a62b0; }
+.pk-control input { padding-left: 50px !important; }
+.pk-control:focus-within::before { background: linear-gradient(160deg, #3fa0f6, #0a62b0); box-shadow: 0 6px 12px -6px rgba(10, 98, 176, 0.7); }
+.pk-control:focus-within > svg { color: #fff; }
+.dark .pk-control::before { background: linear-gradient(180deg, rgba(23,139,238,.22), rgba(23,139,238,.12)); box-shadow: inset 0 0 0 1px rgba(139,201,245,.18); }
+.dark .pk-control > svg { color: #8bc9f5; }
+
+/* Main buttons carry a forward arrow. */
+.pk-auth button[type="submit"] { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.pk-auth button[type="submit"]::after {
+  content: ""; width: 16px; height: 16px; flex: none; background: currentColor; transition: transform .15s;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.pk-auth button[type="submit"]:hover::after { transform: translateX(2px); }
+[dir="rtl"] .pk-auth button[type="submit"]::after { transform: scaleX(-1); }
+
+/* Sign-up role cards: each icon is a glossy tile; the picked one lights up blue. */
+.pk-auth button[aria-pressed]:not(.pk-control button) > svg {
+  box-sizing: border-box; width: 40px !important; height: 40px !important; padding: 10px; border-radius: 12px;
+  color: #0a62b0; background: linear-gradient(180deg, #f2f8ff, #ddecff);
+  box-shadow: inset 0 0 0 1px rgba(23, 139, 238, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.pk-auth button[aria-pressed="true"]:not(.pk-control button) > svg { color: #fff; background: linear-gradient(160deg, #3fa0f6, #0a62b0); box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 8px 16px -8px rgba(10, 98, 176, 0.75); }
+.pk-auth button[aria-pressed]:not(.pk-control button):has(> svg) { padding-block: 14px; }
+.dark .pk-auth .pk-logo__tile, .dark.pk-auth .pk-logo__tile { color: #fff; background: linear-gradient(160deg, #3fa0f6 0%, #0a62b0 100%); box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 12px 24px -10px rgba(23,139,238,.6); }

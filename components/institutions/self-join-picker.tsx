@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CountrySelect } from '@/components/country-select';
 import { statesForCountry } from '@/lib/institution-states';
 import type { PublicInstitution } from '@/lib/institutions/public-directory';
@@ -43,7 +43,7 @@ export function SelfJoinPicker({
   onChildEmails: (value: string) => void;
   onSchoolName?: (value: string) => void;
 }) {
-  const pathLabelId = useId();
+  const pathLabelId = 'join-path-label';
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => { setHydrated(true); }, []);
   const inverse = tone === 'inverse';

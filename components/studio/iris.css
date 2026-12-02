@@ -28,30 +28,33 @@
 
 /* Hero copy */
 .iris-hello { color: var(--iris-dim); font-size: 14px; line-height: 1.4; }
-.iris-title { margin-top: 4px; color: var(--iris-ink); font-size: clamp(22px, 3.2vw, 28px); line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; }
+.iris-title { margin-top: 4px; color: var(--iris-ink); font-size: clamp(28px, 3.6vw, 40px); line-height: 1.1; font-weight: 600; letter-spacing: -0.035em; }
 .iris-sub { margin-top: 8px; color: var(--iris-dim); font-size: 14px; }
 
-/* Composer: a hairline field */
+/* Composer: a white field inside a soft blue ring */
 .iris .iris-composer {
-  border: 1px solid var(--studio-border) !important; border-radius: 14px !important;
-  background: var(--iris-surface) !important;
-  box-shadow: 0 1px 2px rgba(21, 23, 27, .04) !important;
+  border: 1.5px solid transparent !important; border-radius: 22px !important;
+  background: linear-gradient(var(--iris-surface), var(--iris-surface)) padding-box,
+    linear-gradient(120deg, rgba(23, 139, 238, 0.55), rgba(139, 201, 245, 0.45) 40%, var(--studio-panel-line) 70%) border-box !important;
+  box-shadow: 0 24px 48px -28px rgba(10, 98, 176, 0.55) !important;
 }
-.iris .iris-composer:focus-within { border-color: var(--iris-dim) !important; }
-.iris .iris-composer textarea { min-height: 52px; }
-.iris .iris-composer button[aria-label="Send"] { color: var(--studio-surface); background: var(--iris-ink) !important; box-shadow: none; }
+.iris .iris-composer textarea { min-height: 56px; }
+.iris .iris-composer button[aria-label="Send"] { color: #fff; border-radius: 999px; background: linear-gradient(180deg, #2b97f5 0%, #0a62b0 100%) !important; box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 8px 16px -8px rgba(10, 98, 176, 0.8); }
 
 /* Quick actions */
 .iris-cards { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; }
 @media (min-width: 900px) { .iris-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .iris-card {
   display: flex; flex-direction: column; gap: 12px; padding: 14px; text-align: left; border-radius: 12px;
-  background: var(--iris-surface); border: 1px solid var(--iris-line); color: var(--iris-ink);
-  transition: border-color .15s cubic-bezier(.2, 0, 0, 1), background-color .15s;
+  background: var(--iris-surface); border: 1px solid var(--iris-line); color: var(--iris-ink); border-radius: 18px;
+  transition: transform .2s cubic-bezier(.2, 0, 0, 1), box-shadow .2s, border-color .2s;
 }
-.iris-card:hover { border-color: var(--studio-border); }
+.iris-card:hover { border-color: var(--studio-border); transform: translateY(-2px); box-shadow: 0 18px 36px -22px rgba(11, 37, 69, 0.4); }
 .iris-card:focus-visible { outline: 2px solid var(--iris-a); outline-offset: 2px; }
-.iris-card__icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: var(--iris-dim); border: 1px solid var(--iris-line); }
+.iris-card__icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; color: #fff; background: linear-gradient(160deg, #3fa0f6, #0a62b0); box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 8px 16px -10px rgba(6,48,106,.7); }
+.iris-card__icon--1 { background: linear-gradient(160deg, #22324a, #0b1b33); }
+.iris-card__icon--2 { background: linear-gradient(160deg, #5cc8e8, #1677a6); }
+.iris-card__icon--3 { background: linear-gradient(160deg, #8bc9f5, #3f7fd0); }
 .iris-card__title { font-size: 13px; font-weight: 500; line-height: 1.25; }
 .iris-card__hint { margin-top: 3px; font-size: 12px; color: var(--iris-dim); line-height: 1.3; }
 

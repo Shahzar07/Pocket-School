@@ -19,6 +19,7 @@ import { ShellEssentials, ShellSidebar, SHELL_ACTIVE, SHELL_LINK, StudioDot, Too
 import { plannerHref } from '@/lib/studio/tool-inventory';
 import { studioCssVars } from '@/lib/studio/shell-theme';
 import { DeskFrame } from '@/components/studio/desk-frame';
+import '@/components/studio/studio-premium.css';
 import { ToolLoading } from '@/components/studio/boot';
 import {
   Sparkles, ArrowUp, ArrowLeft, Library, MessageSquare, Home,
@@ -711,24 +712,21 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
     return (
       <div className={`iris flex ${frame} items-center justify-center px-5 ${C.bg} ${C.text}`} style={shellVars} data-studio-layout={light ? 'light' : 'dark'} data-studio-theme={light ? 'light' : 'dark'}>
         <div className="w-full max-w-sm text-center">
-          <div className={`mx-auto mb-5 grid h-10 w-10 place-items-center rounded-[10px] border ${C.borderSoft} ${C.surface}`} aria-hidden>
-            <Asterisk className="h-5 w-5" strokeWidth={1.75} />
-          </div>
-          <h1 className="text-[24px] font-medium leading-tight tracking-[-0.02em]">Sign in to use ET AI</h1>
+          <div className="mx-auto mb-6 w-fit" style={{ ['--orb-size' as string]: '64px' }}><div className="studio-orb" aria-hidden /></div>
+          <h1 className="text-[30px] font-semibold leading-tight tracking-[-0.03em]">Sign in to use ET AI</h1>
           <p className={`${C.dim} mt-2 text-[14px] leading-relaxed`}>
             Turn any topic into a lesson, quiz, flashcards, a mind map, narrated video or audio. Everything you make is saved to your library.
           </p>
           <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
             <Link
               href="/signup"
-              className="flex h-10 items-center justify-center rounded-lg px-5 text-[14px] font-medium transition-opacity hover:opacity-90"
-              style={{ background: 'var(--studio-text)', color: 'var(--studio-surface)' }}
+              className="studio-cta !h-11 !w-auto px-6 !text-[14px]"
             >
               Create a free account
             </Link>
             <Link
               href="/login"
-              className={`flex h-10 items-center justify-center rounded-lg border px-5 text-[14px] font-medium ${C.border} ${C.surfaceHover} transition-colors`}
+              className={`flex h-11 items-center justify-center rounded-full border px-6 text-[14px] font-medium ${C.border} ${C.surface} ${C.surfaceHover} transition-colors`}
             >
               Sign in
             </Link>
@@ -811,7 +809,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
       {sidebarOpen && <button type="button" className="fixed inset-0 bg-black/50 z-30 lg:hidden" aria-label="Close menu" onClick={() => setSidebarOpen(false)} />}
 
       {/* ── Main ── */}
-      <main className="iris-stage flex min-h-0 min-w-0 flex-1 flex-col">
+      <main className="iris-stage flex min-h-0 min-w-0 flex-1 flex-col" data-studio-main="1">
                 {view !== 'chat' ? (
           <div className={`flex shrink-0 items-center justify-end overflow-hidden border-b px-2 py-1 ${C.borderSoft}`}>
             <ShellEssentials />
@@ -888,9 +886,7 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
               <div className={empty ? 'iris-col pb-5 pt-2' : 'max-w-3xl mx-auto px-4 pb-2 pt-3 sm:px-6'}>
                 {empty ? (
                   <div className="relative text-center" data-testid="studio-greeting">
-                    <div className="iris-mark" aria-hidden>
-                      <Asterisk className="h-5 w-5" strokeWidth={1.75} />
-                    </div>
+                    <div className="mx-auto mb-5 w-fit" style={{ ['--orb-size' as string]: '60px' }}><div className="studio-orb" aria-hidden /></div>
                     <p className="iris-hello iris-in">
                       {greeting()}{firstName ? `, ${firstName}` : ''}
                     </p>

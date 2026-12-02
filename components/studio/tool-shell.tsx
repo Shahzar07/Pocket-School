@@ -27,10 +27,11 @@ import {
   type SidebarTool,
   type ToolIconName,
 } from '@/lib/studio/tool-inventory';
+import './studio-premium.css';
 
 
-export const SHELL_LINK = 'flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13px] text-[var(--studio-dim)] transition-colors hover:bg-[var(--studio-surface-hover)] hover:text-[var(--studio-text)]';
-export const SHELL_ACTIVE = 'flex h-8 w-full items-center gap-2.5 rounded-lg bg-[var(--studio-surface)] px-2.5 text-[13px] font-medium text-[var(--studio-text)] shadow-[0_0_0_1px_var(--studio-border-soft)]';
+export const SHELL_LINK = 'flex h-9 w-full items-center gap-2.5 rounded-xl px-2.5 text-[13px] text-[var(--studio-dim)] transition-colors hover:bg-[var(--studio-surface-hover)] hover:text-[var(--studio-text)]';
+export const SHELL_ACTIVE = 'flex h-9 w-full items-center gap-2.5 rounded-xl bg-[var(--studio-surface)] px-2.5 text-[13px] font-medium text-[var(--studio-text)] shadow-[0_0_0_1px_var(--studio-border-soft)]';
 
 const TOOL_GLYPH: Record<ToolIconName, typeof Home> = {
   sparkles: Sparkles,
@@ -224,15 +225,15 @@ export function ShellSidebar({
       data-studio-sidebar="1"
       className={`${open ? 'flex' : 'hidden'} absolute inset-y-0 start-0 z-40 h-full min-h-0 w-[min(264px,86vw)] shrink-0 flex-col overflow-hidden border-e border-[var(--studio-border-soft)] bg-[var(--studio-sidebar)] shadow-xl lg:static lg:flex lg:shadow-none`}
     >
-      <div className="flex h-14 shrink-0 items-center px-4">
+      <div className="flex h-16 shrink-0 items-center px-4">
         <Link href={place === 'dashboard' ? '/dashboard/studio/tools' : '/'} className="flex items-center gap-2 rounded-md" onClick={onClose}>
-          <PoketMark className="h-6 w-6 text-[var(--studio-text)]" />
-          <span className="text-[14px] font-semibold text-[var(--studio-text)]">AI Studio</span>
+          <span className="studio-brand-tile"><PoketMark className="h-4 w-4" /></span>
+          <span className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--studio-text)]">AI Studio</span>
         </Link>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-2">
         <nav className="space-y-0.5" aria-label="AI Studio">
-          <button type="button" onClick={onNew} className="mb-2 flex h-8 w-full items-center gap-2.5 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2.5 text-[13px] font-medium text-[var(--studio-text)] transition-colors hover:bg-[var(--studio-surface-hover)]">
+          <button type="button" onClick={onNew} className="studio-cta mb-3">
             <Plus className="h-4 w-4 shrink-0" aria-hidden /> {newLabel}
           </button>
           {place === 'dashboard' ? (
@@ -242,16 +243,16 @@ export function ShellSidebar({
           ) : null}
           {beforeTools ?? <StudioShortcuts onClose={onClose} />}
           <div data-studio-primary="1" className="space-y-0.5">{primary.map(tool => renderTool(tool))}</div>
-          <p className="px-2.5 pb-1 pt-5 text-[12px] font-medium text-[var(--studio-faint)]">Recents</p>
+          <p className="studio-section">Recents</p>
           <div className="space-y-0.5">{recents}</div>
-          <p className="px-2.5 pb-1 pt-5 text-[12px] font-medium text-[var(--studio-faint)]">Tools</p>
+          <p className="studio-section">Tools</p>
           <div data-studio-tools="list" className="space-y-0.5">
             {roots.map(tool => renderTool(tool))}
             {afterTools}
           </div>
         </nav>
       </div>
-      <div className="shrink-0 space-y-0.5 border-t border-[var(--studio-border-soft)] p-2">
+      <div className="shrink-0 space-y-0.5 border-t border-[var(--studio-border-soft)] p-3">
         <Link href={place === 'dashboard' ? home : '/'} className={SHELL_LINK} data-studio-back="1">
           <ArrowLeft className="h-4 w-4 shrink-0 rtl:-scale-x-100" aria-hidden /> {place === 'dashboard' ? 'Back to dashboard' : 'Back to Poket School'}
         </Link>
@@ -345,8 +346,8 @@ function ShellFrame({
         modeControl={modeControl}
       />
       {open ? <button type="button" className="fixed inset-0 z-30 bg-black/50 lg:hidden" aria-label="Close menu" onClick={() => setOpen(false)} /> : null}
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <div className="flex h-12 shrink-0 items-center gap-2 border-b border-[var(--studio-border-soft)] px-2 sm:px-3">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col" data-studio-main="1">
+        <div className="flex h-12 shrink-0 items-center gap-2 border-b border-[var(--studio-border-soft)] px-2 sm:px-3" data-studio-topbar="1">
           <button type="button" className="grid h-8 w-8 place-items-center rounded-lg text-[var(--studio-dim)] hover:bg-[var(--studio-surface-hover)] lg:hidden" aria-label="Open ET AI menu" aria-expanded={open} onClick={() => setOpen(true)}>
             <Menu className="h-4 w-4" />
           </button>
