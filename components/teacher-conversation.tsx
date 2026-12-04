@@ -508,13 +508,13 @@ export function TeacherConversation({
   if (!teacher) return null;
   if (requireAuth && (loading || !user)) {
     return (
-      <div className="h-full min-h-[240px] grid place-items-center bg-card text-white">
+      <div className="h-full min-h-[240px] grid place-items-center bg-card text-foreground">
         <Loader2 className="w-6 h-6 animate-spin" />
       </div>
     );
   }
 
-  const accent = '#3FE0D0';
+  const accent = '#0a64b0';
   const lightChat = variant !== 'dock' && resolvedTheme === 'light';
   const frame = 'relative h-full min-h-0';
   const quickIcons = {
@@ -525,18 +525,18 @@ export function TeacherConversation({
   };
 
   return (
-    <div className={`${frame} overflow-hidden flex flex-col ${lightChat ? 'bg-muted text-foreground' : 'bg-card text-white'}`} data-teacher-theme={lightChat ? 'light' : 'dark'} dir={textDirection(lang)}>
+    <div className={`${frame} overflow-hidden flex flex-col bg-card text-foreground`} data-teacher-theme={lightChat ? 'light' : 'dark'} dir={textDirection(lang)}>
       <AnimatePresence>
         {livePrompt && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-50 bg-black/70 grid place-items-center p-4" onClick={() => setLivePrompt(false)}>
-            <div onClick={event => event.stopPropagation()} className="bg-[#15161c] border border-white/10 rounded-3xl p-7 max-w-sm w-full text-center">
+            <div onClick={event => event.stopPropagation()} className="bg-popover border border-border rounded-3xl p-7 max-w-sm w-full text-center">
               <Phone className="w-6 h-6 mx-auto mb-3" />
               <h3 className="font-semibold text-lg">{liveAddon?.name ?? 'ET AI Live'}</h3>
-              <p className="text-white/60 text-sm mt-2">{liveAddon?.blurb ?? 'Live voice and video with your teacher are part of ET AI Live.'}</p>
-              <p className="text-2xl font-semibold mt-4">{liveQuote ? formatMoney(liveQuote.amount, liveQuote.currency) : ''}<span className="text-sm font-medium text-white/50">/month</span></p>
-              <p className="text-white/40 text-[11px] mt-1">Text, voice notes, and photos stay available. Live voice and video need ET AI Live.</p>
-              <Link href="/pricing#addons" className="mt-5 block w-full h-11 rounded-full font-semibold text-black grid place-items-center" style={{ background: accent }}>See ET AI Live</Link>
-              <button type="button" onClick={() => setLivePrompt(false)} className="mt-3 text-white/50 text-xs font-semibold">Keep chatting</button>
+              <p className="text-muted-foreground text-sm mt-2">{liveAddon?.blurb ?? 'Live voice and video with your teacher are part of ET AI Live.'}</p>
+              <p className="text-2xl font-semibold mt-4">{liveQuote ? formatMoney(liveQuote.amount, liveQuote.currency) : ''}<span className="text-sm font-medium text-muted-foreground">/month</span></p>
+              <p className="text-muted-foreground text-[11px] mt-1">Text, voice notes, and photos stay available. Live voice and video need ET AI Live.</p>
+              <Link href="/pricing#addons" className="mt-5 block w-full h-11 rounded-full font-semibold text-white grid place-items-center" style={{ background: accent }}>See ET AI Live</Link>
+              <button type="button" onClick={() => setLivePrompt(false)} className="mt-3 text-muted-foreground text-xs font-semibold">Keep chatting</button>
             </div>
           </motion.div>
         )}
@@ -547,9 +547,9 @@ export function TeacherConversation({
         )}
       </AnimatePresence>
 
-      <header className="min-h-12 px-2 py-1 flex flex-wrap items-center justify-between gap-1 border-b border-white/10 shrink-0 bg-card">
+      <header className="min-h-12 px-2 py-1 flex flex-wrap items-center justify-between gap-1 border-b border-border shrink-0 bg-card">
         {variant === 'dock' ? <span className="text-sm font-semibold">{teacher.name}</span> : (
-          <Link href={backHref} className="min-h-11 px-2 inline-flex items-center gap-2 text-sm font-semibold text-white/60 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white rounded-full">
+          <Link href={backHref} className="min-h-11 px-2 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring rounded-full">
             <Image src={teacher.avatarUrl} alt={portraitAlt(teacher.name)} width={32} height={32} className="h-8 w-8 rounded-full object-cover" />
             <ArrowLeft className="w-4 h-4" /><span className="hidden sm:inline">AI Teachers</span>
           </Link>
@@ -557,30 +557,30 @@ export function TeacherConversation({
         <span className="text-[12px] font-medium truncate max-w-[40vw]">Live · {teacher.name}</span>
         <div className="flex items-center gap-1 flex-wrap justify-end">
           <div className="relative">
-            <button type="button" onClick={() => setLangOpen(open => !open)} className="text-white/70 min-w-11 min-h-11 grid place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="Content language" aria-expanded={langOpen} aria-haspopup="listbox"><Globe className="w-4 h-4" /></button>
+            <button type="button" onClick={() => setLangOpen(open => !open)} className="text-foreground/80 min-w-11 min-h-11 grid place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" aria-label="Content language" aria-expanded={langOpen} aria-haspopup="listbox"><Globe className="w-4 h-4" /></button>
             {langOpen && (
-              <div role="listbox" aria-label="Languages" className="absolute top-full right-0 mt-1 w-52 max-h-64 overflow-y-auto rounded-xl bg-[#15161c] border border-white/10 py-1 z-40">
+              <div role="listbox" aria-label="Languages" className="absolute top-full right-0 mt-1 w-52 max-h-64 overflow-y-auto rounded-xl bg-popover border border-border py-1 z-40">
                 {LANGUAGES.map(language => (
                   <button key={language.code} type="button" role="option" aria-selected={language.code === lang} onClick={() => { applyAppLanguage(language.code, { explicit: true }); setLang(language.code); setLangOpen(false); }}
-                    className={`w-full text-start min-h-11 px-3 text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${language.code === lang ? 'bg-white/10' : 'text-white/70'}`}>
+                    className={`w-full text-start min-h-11 px-3 text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring ${language.code === lang ? 'bg-muted' : 'text-foreground/80'}`}>
                     {language.flag} {language.label}
                   </button>
                 ))}
               </div>
             )}
           </div>
-          <button type="button" onClick={() => openLive(false)} className="min-h-11 min-w-11 text-xs font-semibold px-2 rounded-full text-black inline-flex items-center justify-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" style={{ background: accent }} aria-label="Live voice">
+          <button type="button" onClick={() => openLive(false)} className="min-h-11 min-w-11 text-xs font-semibold px-2 rounded-full text-white inline-flex items-center justify-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" style={{ background: accent }} aria-label="Live voice">
             <Phone className="w-4 h-4" />{!liveUnlocked && <Lock className="w-3 h-3" aria-hidden />}
           </button>
-          <button type="button" onClick={() => openLive(true)} className="min-h-11 min-w-11 text-xs font-semibold px-2 rounded-full border border-white/15 inline-flex items-center justify-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="Video session">
+          <button type="button" onClick={() => openLive(true)} className="min-h-11 min-w-11 text-xs font-semibold px-2 rounded-full border border-border inline-flex items-center justify-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" aria-label="Video session">
             <Video className="w-4 h-4" />{!liveUnlocked && <Lock className="w-3 h-3" aria-hidden />}
           </button>
-          <button type="button" onClick={newSession} className="min-w-11 min-h-11 grid place-items-center text-white/70 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="New session"><RotateCcw className="w-4 h-4" /></button>
-          <button type="button" onClick={() => { setAutoPlay(value => { const next = !value; localStorage.setItem('poket-teacher-autoplay', next ? '1' : '0'); if (!next) speakerRef.current?.stop(); return next; }); }} className="min-w-11 min-h-11 grid place-items-center text-white/70 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-pressed={autoPlay} aria-label={autoPlay ? 'Auto-play voice replies on' : 'Auto-play voice replies off'}>
+          <button type="button" onClick={newSession} className="min-w-11 min-h-11 grid place-items-center text-foreground/80 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" aria-label="New session"><RotateCcw className="w-4 h-4" /></button>
+          <button type="button" onClick={() => { setAutoPlay(value => { const next = !value; localStorage.setItem('poket-teacher-autoplay', next ? '1' : '0'); if (!next) speakerRef.current?.stop(); return next; }); }} className="min-w-11 min-h-11 grid place-items-center text-foreground/80 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" aria-pressed={autoPlay} aria-label={autoPlay ? 'Auto-play voice replies on' : 'Auto-play voice replies off'}>
             {autoPlay && replyMode === 'voice' ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
           </button>
-          {variant === 'session' && <Link href={backHref} className="min-w-11 min-h-11 grid place-items-center text-white/50 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="End session"><X className="w-4 h-4" /></Link>}
-          {variant === 'dock' && onClose && <button type="button" onClick={onClose} className="min-w-11 min-h-11 grid place-items-center text-white/50 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="Close chat"><X className="w-4 h-4" /></button>}
+          {variant === 'session' && <Link href={backHref} className="min-w-11 min-h-11 grid place-items-center text-muted-foreground rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" aria-label="End session"><X className="w-4 h-4" /></Link>}
+          {variant === 'dock' && onClose && <button type="button" onClick={onClose} className="min-w-11 min-h-11 grid place-items-center text-muted-foreground rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" aria-label="Close chat"><X className="w-4 h-4" /></button>}
         </div>
       </header>
 
@@ -592,19 +592,19 @@ export function TeacherConversation({
 
       <main className="flex-1 min-h-0 flex flex-col lg:flex-row">
         {variant !== 'dock' && (
-          <div className="relative shrink-0 lg:w-[34%] h-[22dvh] lg:h-auto grid place-items-center border-b lg:border-b-0 lg:border-r border-white/10">
+          <div className="relative shrink-0 lg:w-[34%] h-[22dvh] lg:h-auto grid place-items-center border-b lg:border-b-0 lg:border-r border-border">
             <div className="text-center">
               <motion.div animate={speaking ? { scale: [1, 1.05, 1] } : { scale: 1 }} transition={{ repeat: speaking ? Infinity : 0, duration: 0.7 }}
-                className="mx-auto w-20 h-20 lg:w-36 lg:h-36" style={{ boxShadow: `0 0 50px -12px ${accent}`, borderRadius: '9999px' }}>
+                className="mx-auto w-20 h-20 lg:w-36 lg:h-36">
                 <Image src={teacher.avatarUrl} alt={portraitAlt(teacher.name)} width={144} height={144} className="h-full w-full rounded-full object-cover" />
               </motion.div>
               <h2 className="mt-2 font-heading text-lg">{teacher.name}</h2>
-              <p className="text-xs text-white/50">{speaking ? 'Speaking' : thinking ? 'Thinking' : teacher.title}</p>
+              <p className="text-xs text-muted-foreground">{speaking ? 'Speaking' : thinking ? 'Thinking' : teacher.title}</p>
             </div>
           </div>
         )}
         <div className="flex-1 flex flex-col min-h-0">
-          <div role="tablist" aria-label="Conversation" className="flex border-b border-white/10 text-xs font-semibold shrink-0 overflow-x-auto">
+          <div role="tablist" aria-label="Conversation" className="flex border-b border-border text-xs font-semibold shrink-0 overflow-x-auto">
             {([
               ['chat', 'Chat', <MessageSquare key="c" className="w-3.5 h-3.5" />],
               ['board', 'Workboard', <ClipboardList key="b" className="w-3.5 h-3.5" />],
@@ -612,10 +612,10 @@ export function TeacherConversation({
               ['transcript', 'Transcript', <BookOpen key="t" className="w-3.5 h-3.5" />],
             ] as const).map(([id, label, icon]) => (
               <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => { setTab(id); if (id === 'board') { boardBadge.current = 0; setUnseenBoard(0); } }}
-                className={`min-h-11 px-3 py-2 inline-flex items-center gap-1 border-b-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${tab === id ? 'text-white' : 'text-white/40 border-transparent'}`}
+                className={`min-h-11 px-3 py-2 inline-flex items-center gap-1 border-b-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring ${tab === id ? 'text-foreground' : 'text-muted-foreground border-transparent'}`}
                 style={tab === id ? { borderColor: accent } : undefined}>
                 {icon} {label}
-                {id === 'board' && unseenBoard > 0 ? <span className="text-[9px] text-black px-1 rounded-full" style={{ background: accent }}>{unseenBoard}</span> : null}
+                {id === 'board' && unseenBoard > 0 ? <span className="text-[9px] text-white px-1 rounded-full" style={{ background: accent }}>{unseenBoard}</span> : null}
               </button>
             ))}
             {score.total > 0 && <span className="ml-auto self-center pr-3 text-success">{score.right}/{score.total}</span>}
@@ -626,8 +626,8 @@ export function TeacherConversation({
                 {message.role === 'model'
                   ? <TeacherBubble teacher={teacher} text={message.text} lang={lang} accent={accent} onPlay={() => playReply(message.text)} />
                   : (
-                    <div className="max-w-[85%] rounded-2xl bg-white/10 px-3 py-2 text-sm">
-                      {message.voice && <p className="text-[12px] text-white/50 mb-1">Voice note</p>}
+                    <div className="max-w-[85%] rounded-2xl bg-muted px-3 py-2 text-sm">
+                      {message.voice && <p className="text-[12px] text-muted-foreground mb-1">Voice note</p>}
                       {message.image && <img src={message.image} alt="Uploaded" className="max-h-40 rounded-lg mb-2" />}
                       <p className="whitespace-pre-wrap">{message.text}</p>
                     </div>
@@ -635,46 +635,46 @@ export function TeacherConversation({
               </div>
             ))}
             {tab === 'chat' && streamingText !== null && (
-              <div className="max-w-[85%] rounded-2xl border border-white/10 px-3 py-2 text-sm">
+              <div className="max-w-[85%] rounded-2xl border border-border px-3 py-2 text-sm">
                 {streamingText ? <MathMarkdown>{streamingText}</MathMarkdown> : <Loader2 className="w-4 h-4 animate-spin" />}
               </div>
             )}
-            {tab === 'board' && (board.length === 0 ? <p className="text-sm text-white/50 text-center py-8">Ask {teacher.name} for a quiz or a practice problem.</p> : board.map(item => (
-              <div key={item.id} className="rounded-2xl border border-white/10">
+            {tab === 'board' && (board.length === 0 ? <p className="text-sm text-muted-foreground text-center py-8">Ask {teacher.name} for a quiz or a practice problem.</p> : board.map(item => (
+              <div key={item.id} className="rounded-2xl border border-border">
                 {item.kind === 'quiz' ? <QuizCard item={item} accent={accent} onAnswer={answerQuiz} /> : <ProblemCard item={item} accent={accent} onCheck={checkProblem} />}
               </div>
             )))}
             {tab === 'notes' && (
-              <textarea value={notes} onChange={event => setNotes(event.target.value)} aria-label="Notes" placeholder="Notes stay on this device." className="w-full min-h-[220px] rounded-2xl bg-white/5 border border-white/10 p-3 text-sm outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" />
+              <textarea value={notes} onChange={event => setNotes(event.target.value)} aria-label="Notes" placeholder="Notes stay on this device." className="w-full min-h-[220px] rounded-2xl bg-muted border border-border p-3 text-sm outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" />
             )}
             {tab === 'transcript' && (
               <div>
                 <button type="button" onClick={downloadTranscript} className="text-xs font-semibold mb-3 underline">Download transcript</button>
-                <pre className="whitespace-pre-wrap text-sm text-white/80 font-sans">{transcriptText(teacher.name, messages) || 'The transcript appears as you talk.'}</pre>
+                <pre className="whitespace-pre-wrap text-sm text-foreground/80 font-sans">{transcriptText(teacher.name, messages) || 'The transcript appears as you talk.'}</pre>
               </div>
             )}
             <div ref={endRef} />
           </div>
-          <div className="border-t border-white/10 p-2 shrink-0">
+          <div className="border-t border-border p-2 shrink-0">
             {noteStatus && <p role="status" className="text-xs text-[var(--ps-cyan-text)] px-2 pb-1">{noteStatus}</p>}
             <div className="flex gap-1 overflow-x-auto pb-2">
               {TEACHER_QUICK_PROMPTS.map(action => (
-                <button key={action.id} type="button" disabled={thinking} onClick={() => send(action.prompt)} className="shrink-0 text-[11px] border border-white/10 rounded-full px-3 py-1 inline-flex items-center gap-1">
+                <button key={action.id} type="button" disabled={thinking} onClick={() => send(action.prompt)} className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 text-[12px] text-foreground transition-colors hover:bg-muted disabled:opacity-50">
                   {quickIcons[action.id]} {action.label}
                 </button>
               ))}
             </div>
             {pendingImage && <img src={pendingImage} alt="Ready to send" className="h-16 rounded-lg mb-2" data-photo-pending="1" />}
             <div className="mb-2 flex flex-wrap items-center gap-1">
-              <button type="button" onClick={() => fileRef.current?.click()} className="rounded-full border border-current/20 px-2.5 py-1.5 text-xs font-semibold" aria-label="Upload photo">Upload photo</button>
-              <button type="button" data-attach="1" onClick={() => fileRef.current?.click()} className="rounded-full border border-current/20 px-2.5 py-1.5 text-xs font-semibold" aria-label="Attach">Attach</button>
-              <button type="button" data-camera="1" onClick={() => cameraRef.current?.click()} className="rounded-full border border-current/20 px-2.5 py-1.5 text-xs font-semibold" aria-label="Camera">Camera</button>
-              <button type="button" data-file="1" onClick={() => fileRef.current?.click()} className="rounded-full border border-current/20 px-2.5 py-1.5 text-xs font-semibold">File</button>
-              <button type="button" onClick={() => setSkillsOpen(open => !open)} className="rounded-full border border-current/20 px-2.5 py-1.5 text-xs font-semibold" aria-expanded={skillsOpen}>Skills</button>
-              <button type="button" aria-label="Read aloud" className="rounded-full border border-current/20 px-2.5 py-1.5 text-xs font-semibold" onClick={() => { const last = [...messages].reverse().find(message => message.role === 'model'); if (last) playReply(last.text); }}>Read aloud</button>
-              <input value={subject} onChange={event => setSubject(event.target.value)} aria-label="Subject" placeholder="Subject" className="w-28 rounded-full border border-current/20 bg-transparent px-2.5 py-1.5 text-xs" />
+              <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex h-8 items-center rounded-lg px-2.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" aria-label="Upload photo">Upload photo</button>
+              <button type="button" data-attach="1" onClick={() => fileRef.current?.click()} className="inline-flex h-8 items-center rounded-lg px-2.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" aria-label="Attach">Attach</button>
+              <button type="button" data-camera="1" onClick={() => cameraRef.current?.click()} className="inline-flex h-8 items-center rounded-lg px-2.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" aria-label="Camera">Camera</button>
+              <button type="button" data-file="1" onClick={() => fileRef.current?.click()} className="inline-flex h-8 items-center rounded-lg px-2.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">File</button>
+              <button type="button" onClick={() => setSkillsOpen(open => !open)} className="inline-flex h-8 items-center rounded-lg px-2.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" aria-expanded={skillsOpen}>Skills</button>
+              <button type="button" aria-label="Read aloud" className="inline-flex h-8 items-center rounded-lg px-2.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" onClick={() => { const last = [...messages].reverse().find(message => message.role === 'model'); if (last) playReply(last.text); }}>Read aloud</button>
+              <input value={subject} onChange={event => setSubject(event.target.value)} aria-label="Subject" placeholder="Subject" className="h-8 w-28 rounded-lg border border-border bg-transparent px-2.5 text-[12px]" />
               <LevelMenu ariaLabel="Level" value={level} valueKind="label" allowEmpty emptyLabel="Level" onChange={setLevel} className="w-44" />
-              <select value={modeChoice} onChange={event => setModeChoice(event.target.value)} aria-label="Mode" className="rounded-full border border-current/20 bg-transparent px-2 py-1.5 text-xs">
+              <select value={modeChoice} onChange={event => setModeChoice(event.target.value)} aria-label="Mode" className="h-8 rounded-lg border border-border bg-transparent px-2 text-[12px]">
                 <option value="">Mode</option>
                 <option value="k12">School</option>
                 <option value="college">College</option>
@@ -685,29 +685,29 @@ export function TeacherConversation({
             {skillsOpen ? (
               <div className="mb-2 flex flex-wrap gap-1">
                 {['Tutor chat', 'Flashcards', 'Quiz', 'Lesson', 'Worksheet'].map(name => (
-                  <button key={name} type="button" onClick={() => { setSkill(name === 'Tutor chat' ? '' : name); setSkillsOpen(false); }} className="rounded-full border border-current/20 px-2.5 py-1 text-[11px] font-semibold">
+                  <button key={name} type="button" onClick={() => { setSkill(name === 'Tutor chat' ? '' : name); setSkillsOpen(false); }} className="inline-flex h-8 items-center rounded-lg border border-border px-3 text-[12px] transition-colors hover:bg-muted">
                     {name}
                   </button>
                 ))}
               </div>
             ) : null}
             <div className="flex items-end gap-2">
-              <button type="button" onClick={() => fileRef.current?.click()} className="w-11 h-11 rounded-full border border-white/15 grid place-items-center shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="Attach a photo"><Camera className="w-4 h-4" /></button>
+              <button type="button" onClick={() => fileRef.current?.click()} className="w-11 h-11 rounded-lg border border-border grid place-items-center shrink-0 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" aria-label="Attach a photo"><Camera className="w-4 h-4" /></button>
               <input ref={fileRef} type="file" accept="image/*" className="hidden" aria-label="Photo upload" data-photo-file="1" onChange={event => { onPhoto(event.target.files?.[0]); event.target.value = ''; }} />
               <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" aria-label="Camera photo" data-camera-file="1" onChange={event => { onPhoto(event.target.files?.[0]); event.target.value = ''; }} />
-              <button type="button" data-mic="1" onClick={() => void startRecording()} aria-pressed={recording} className={`w-11 h-11 rounded-full grid place-items-center shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${recording ? 'bg-primary' : 'border border-white/15'}`} aria-label={recording ? 'Stop and send voice note' : 'Record a voice note'}>
+              <button type="button" data-mic="1" onClick={() => void startRecording()} aria-pressed={recording} className={`w-11 h-11 rounded-lg grid place-items-center shrink-0 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring ${recording ? 'bg-primary text-primary-foreground' : 'border border-border text-muted-foreground hover:bg-muted hover:text-foreground'}`} aria-label={recording ? 'Stop and send voice note' : 'Record a voice note'}>
                 {recording ? <PhoneOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
               </button>
-              <label htmlFor={`teacher-reply-${teacher.id}`} className="text-[11px] text-white/60 self-center shrink-0">
+              <label htmlFor={`teacher-reply-${teacher.id}`} className="text-[11px] text-muted-foreground self-center shrink-0">
                 Reply
-                <select id={`teacher-reply-${teacher.id}`} value={replyMode} onChange={event => { const next = event.target.value === 'voice' ? 'voice' : 'text'; setReplyMode(next); localStorage.setItem('poket-teacher-reply', next); }} className="ml-1 bg-transparent min-h-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+                <select id={`teacher-reply-${teacher.id}`} value={replyMode} onChange={event => { const next = event.target.value === 'voice' ? 'voice' : 'text'; setReplyMode(next); localStorage.setItem('poket-teacher-reply', next); }} className="ml-1 bg-transparent min-h-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
                   <option value="text">Text</option>
                   <option value="voice">Voice</option>
                 </select>
               </label>
               <textarea value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); } }}
-                aria-label={`Message ${teacher.name}`} placeholder={`Message ${teacher.name}`} rows={1} className="flex-1 min-w-0 resize-none max-h-28 rounded-2xl bg-white/5 border border-white/10 px-3 py-2 text-sm outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" />
-              <button type="button" onClick={() => send()} disabled={thinking || (!input.trim() && !pendingImage)} aria-label="Send message" className="w-11 h-11 rounded-full grid place-items-center text-black disabled:opacity-30 shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" style={{ background: accent }}>
+                aria-label={`Message ${teacher.name}`} placeholder={`Message ${teacher.name}`} rows={1} className="flex-1 min-w-0 min-h-11 resize-none max-h-28 rounded-xl bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-ring focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" />
+              <button type="button" onClick={() => send()} disabled={thinking || (!input.trim() && !pendingImage)} aria-label="Send message" className="w-11 h-11 rounded-lg grid place-items-center text-white disabled:opacity-30 shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" style={{ background: accent }}>
                 {thinking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               </button>
             </div>
@@ -738,12 +738,12 @@ function TeacherBubble({
   const shown = wantEnglish && english.status === 'ready' ? english.values.text : text;
   const dir = wantEnglish && english.status === 'ready' ? 'ltr' : textDirection(lang);
   return (
-    <div className="max-w-[85%] rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2 text-sm" dir={dir}>
-      <div className="prose prose-sm prose-invert max-w-none"><MathMarkdown>{shown}</MathMarkdown></div>
-      <div className="mt-2 flex items-center gap-3 text-[11px] text-white/60">
-        <button type="button" onClick={onPlay} className="min-h-11 inline-flex items-center gap-1 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="Play this reply"><Play className="w-3 h-3" style={{ color: accent }} /> Play</button>
+    <div className="max-w-[85%] rounded-2xl border border-border bg-muted/60 px-3 py-2 text-sm" dir={dir}>
+      <div className="prose prose-sm dark:prose-invert max-w-none"><MathMarkdown>{shown}</MathMarkdown></div>
+      <div className="mt-2 flex items-center gap-3 text-[11px] text-muted-foreground">
+        <button type="button" onClick={onPlay} className="min-h-11 inline-flex items-center gap-1 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" aria-label="Play this reply"><Play className="w-3 h-3" style={{ color: accent }} /> Play</button>
         {lang !== 'en' && (
-          <button type="button" aria-pressed={wantEnglish} onClick={() => setWantEnglish(value => !value)} className="min-h-11 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+          <button type="button" aria-pressed={wantEnglish} onClick={() => setWantEnglish(value => !value)} className="min-h-11 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
             {english.status === 'loading' ? 'Translating…' : wantEnglish ? `Show ${teacher.name}` : 'Show English'}
           </button>
         )}

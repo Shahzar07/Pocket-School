@@ -25,16 +25,14 @@ import {
   Brain,
   Mic,
   MessageSquare,
-  Sparkles,
   ArrowRight,
-  Play,
   GraduationCap,
   Clock,
 } from 'lucide-react';
 import { useAuthSTORE } from '@/hooks/use-auth';
 import { subscribeTeacherNotification } from '@/lib/db';
 import { toast } from 'sonner';
-import { accentOnFill, accentOnLight, subjectChipStyle, type AiTeacher, type TeacherIconKey } from '@/lib/ai-teachers';
+import { accentOnLight, type AiTeacher, type TeacherIconKey } from '@/lib/ai-teachers';
 import { TeacherPortrait } from '@/components/teachers/portrait';
 
 const ICONS: Record<TeacherIconKey, typeof Atom> = {
@@ -87,7 +85,8 @@ export function AiTeacherModal({ teacher, open, onOpenChange }: Props) {
       router.push(`/login?next=${encodeURIComponent(sessionPath)}`);
       return;
     }
-    window.open(sessionPath, '_blank', 'noopener,noreferrer');
+    onOpenChange(false);
+    router.push(sessionPath);
   };
 
   const handleNotify = async (e: React.FormEvent) => {
@@ -113,21 +112,15 @@ export function AiTeacherModal({ teacher, open, onOpenChange }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="!max-w-6xl sm:!max-w-6xl w-[calc(100%-1rem)] max-h-[92vh] overflow-hidden p-0 bg-white">
+      <DialogContent className="!max-w-6xl sm:!max-w-6xl w-[calc(100%-1rem)] max-h-[92vh] overflow-hidden p-0 bg-card">
         <DialogTitle className="sr-only">{teacher.name}</DialogTitle>
         <DialogDescription className="sr-only">{teacher.tagline}</DialogDescription>
 
         <div className="grid lg:grid-cols-[1.4fr_1fr] max-h-[92vh] overflow-hidden">
           {/* LEFT — iframe or preview */}
-          <div className="relative bg-slate-950 lg:min-h-[560px] flex items-center justify-center p-4 lg:p-6">
-            <div
-              className="absolute inset-0 opacity-30"
-              style={{
-                background: `radial-gradient(ellipse 70% 60% at 50% 0%, ${teacher.accentColor}40, transparent)`,
-              }}
-            />
+          <div className="relative bg-muted lg:min-h-[560px] flex items-center justify-center p-4 lg:p-6">
 
-            <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-900 ring-1 ring-white/10">
+            <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-card border border-border">
               <AnimatePresence mode="wait">
                   <motion.div
                     key="preview"
@@ -136,22 +129,14 @@ export function AiTeacherModal({ teacher, open, onOpenChange }: Props) {
                     exit={{ opacity: 0 }}
                     className="absolute inset-0 flex flex-col items-center justify-center text-center px-6"
                   >
-                    <div
-                      className="absolute inset-0 opacity-90"
-                      style={{
-                        background: `radial-gradient(circle at 50% 40%, ${teacher.accentColor}55, transparent 70%)`,
-                      }}
-                    />
                     <div className="relative">
-                      <TeacherPortrait teacher={teacher} size={160} className="mx-auto mb-5 h-32 w-32 rounded-3xl object-cover shadow-2xl lg:h-40 lg:w-40" />
+                      <TeacherPortrait teacher={teacher} size={160} className="mx-auto mb-5 h-32 w-32 rounded-2xl object-cover lg:h-40 lg:w-40" />
                       {isLive && (
                         <button
                           onClick={handleStart}
-                          className="group inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-white text-slate-900 text-sm font-semibold shadow-xl hover:bg-slate-100 transition-all"
+                          className="inline-flex h-11 items-center gap-2.5 rounded-lg bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-90"
                         >
-                          <span className="w-7 h-7 rounded-full bg-primary flex items-center justify-center">
-                            <Play className="w-3 h-3 text-primary-foreground fill-current ml-0.5" />
-                          </span>
+                          <Mic className="h-4 w-4" strokeWidth={1.75} aria-hidden />
                           {user ? `Click to talk to ${teacher.name}` : 'Sign in to talk live'}
                         </button>
                       )}
@@ -180,7 +165,7 @@ export function AiTeacherModal({ teacher, open, onOpenChange }: Props) {
                             </form>
                           ) : (
                             <p className="text-white font-semibold text-sm bg-white/20 rounded-lg px-4 py-3 backdrop-blur-sm">
-                              ✓ You&apos;re on the list!
+                              You&apos;re on the list
                             </p>
                           )}
                         </div>
@@ -189,30 +174,21 @@ export function AiTeacherModal({ teacher, open, onOpenChange }: Props) {
                   </motion.div>
               </AnimatePresence>
 
-              {/* Live pulse badge */}
               {isLive && (
-                <div className="absolute top-3 left-3 z-10 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/70 backdrop-blur-sm">
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-secondary opacity-75" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-secondary" />
-                  </span>
-                  <span className="text-[10px] font-semibold tracking-widest text-white">LIVE 24/7</span>
-                </div>
-              )}
-              {!isLive && (
-                <div className="absolute top-3 left-3 z-10 px-3 py-1.5 rounded-full bg-[var(--ps-cyan)] backdrop-blur-sm">
-                  <span className="text-[10px] font-semibold tracking-widest text-[var(--ps-cyan-ink)]">COMING SOON</span>
+                <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 text-[12px] font-medium text-foreground">
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
+                  Available now
                 </div>
               )}
 
               {/* Interaction modes */}
               {isLive && (
                 <div className="absolute bottom-3 right-3 z-10 flex items-center gap-2">
-                  <span className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-sm text-[10px] font-semibold text-white">
-                    <Mic className="w-3 h-3" /> VOICE
+                  <span className="flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-[12px] text-muted-foreground">
+                    <Mic className="w-3 h-3" /> Voice
                   </span>
-                  <span className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-sm text-[10px] font-semibold text-white">
-                    <MessageSquare className="w-3 h-3" /> TEXT
+                  <span className="flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-[12px] text-muted-foreground">
+                    <MessageSquare className="w-3 h-3" /> Text
                   </span>
                 </div>
               )}
@@ -220,27 +196,20 @@ export function AiTeacherModal({ teacher, open, onOpenChange }: Props) {
           </div>
 
           {/* RIGHT — bio panel */}
-          <div className="relative overflow-y-auto max-h-[92vh] p-6 lg:p-8 bg-white">
+          <div className="relative overflow-y-auto max-h-[92vh] p-6 lg:p-8 bg-card">
             <div className="flex items-start gap-4 mb-5">
-              <div
-                className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 text-[var(--chip-ink)]"
-                style={subjectChipStyle(teacher.accentColor)}
-              >
-                <Icon className="w-7 h-7" strokeWidth={1.7} />
+              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-muted text-foreground">
+                <Icon className="h-5 w-5" strokeWidth={1.5} />
               </div>
               <div className="min-w-0">
-                <h2 className="text-2xl font-semibold text-foreground leading-tight">{teacher.name}</h2>
-                <p className="text-sm text-slate-600 leading-snug mt-1">{teacher.title}</p>
+                <h2 className="text-2xl font-medium tracking-[-0.02em] text-foreground leading-tight">{teacher.name}</h2>
+                <p className="text-sm text-muted-foreground leading-snug mt-1">{teacher.title}</p>
               </div>
             </div>
 
             <div className="flex flex-wrap gap-1.5 mb-5">
               {teacher.subjects.map((s) => (
-                <span
-                  key={s}
-                  className="text-[11px] font-semibold px-2.5 py-1 rounded-md text-[var(--chip-ink)]"
-                  style={subjectChipStyle(teacher.accentColor)}
-                >
+                <span key={s} className="rounded-md border border-border px-2 py-0.5 text-[12px] text-muted-foreground">
                   {s}
                 </span>
               ))}
@@ -249,12 +218,7 @@ export function AiTeacherModal({ teacher, open, onOpenChange }: Props) {
             {isLive ? (
               <Button
                 onClick={handleStart}
-                className="w-full rounded-full h-12 text-sm font-semibold shadow-md transition-all"
-                style={{
-                  backgroundColor: teacher.accentColor,
-                  color: accentOnFill(teacher.accentColor),
-                  borderColor: teacher.accentColor.trim().toUpperCase() === '#d9efff' ? '#096ab7' : undefined,
-                }}
+                className="h-11 w-full rounded-lg bg-primary text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 {primaryCtaLabel}
                 <ArrowRight className="ml-2 w-4 h-4" />
@@ -263,25 +227,25 @@ export function AiTeacherModal({ teacher, open, onOpenChange }: Props) {
               <div className="w-full rounded-full h-12 text-sm font-semibold flex items-center justify-center gap-2 border-2 border-dashed"
                 style={{ borderColor: teacher.accentColor, color: accentOnLight(teacher.accentColor) }}
               >
-                <span className="w-2 h-2 rounded-full bg-[var(--ps-cyan)] animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-muted-foreground" />
                 Coming Soon
               </div>
             )}
 
             {teacher.trainedOn && teacher.trainedOn.length > 0 && (
               <div className="mt-5 flex items-center gap-2 flex-wrap">
-                <span className="text-[12px] font-medium text-slate-500">Trained on</span>
+                <span className="text-[12px] font-medium text-muted-foreground">Trained on</span>
                 {teacher.trainedOn.map((t) => (
-                  <span key={t} className="text-[10px] font-semibold px-2 py-0.5 rounded border border-slate-200 text-slate-700">
+                  <span key={t} className="text-[10px] font-semibold px-2 py-0.5 rounded border border-border text-foreground/80">
                     {t}
                   </span>
                 ))}
               </div>
             )}
 
-            <hr className="my-6 border-slate-100" />
+            <hr className="my-6 border-border" />
 
-            <div className="space-y-3 text-sm text-slate-700 leading-relaxed">
+            <div className="space-y-3 text-sm text-foreground/80 leading-relaxed">
               {teacher.bio.map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
@@ -289,14 +253,14 @@ export function AiTeacherModal({ teacher, open, onOpenChange }: Props) {
 
             {teacher.sampleQuestions && teacher.sampleQuestions.length > 0 && (
               <div className="mt-6">
-                <p className="text-[12px] font-medium text-slate-500 mb-3 flex items-center gap-1.5">
-                  <Sparkles className="w-3 h-3" /> Try asking
+                <p className="text-[12px] font-medium text-muted-foreground mb-3 flex items-center gap-1.5">
+                  Try asking
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {teacher.sampleQuestions.map((q) => (
                     <span
                       key={q}
-                      className="text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200"
+                      className="rounded-lg border border-border px-3 py-1.5 text-[13px] text-foreground"
                     >
                       “{q}”
                     </span>
@@ -307,10 +271,10 @@ export function AiTeacherModal({ teacher, open, onOpenChange }: Props) {
 
             {teacher.specialties && teacher.specialties.length > 0 && (
               <div className="mt-6">
-                <p className="text-[12px] font-medium text-slate-500 mb-3">Specialties</p>
+                <p className="text-[12px] font-medium text-muted-foreground mb-3">Specialties</p>
                 <div className="flex flex-wrap gap-1.5">
                   {teacher.specialties.map((s) => (
-                    <span key={s} className="text-xs font-semibold px-2.5 py-1 rounded-md bg-muted text-primary">
+                    <span key={s} className="rounded-md bg-muted px-2 py-0.5 text-[12px] text-foreground">
                       {s}
                     </span>
                   ))}
@@ -321,7 +285,7 @@ export function AiTeacherModal({ teacher, open, onOpenChange }: Props) {
             <div className="mt-6 grid grid-cols-2 gap-4 text-xs">
               {teacher.yearsExperience !== undefined && (
                 <div>
-                  <p className="text-[12px] font-medium text-slate-500 mb-1 flex items-center gap-1">
+                  <p className="text-[12px] font-medium text-muted-foreground mb-1 flex items-center gap-1">
                     <Clock className="w-3 h-3" /> Experience
                   </p>
                   <p className="font-semibold text-foreground">{teacher.yearsExperience}+ years modelled</p>
@@ -329,7 +293,7 @@ export function AiTeacherModal({ teacher, open, onOpenChange }: Props) {
               )}
               {teacher.languages && teacher.languages.length > 0 && (
                 <div>
-                  <p className="text-[12px] font-medium text-slate-500 mb-1 flex items-center gap-1">
+                  <p className="text-[12px] font-medium text-muted-foreground mb-1 flex items-center gap-1">
                     <Languages className="w-3 h-3" /> Languages
                   </p>
                   <p className="font-semibold text-foreground">{teacher.languages.join(' · ')}</p>
@@ -339,13 +303,13 @@ export function AiTeacherModal({ teacher, open, onOpenChange }: Props) {
 
             {teacher.education && teacher.education.length > 0 && (
               <div className="mt-6">
-                <p className="text-[12px] font-medium text-slate-500 mb-3 flex items-center gap-1">
+                <p className="text-[12px] font-medium text-muted-foreground mb-3 flex items-center gap-1">
                   <GraduationCap className="w-3 h-3" /> Pedagogy
                 </p>
-                <ul className="space-y-1.5 text-xs text-slate-700">
+                <ul className="space-y-1.5 text-xs text-foreground/80">
                   {teacher.education.map((e) => (
                     <li key={e} className="flex items-start gap-2">
-                      <span className="w-1 h-1 rounded-full bg-primary mt-1.5 shrink-0" />
+                      <span className="w-1 h-1 rounded-full bg-muted-foreground mt-2 shrink-0" />
                       {e}
                     </li>
                   ))}
@@ -354,9 +318,9 @@ export function AiTeacherModal({ teacher, open, onOpenChange }: Props) {
             )}
 
             {teacher.teachingStyle && (
-              <div className="mt-6 p-4 rounded-xl bg-muted border border-slate-100">
-                <p className="text-[12px] font-medium text-slate-500 mb-2">Teaching style</p>
-                <p className="text-xs text-slate-700 leading-relaxed italic">“{teacher.teachingStyle}”</p>
+              <div className="mt-6 rounded-xl bg-muted p-4">
+                <p className="text-[12px] font-medium text-muted-foreground mb-2">Teaching style</p>
+                <p className="text-sm text-foreground/80 leading-relaxed">{teacher.teachingStyle}</p>
               </div>
             )}
           </div>

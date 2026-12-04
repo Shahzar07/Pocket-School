@@ -324,7 +324,7 @@ function ShellFrame({
     setLight(document.documentElement.classList.contains('light'));
   }, [resolvedTheme]);
   const { open, setOpen } = useShellOpen();
-  const frame = fill === 'viewport' ? 'fixed inset-0 z-[80] h-dvh' : 'h-full min-h-0 w-full';
+  const frame = fill === 'viewport' ? 'fixed inset-0 z-40 h-dvh' : 'h-full min-h-0 w-full';
   return (
     <div
       className={`relative flex overflow-hidden bg-[var(--studio-bg)] text-[var(--studio-text)] ${frame}`}

@@ -1,30 +1,11 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
-import { motion, AnimatePresence } from 'motion/react';
-import {
-  Atom,
-  Calculator,
-  PenTool,
-  Globe,
-  Languages,
-  Code2,
-  Briefcase,
-  Palette,
-  ScrollText,
-  Brain,
-  Heart,
-  Scale,
-  ArrowRight,
-  Mic,
-  Sparkles,
-} from 'lucide-react';
+import Image from 'next/image';
+import { ArrowRight, ArrowUp, ClipboardList, MessageSquare, Mic, NotebookPen } from 'lucide-react';
 import { AiTeacherModal } from '@/components/ai-teacher-modal';
-import { MarketingHero } from '@/components/marketing/illustrations';
 import { PublicToolShell } from '@/components/studio/tool-shell';
 import { portraitAlt, teacherPortrait } from '@/lib/teacher-portrait';
-import Image from 'next/image';
 import {
   AI_TEACHERS,
   teacherRosterCount,
@@ -34,279 +15,232 @@ import {
   TEACHER_CATEGORIES,
   type AiTeacher,
   type TeacherCategory,
-  subjectChipStyle,
-  type TeacherIconKey,
 } from '@/lib/ai-teachers';
 
-const ICONS: Record<TeacherIconKey, typeof Atom> = {
-  atom: Atom,
-  calculator: Calculator,
-  pen: PenTool,
-  globe: Globe,
-  languages: Languages,
-  code: Code2,
-  briefcase: Briefcase,
-  palette: Palette,
-  history: ScrollText,
-  heart: Heart,
-  scale: Scale,
-  brain: Brain,
-};
+/** The teacher the hero preview shows. Her first sample question is the one asked. */
+const FEATURED_ID = 'et-science';
 
 export default function AiTeachersPage() {
   const [filter, setFilter] = useState<'All' | TeacherCategory>('All');
   const [selected, setSelected] = useState<AiTeacher | null>(null);
 
-  const visible = useMemo(() => {
-    const filtered = filter === 'All' ? AI_TEACHERS : AI_TEACHERS.filter((t) => t.category === filter);
-    // live teachers first
-    return [...filtered].sort((a, b) => {
-      const aLive = a.status === 'live' ? 0 : 1;
-      const bLive = b.status === 'live' ? 0 : 1;
-      return aLive - bLive;
-    });
-  }, [filter]);
+  const featured = AI_TEACHERS.find(teacher => teacher.id === FEATURED_ID) ?? AI_TEACHERS[0];
+  const total = teacherRosterCount();
 
-  const open = (t: AiTeacher) => setSelected(t);
+  const visible = useMemo(
+    () => (filter === 'All' ? AI_TEACHERS : AI_TEACHERS.filter(teacher => teacher.category === filter)),
+    [filter],
+  );
   const showCefr = filter === 'All' || filter === 'Languages';
 
   return (
     <PublicToolShell>
-    <div className="min-h-full bg-transparent">
-      {/* ── Hero ───────────────────────────────────────────────── */}
-      <section className="relative pt-14 lg:pt-20 pb-12 bg-primary overflow-hidden">
-        <div className="absolute -top-20 -left-20 w-96 h-96 rounded-full bg-primary/10 blur-3xl" />
-        <div className="absolute -bottom-32 -right-20 w-96 h-96 rounded-full bg-[var(--ps-cyan-soft)] blur-3xl" />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
-          <MarketingHero slug="ai-teachers">
-          <div className="min-w-0 text-center lg:text-left">
-          <p className="mb-4">
-            <Link href="/" className="text-sm font-semibold text-primary">Home</Link>
-          </p>
-          <p className="text-xs font-semibold tracking-[0.25em] text-primary mb-5">AI TEACHERS LIBRARY</p>
-          <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl tracking-tight text-foreground leading-[0.95] mb-6 max-w-4xl mx-auto lg:mx-0">
-            Your 24/7 Faculty.
-            <br />
-            <span className="ps-ink-gradient">
-              Always Available.
-            </span>
-          </h1>
-          <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8">
-            Talk face-to-face with AI educators trained on the curricula that matter. No appointments. No waiting. Just learning.
-          </p>
-          <div className="flex items-center justify-center lg:justify-start gap-2 sm:gap-3 flex-wrap text-xs sm:text-sm font-semibold text-foreground">
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card shadow-md border border-black/[0.04]">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-secondary opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-secondary" />
-              </span>
-              {teacherRosterCount()} AVAILABLE NOW
-            </span>
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card shadow-md border border-black/[0.04]">
-              <Sparkles className="w-3.5 h-3.5 text-[var(--ps-cyan-text)]" />
-              {teacherRosterCount()} SUBJECTS
-            </span>
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card shadow-md border border-black/[0.04]">
-              <Mic className="w-3.5 h-3.5 text-primary" />
-              VOICE + TEXT
-            </span>
-          </div>
-          </div>
-          </MarketingHero>
-        </div>
-      </section>
-
-      {/* ── Filter + grid ─────────────────────────────────────── */}
-      <section className="bg-background py-16 lg:py-20 border-t border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="mb-10 flex items-end justify-between flex-wrap gap-4">
-            <div>
-              <p className="text-xs font-semibold tracking-[0.2em] text-primary mb-3">EXPLORE THE FACULTY</p>
-              <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl tracking-tight text-foreground leading-[1.05]">
-                Meet every teacher on the bench.
-              </h2>
-            </div>
-            <p className="text-sm font-semibold text-muted-foreground">
-              {teacherShowingLine(visible.length)}
-            </p>
-          </div>
-
-          {/* Filter chips */}
-          <div className="flex items-center gap-2 flex-wrap mb-8">
-            {(['All', ...TEACHER_CATEGORIES] as const).map((c) => {
-              const active = filter === c;
-              return (
+      <div className="min-h-full bg-background text-foreground">
+        {/* Hero: what a session is, shown with a real teacher. */}
+        <section className="border-b border-border">
+          <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-6 py-16 lg:grid-cols-[1fr_minmax(0,560px)] lg:gap-16 lg:px-10 lg:py-20">
+            <div className="max-w-[520px]">
+              <p className="text-[13px] font-medium text-muted-foreground">AI Teachers</p>
+              <h1 className="mt-4 font-heading text-[40px] font-medium leading-[1.04] tracking-[-0.03em] sm:text-[52px]">
+                A subject teacher for every lesson, at any hour
+              </h1>
+              <p className="mt-5 text-[17px] leading-relaxed text-muted-foreground">
+                {total} ET AI teachers, from Primary to A-Level and degree routes. Ask by voice or text and work through it step by step, with quizzes, practice problems and a shared workboard.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
                 <button
-                  key={c}
-                  onClick={() => setFilter(c)}
-                  className={`text-xs font-semibold px-4 py-2 rounded-full transition-all ${
-                    active
-                      ? 'bg-[#11131b] text-white shadow-md'
-                      : 'bg-card text-muted-foreground border border-slate-200 hover:border-primary hover:text-primary'
-                  }`}
+                  type="button"
+                  onClick={() => setSelected(featured)}
+                  className="inline-flex h-11 items-center gap-2 rounded-lg bg-foreground px-5 text-[15px] font-medium text-background transition-opacity hover:opacity-90"
                 >
-                  {c}
+                  Talk to {featured.name}
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden />
                 </button>
-              );
-            })}
-          </div>
-
-          {/* Grid */}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            <AnimatePresence mode="popLayout">
-              {visible.map((t, i) => (
-                <TeacherCard key={t.id} teacher={t} index={i} onOpen={() => open(t)} />
-              ))}
-            </AnimatePresence>
-          </div>
-
-          {showCefr && (
-            <div className="mt-8 rounded-3xl border border-primary/20 bg-card px-5 py-5 sm:px-7">
-              <p className="text-xs font-semibold tracking-[0.18em] text-primary mb-3">CEFR · LANGUAGES</p>
-              <div className="flex flex-wrap gap-2 mb-3">
-                {CEFR_LEVELS.map((level) => (
-                  <span key={level.code} className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold text-primary">
-                    {level.code}
-                    <span className="font-semibold text-primary">{level.label}</span>
-                  </span>
-                ))}
+                <a href="#teachers" className="inline-flex h-11 items-center rounded-lg px-4 text-[15px] font-medium text-foreground transition-colors hover:bg-muted">
+                  Browse all {total}
+                </a>
               </div>
-              <p className="text-sm text-muted-foreground leading-relaxed">{CEFR_BANNER}</p>
+              <dl className="mt-10 grid max-w-[440px] grid-cols-3 gap-6 border-t border-border pt-6">
+                <div>
+                  <dt className="text-[13px] text-muted-foreground">Teachers</dt>
+                  <dd className="mt-1 text-[18px] font-medium tabular-nums sm:text-[22px]">{total}</dd>
+                </div>
+                <div>
+                  <dt className="text-[13px] text-muted-foreground">Subject areas</dt>
+                  <dd className="mt-1 text-[18px] font-medium tabular-nums sm:text-[22px]">{TEACHER_CATEGORIES.length}</dd>
+                </div>
+                <div>
+                  <dt className="text-[13px] text-muted-foreground">Ways to ask</dt>
+                  <dd className="mt-1 text-[18px] font-medium sm:text-[22px]">Voice, text</dd>
+                </div>
+              </dl>
             </div>
-          )}
 
-          {visible.length === 0 && (
-            <div className="text-center py-20">
-              <p className="text-sm text-muted-foreground">No teachers in this category yet.</p>
+            <SessionPreview teacher={featured} onOpen={() => setSelected(featured)} />
+          </div>
+        </section>
+
+        {/* Roster */}
+        <section id="teachers" className="scroll-mt-4">
+          <div className="mx-auto max-w-[1200px] px-6 py-16 lg:px-10">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 className="font-heading text-[28px] font-medium tracking-[-0.02em] sm:text-[32px]">The faculty</h2>
+                <p className="mt-2 text-[15px] text-muted-foreground">Pick a subject, open a teacher and start talking</p>
+              </div>
+              <p className="text-[13px] tabular-nums text-muted-foreground">{teacherShowingLine(visible.length)}</p>
             </div>
-          )}
-        </div>
-      </section>
 
-      <section className="bg-background py-16 lg:py-20" id="beyond">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-          <p className="text-xs font-semibold tracking-[0.2em] text-primary mb-3">BEYOND A-LEVEL</p>
-          <h2 className="font-heading text-3xl sm:text-4xl tracking-tight text-foreground">Degrees and professional routes.</h2>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            Law, medicine, engineering, and nursing teachers stay on the same bench. The work is preparation. It is not an award from a university or an exam board.
-          </p>
-        </div>
-      </section>
+            <div className="mt-8 flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none]" role="tablist" aria-label="Subject areas">
+              {(['All', ...TEACHER_CATEGORIES] as const).map(category => {
+                const active = filter === category;
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setFilter(category)}
+                    className={`h-8 shrink-0 rounded-lg px-3 text-[13px] font-medium transition-colors ${
+                      active ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                    }`}
+                  >
+                    {category}
+                  </button>
+                );
+              })}
+            </div>
 
-      {/* ── Closing CTA ───────────────────────────────────────── */}
-      <section className="py-20 lg:py-28 bg-[#11131b] relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(39,134,164,0.25),transparent)]" />
-        <div className="relative max-w-3xl mx-auto px-4 sm:px-6 text-center">
-          <p className="text-xs font-semibold tracking-[0.25em] text-primary mb-5">JOIN THE FACULTY</p>
-          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl tracking-tight text-white leading-[1.05] mb-5">
-            Know a great educator?
-            <br />
-            <span>
-              Help us train the next AI teacher.
-            </span>
-          </h2>
-          <p className="text-base text-white/70 mb-4 max-w-xl mx-auto">
-            Every Poket School AI educator is modelled on a real teacher’s pedagogy. If you’d like to lend yours, we’d love to talk.
-          </p>
-          <p className="text-sm text-white/50 mb-9 max-w-xl mx-auto leading-relaxed">
-            Partnership means a short pedagogy interview, contributing your curriculum and teaching
-            approach to train an AI teacher, and an ongoing revenue share on every session it runs.
-          </p>
-          <a
-            href="mailto:educators@poketschool.ai?subject=Partner%20Educator%20Enquiry"
-            className="inline-flex items-center justify-center gap-2 rounded-full h-12 px-7 text-sm font-semibold bg-primary text-primary-foreground hover:brightness-110 shadow-xl shadow-primary/40 transition-colors"
-          >
-            Become a partner educator <ArrowRight className="w-4 h-4" />
-          </a>
-          <p className="mt-4 text-xs text-white/40">
-            educators@poketschool.ai · we reply to every enquiry
-          </p>
-        </div>
-      </section>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {visible.map(teacher => (
+                <TeacherCard key={teacher.id} teacher={teacher} onOpen={() => setSelected(teacher)} />
+              ))}
+            </div>
 
-      <AiTeacherModal
-        teacher={selected}
-        open={selected !== null}
-        onOpenChange={(o) => !o && setSelected(null)}
-      />
-    </div>
+            {visible.length === 0 && (
+              <p className="py-20 text-center text-[15px] text-muted-foreground">No teachers in this subject yet</p>
+            )}
+
+            {showCefr && (
+              <div className="mt-10 rounded-xl border border-border bg-card p-6">
+                <p className="text-[13px] font-medium text-muted-foreground">Languages follow CEFR</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {CEFR_LEVELS.map(level => (
+                    <span key={level.code} className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border px-2 text-[13px]">
+                      <span className="font-medium tabular-nums">{level.code}</span>
+                      <span className="text-muted-foreground">{level.label}</span>
+                    </span>
+                  ))}
+                </div>
+                <p className="mt-4 max-w-3xl text-[14px] leading-relaxed text-muted-foreground">{CEFR_BANNER}</p>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="border-t border-border">
+          <div className="mx-auto grid max-w-[1200px] gap-10 px-6 py-16 lg:grid-cols-2 lg:px-10">
+            <div>
+              <h2 className="font-heading text-[24px] font-medium tracking-[-0.02em]">Degrees and professional routes</h2>
+              <p className="mt-3 max-w-[460px] text-[15px] leading-relaxed text-muted-foreground">
+                Law, medicine, engineering and nursing teachers sit on the same faculty. The work is preparation. It is not an award from a university or an exam board.
+              </p>
+            </div>
+            <div className="rounded-xl border border-border bg-card p-6">
+              <h2 className="font-heading text-[24px] font-medium tracking-[-0.02em]">Know a great educator</h2>
+              <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
+                Every ET AI teacher is modelled on a real teacher’s pedagogy. Partner educators give a short pedagogy interview, share their curriculum and approach, and earn a revenue share on every session their teacher runs.
+              </p>
+              <a
+                href="mailto:educators@poketschool.ai?subject=Partner%20Educator%20Enquiry"
+                className="mt-6 inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-[14px] font-medium transition-colors hover:bg-muted"
+              >
+                Become a partner educator
+                <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+              </a>
+              <p className="mt-3 text-[13px] text-muted-foreground">educators@poketschool.ai</p>
+            </div>
+          </div>
+        </section>
+
+        <AiTeacherModal teacher={selected} open={selected !== null} onOpenChange={open => !open && setSelected(null)} />
+      </div>
     </PublicToolShell>
   );
 }
 
-function TeacherCard({
-  teacher,
-  index,
-  onOpen,
-}: {
-  teacher: AiTeacher;
-  index: number;
-  onOpen: () => void;
-}) {
-  const Icon = ICONS[teacher.iconKey];
-  const isLive = teacher.status === 'live';
+/** A still frame of a real session: the teacher, one question from her list, her answer. */
+function SessionPreview({ teacher, onOpen }: { teacher: AiTeacher; onOpen: () => void }) {
+  const question = teacher.sampleQuestions?.[0] ?? 'Why does ice float?';
   return (
-    <motion.button
-      layout
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1], delay: index * 0.04 }}
-      whileHover={{ y: -4 }}
-      onClick={onOpen}
-      className="group text-left bg-card border border-slate-200 rounded-2xl overflow-hidden hover:border-primary/40 hover:shadow-[0_20px_50px_-20px_color-mix(in_srgb,var(--ps-primary)_25%,transparent)] transition-all flex flex-col"
-    >
-      {/* Portrait pane — a full-bleed illustration rather than a small tile */}
-      <div className="relative h-64 overflow-hidden">
-        <Image
-          src={teacherPortrait(teacher)}
-          alt={portraitAlt(teacher.name)}
-          fill
-          sizes="(max-width: 768px) 100vw, 360px"
-          className="object-cover group-hover:scale-[1.04] transition-transform duration-500"
-        />
-        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/25 to-transparent" />
-        {isLive && (
-          <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-sm">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-secondary opacity-75" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-secondary" />
-            </span>
-            <span className="text-[9px] font-semibold tracking-widest text-white">AVAILABLE NOW</span>
-          </div>
-        )}
-        {!isLive && (
-          <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[var(--ps-cyan)] shadow-sm">
-            <span className="text-[9px] font-semibold tracking-widest text-[var(--ps-cyan-ink)]">COMING SOON</span>
-          </div>
-        )}
+    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(21,23,27,0.04),0_24px_48px_-32px_rgba(21,23,27,0.25)]">
+      <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+        <Image src={teacherPortrait(teacher)} alt={portraitAlt(teacher.name)} width={36} height={36} className="h-9 w-9 rounded-full object-cover" />
+        <div className="min-w-0">
+          <p className="text-[14px] font-medium leading-tight">{teacher.name}</p>
+          <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-muted-foreground">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
+            Available now
+          </p>
+        </div>
+        <div className="ml-auto flex items-center gap-1 text-muted-foreground">
+          <span className="grid h-8 w-8 place-items-center rounded-lg border border-border"><Mic className="h-4 w-4" strokeWidth={1.5} aria-hidden /></span>
+        </div>
       </div>
 
-      {/* Body */}
-      <div className="p-5 flex flex-col flex-1">
-        <h3 className="font-heading text-lg text-foreground leading-tight mb-1">{teacher.name}</h3>
-        <p className="text-xs text-muted-foreground leading-snug mb-3 line-clamp-2">{teacher.title}</p>
+      <div className="flex gap-4 border-b border-border px-4 text-[13px]">
+        <span className="flex items-center gap-1.5 border-b-2 border-foreground py-2.5 font-medium"><MessageSquare className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />Chat</span>
+        <span className="flex items-center gap-1.5 py-2.5 text-muted-foreground"><ClipboardList className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />Workboard</span>
+        <span className="flex items-center gap-1.5 py-2.5 text-muted-foreground"><NotebookPen className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />Notes</span>
+      </div>
 
-        <div className="flex flex-wrap gap-1 mb-4">
-          {teacher.subjects.slice(0, 3).map((s) => (
-            <span
-              key={s}
-              className="text-[10px] font-semibold px-2 py-0.5 rounded text-[var(--chip-ink)] dark:text-foreground"
-              style={subjectChipStyle(teacher.accentColor)}
-            >
-              {s}
-            </span>
-          ))}
+      <div className="space-y-4 bg-background/60 px-4 py-5">
+        <div className="flex justify-end">
+          <p className="max-w-[78%] rounded-2xl rounded-br-md bg-foreground px-4 py-2.5 text-[14px] text-background">{question}</p>
         </div>
+        <div className="flex items-start gap-2.5">
+          <Image src={teacherPortrait(teacher)} alt="" width={28} height={28} className="mt-0.5 h-7 w-7 rounded-full object-cover" />
+          <div className="max-w-[84%] rounded-2xl rounded-tl-md border border-border bg-card px-4 py-3 text-[14px] leading-relaxed">
+            <p>Ice is less dense than liquid water, so it floats.</p>
+            <p className="mt-2 text-muted-foreground">When water freezes, hydrogen bonds hold the molecules in an open, six-sided pattern. The same mass takes up about 9% more space.</p>
+            <div className="mt-3 flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-[13px]">
+              <ClipboardList className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} aria-hidden />
+              Quick check: does a lake freeze from the top or the bottom?
+            </div>
+          </div>
+        </div>
+      </div>
 
-        <p className="text-xs text-muted-foreground leading-relaxed mb-4 flex-1 line-clamp-2">{teacher.tagline}</p>
+      <button type="button" onClick={onOpen} className="flex w-full items-center gap-2 border-t border-border px-4 py-3 text-left transition-colors hover:bg-muted/60">
+        <span className="flex-1 text-[14px] text-muted-foreground">Message {teacher.name}</span>
+        <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground"><ArrowUp className="h-4 w-4" strokeWidth={1.75} aria-hidden /></span>
+      </button>
+    </div>
+  );
+}
 
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
-          {isLive ? 'Start conversation' : 'See details'}
-          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+function TeacherCard({ teacher, onOpen }: { teacher: AiTeacher; onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card text-left transition-colors hover:border-input focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+        <Image src={teacherPortrait(teacher)} alt={portraitAlt(teacher.name)} fill sizes="(max-width: 768px) 100vw, 300px" className="object-cover object-top" />
+      </div>
+      <div className="flex flex-1 flex-col p-4">
+        <div className="flex items-center gap-2">
+          <h3 className="text-[16px] font-medium leading-tight">{teacher.name}</h3>
+          <span className="h-1.5 w-1.5 rounded-full bg-primary" title="Available now" aria-label="Available now" />
+        </div>
+        <p className="mt-1 text-[13px] text-muted-foreground line-clamp-1">{teacher.title}</p>
+        <p className="mt-3 flex-1 text-[13px] leading-relaxed text-muted-foreground line-clamp-2">{teacher.tagline}</p>
+        <span className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground">
+          Start conversation
+          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden />
         </span>
       </div>
-    </motion.button>
+    </button>
   );
 }
