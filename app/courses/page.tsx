@@ -1,18 +1,11 @@
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { motion } from 'motion/react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
-import { BookOpen, Search, Filter, ArrowRight, Loader2, Sparkles, Mail, ShieldCheck, Star } from 'lucide-react';
+import { ArrowRight, BookOpen, Mail, Search, Sparkles, X } from 'lucide-react';
 import { getPublicCourses, type Course, type CourseType } from '@/lib/db';
 import { catalogueListed } from '@/lib/courses/placement';
 import { FeaturedShowcase } from '@/components/courses/featured-showcase';
-import { displayCover } from '@/lib/course-cover';
 import { filterCatalog, recommend } from '@/lib/learning';
 import { productAccess, previewViewer } from '@/lib/allocation';
 import { coursePriceType, freePreviewCount, courseMinTier, tierDefinition } from '@/lib/entitlements';
@@ -24,8 +17,13 @@ import { listCatalogue } from '@/lib/institution-store';
 import { useAuthSTORE } from '@/hooks/use-auth';
 import { PublicFlow } from '@/components/school-desk/route-desk';
 import { LEARNER_LEVELS } from '@/lib/levels';
+import { hasCoverArt, jacketFor } from '@/lib/reads/jacket';
 
-const TYPE_FILTERS: { id: CourseType | 'all'; labelKey: string }[] = [
+type TypeFilter = CourseType | 'all';
+type Sort = 'recommended' | 'priceLow' | 'priceHigh';
+type T = (key: string, options?: Record<string, unknown>) => string;
+
+const TYPE_FILTERS: { id: TypeFilter; labelKey: string }[] = [
   { id: 'all', labelKey: 'market.all' },
   { id: 'course', labelKey: 'market.courses' },
   { id: 'ebook', labelKey: 'market.ebooks' },
@@ -35,13 +33,8 @@ const TYPE_FILTERS: { id: CourseType | 'all'; labelKey: string }[] = [
   { id: 'bundle', labelKey: 'market.bundles' },
 ];
 
-const LEVEL_FILTERS: { id: string; label: string }[] = [
-  { id: 'All', label: 'All' },
-  ...LEARNER_LEVELS.map((level) => ({ id: level.label, label: level.label })),
-];
-
 const TYPE_LABEL_KEYS: Record<string, string> = {
-  course: 'market.courses',
+  course: 'market.course',
   ebook: 'market.ebooks',
   exam: 'market.exams',
   solutions: 'market.solutions',
@@ -49,8 +42,14 @@ const TYPE_LABEL_KEYS: Record<string, string> = {
   bundle: 'market.bundles',
 };
 
-/** Badge for the free lessons at the start of a paid course. */
-function freePreviewLabel(c: Course, t: (key: string, options?: Record<string, unknown>) => string): string {
+const SORTS: { id: Sort; labelKey: string }[] = [
+  { id: 'recommended', labelKey: 'market.sortRecommended' },
+  { id: 'priceLow', labelKey: 'market.sortPriceLow' },
+  { id: 'priceHigh', labelKey: 'market.sortPriceHigh' },
+];
+
+/** Note for the free lessons at the start of a paid course. */
+function freePreviewLabel(c: Course, t: T): string {
   if (coursePriceType(c) === 'FREE') return t('market.freeCourse');
   const n = freePreviewCount(c);
   if (n === Number.MAX_SAFE_INTEGER || n <= 0) return '';
@@ -60,13 +59,20 @@ function freePreviewLabel(c: Course, t: (key: string, options?: Record<string, u
 /** Which subscription includes this course, when it isn't a one-off purchase. */
 function tierBadge(c: Course): string {
   if (coursePriceType(c) !== 'SUBSCRIPTION_INCLUDED') return '';
-  const t = courseMinTier(c);
-  return t > 0 ? tierDefinition(t).name : '';
+  const tier = courseMinTier(c);
+  return tier > 0 ? tierDefinition(tier).name : '';
 }
 
+/** "SHAHZAR RAYYAN" reads as shouting on a card; names keep their own case otherwise. */
+function ownerLabel(name?: string): string {
+  const value = (name ?? '').trim() || 'Poket School';
+  if (value !== value.toUpperCase() || !/[A-Z]/.test(value)) return value;
+  return value.toLowerCase().replace(/\b\p{L}/gu, (ch) => ch.toUpperCase());
+}
+
+const price = (c: Course) => (c.price && c.price > 0 ? c.price : 0);
 
 export default function MarketplacePage() {
-  const router = useRouter();
   const { t } = useTranslation();
   const { institution } = useWhiteLabel();
   const account = useAuthSTORE((state) => state.profile);
@@ -74,10 +80,11 @@ export default function MarketplacePage() {
   const { courseLabel, courseConversion } = usePricing();
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
-  const [typeFilter, setTypeFilter] = useState<CourseType | 'all'>('all');
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
   const [levelFilter, setLevelFilter] = useState('All');
   const [subjectFilter, setSubjectFilter] = useState('All');
   const [search, setSearch] = useState('');
+  const [sort, setSort] = useState<Sort>('recommended');
 
   useEffect(() => {
     let cancelled = false;
@@ -116,285 +123,390 @@ export default function MarketplacePage() {
     ),
     [courses, institution, memberCourseIds],
   );
+
   const subjects = useMemo(() => {
     const names = visible.map(course => course.subject).filter((name): name is string => !!name);
     return [...new Set(names)].sort((a, b) => a.localeCompare(b));
   }, [visible]);
+
+  // Each group counts against the other active filters, so a number always
+  // says what clicking that row would show.
+  const match = useMemo(() => (
+    (opts: { type?: TypeFilter; level?: string; subject?: string }) => {
+      const type = opts.type ?? typeFilter;
+      const level = opts.level ?? levelFilter;
+      const subject = opts.subject ?? subjectFilter;
+      return filterCatalog(visible, {
+        q: search,
+        level: level === 'All' ? '' : level,
+        subject: subject === 'All' ? '' : subject,
+      }).filter(course => type === 'all' || (course.type ?? 'course') === type);
+    }
+  ), [visible, search, typeFilter, levelFilter, subjectFilter]);
+
   const filtered = useMemo(() => {
-    const matched = filterCatalog(visible, {
-      q: search,
-      level: levelFilter === 'All' ? '' : levelFilter,
-      subject: subjectFilter === 'All' ? '' : subjectFilter,
-    });
-    return matched.filter(course => typeFilter === 'all' || course.type === typeFilter);
-  }, [visible, typeFilter, levelFilter, subjectFilter, search]);
+    const list = match({});
+    if (sort === 'priceLow') return [...list].sort((a, b) => price(a) - price(b));
+    if (sort === 'priceHigh') return [...list].sort((a, b) => price(b) - price(a));
+    return list;
+  }, [match, sort]);
+
+  const typeRows = TYPE_FILTERS
+    .map(f => ({ id: f.id, label: t(f.labelKey), count: match({ type: f.id }).length }))
+    .filter(row => row.id === 'all' || row.count > 0 || row.id === typeFilter);
+  const levelRows = [
+    { id: 'All', label: t('market.levelAll'), count: match({ level: 'All' }).length },
+    ...LEARNER_LEVELS.map(level => ({ id: level.label, label: level.label, count: match({ level: level.label }).length })),
+  ].filter(row => row.id === 'All' || row.count > 0 || row.id === levelFilter);
+  const subjectRows = [
+    { id: 'All', label: t('market.allSubjects'), count: match({ subject: 'All' }).length },
+    ...subjects.map(subject => ({ id: subject, label: subject, count: match({ subject }).length })),
+  ];
+
   const narrowed = search.trim() !== '' || typeFilter !== 'all' || levelFilter !== 'All' || subjectFilter !== 'All';
   const suggested = useMemo(
-    () => (narrowed && filtered[0] ? recommend(visible, filtered[0]) : []),
+    () => (narrowed && filtered[0] ? recommend(visible, filtered[0]).filter(c => !filtered.some(f => f.id === c.id)) : []),
     [visible, filtered, narrowed],
   );
+
+  const clear = () => {
+    setSearch('');
+    setTypeFilter('all');
+    setLevelFilter('All');
+    setSubjectFilter('All');
+  };
+
+  const catalogueEmpty = !loading && visible.length === 0;
 
   return (
     <div className="min-h-screen bg-background">
       <PublicFlow flow="marketplace" />
-      {/* Hero */}
-      <section className="relative py-16 sm:py-20 bg-primary overflow-hidden">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center">
-          <Badge className="mb-4 rounded-full bg-secondary text-secondary-foreground border-primary/20 text-xs font-semibold">
-            {t('market.badge')}
-          </Badge>
-          <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl tracking-tight text-foreground mb-4">
-            {t('market.titleStart')}<br className="hidden sm:block" /> {t('market.titleEnd')}
+
+      <header className="border-b border-border">
+        <div className="mx-auto max-w-[1240px] px-4 pb-8 pt-10 sm:px-6 sm:pt-14">
+          <p className="text-[13px] font-medium text-primary">{t('market.badge')}</p>
+          <h1 className="mt-3 max-w-3xl text-[32px] font-medium leading-[1.1] tracking-[-0.02em] text-foreground sm:text-[44px]">
+            {t('market.titleStart')} {t('market.titleEnd')}
           </h1>
-          <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
+          <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">
             {t('market.subtitle')}
           </p>
-          <div className="bg-card border border-border rounded-full p-1 pl-4 flex items-center shadow-[var(--shadow-card)] max-w-xl mx-auto">
-            <Search className="w-4 h-4 text-muted-foreground mr-2 shrink-0" />
-            <input
-              type="text"
-              placeholder={t('market.search')}
-              className="flex-1 min-w-0 bg-transparent outline-none text-sm py-2"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-            />
-          </div>
+          {!catalogueEmpty && (
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <label className="relative flex h-11 items-center sm:flex-1 rounded-lg border border-border bg-card transition-colors focus-within:border-primary sm:max-w-xl">
+                <Search className="pointer-events-none ml-3.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden />
+                <span className="sr-only">{t('market.search')}</span>
+                <input
+                  type="search"
+                  placeholder={t('market.search')}
+                  className="h-full min-w-0 flex-1 bg-transparent px-3 text-[15px] text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch('')}
+                    className="mr-2 grid h-7 w-7 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                    aria-label={t('market.clear')}
+                  >
+                    <X className="h-4 w-4" strokeWidth={1.75} />
+                  </button>
+                )}
+              </label>
+            </div>
+          )}
         </div>
-      </section>
+      </header>
 
-      <div id="featured" className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
+      <div id="featured" className="mx-auto max-w-[1240px] px-4 sm:px-6 [&:has(>*)]:pt-8">
         <FeaturedShowcase variant="hero" />
       </div>
 
-      {/* Filters */}
-      <section className="border-y border-border py-4 sticky top-16 z-30 bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center gap-3">
-          <Filter className="w-4 h-4 text-muted-foreground shrink-0" />
-          <div className="flex gap-1.5 flex-wrap">
-            {TYPE_FILTERS.map(filter => (
-              <button
-                key={filter.id}
-                onClick={() => setTypeFilter(filter.id)}
-                className={`text-xs font-semibold px-3 py-1.5 rounded-full transition-colors ${
-                  typeFilter === filter.id ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                }`}
-              >
-                {t(filter.labelKey)}
-              </button>
-            ))}
-          </div>
-          <div className="h-5 w-px bg-border mx-1 hidden sm:block" />
-          <div className="flex gap-1.5 flex-wrap">
-            {LEVEL_FILTERS.map(level => (
-              <button
-                key={level.id}
-                onClick={() => setLevelFilter(level.id)}
-                className={`text-xs font-medium px-3 py-1.5 rounded-full transition-colors ${
-                  levelFilter === level.id ? 'bg-foreground text-background' : 'bg-transparent text-muted-foreground hover:bg-muted'
-                }`}
-              >
-                {level.label}
-              </button>
-            ))}
-          </div>
-          {subjects.length > 0 && (
-            <div className="flex gap-1.5 flex-wrap basis-full">
-              {['All', ...subjects].map(subject => (
-                <button
-                  key={subject}
-                  onClick={() => setSubjectFilter(subject)}
-                  className={`text-xs font-medium px-3 py-1.5 rounded-full transition-colors ${
-                    subjectFilter === subject ? 'bg-foreground text-background' : 'bg-transparent text-muted-foreground hover:bg-muted'
-                  }`}
+      {catalogueEmpty ? (
+        <OpeningSoon t={t} />
+      ) : (
+        <div className="mx-auto grid max-w-[1240px] gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10 lg:py-10">
+          {/* Filters: a sidebar on desktop, three selects on small screens. */}
+          <aside className="hidden lg:block" aria-label={t('market.filters')}>
+            <div className="sticky top-24 flex flex-col gap-7">
+              <FilterGroup title={t('market.filterType')} rows={typeRows} value={typeFilter} onChange={v => setTypeFilter(v as TypeFilter)} />
+              <FilterGroup title={t('market.filterLevel')} rows={levelRows} value={levelFilter} onChange={setLevelFilter} />
+              {subjects.length > 0 && (
+                <FilterGroup title={t('market.filterSubject')} rows={subjectRows} value={subjectFilter} onChange={setSubjectFilter} />
+              )}
+            </div>
+          </aside>
+
+          <section className="min-w-0">
+            <div className="grid grid-cols-3 gap-2 lg:hidden">
+              <MobileSelect label={t('market.filterType')} value={typeFilter} rows={typeRows} onChange={v => setTypeFilter(v as TypeFilter)} />
+              <MobileSelect label={t('market.filterLevel')} value={levelFilter} rows={levelRows} onChange={setLevelFilter} />
+              {subjects.length > 0 && (
+                <MobileSelect label={t('market.filterSubject')} value={subjectFilter} rows={subjectRows} onChange={setSubjectFilter} />
+              )}
+            </div>
+
+            <div className="mt-4 flex items-center justify-between gap-3 border-b border-border pb-3 lg:mt-0">
+              <p className="text-[14px] text-muted-foreground tabular-nums" aria-live="polite">
+                {loading ? ' ' : t(filtered.length === 1 ? 'market.resultOne' : 'market.resultMany', { count: filtered.length })}
+                {narrowed && !loading && (
+                  <button type="button" onClick={clear} className="ml-3 font-medium text-foreground underline-offset-4 hover:underline">
+                    {t('market.clear')}
+                  </button>
+                )}
+              </p>
+              <label className="flex items-center gap-2 text-[13px] text-muted-foreground">
+                <span className="hidden sm:inline">{t('market.sort')}</span>
+                <select
+                  value={sort}
+                  onChange={e => setSort(e.target.value as Sort)}
+                  className="h-8 rounded-lg border border-border bg-card px-2.5 text-[13px] font-medium text-foreground outline-none focus-visible:border-primary"
                 >
-                  {subject === 'All' ? t('market.allSubjects') : subject}
-                </button>
-              ))}
+                  {SORTS.map(s => <option key={s.id} value={s.id}>{t(s.labelKey)}</option>)}
+                </select>
+              </label>
             </div>
-          )}
-        </div>
-      </section>
 
-      {/* Grid */}
-      <section className="py-12 sm:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          {loading && (
-            <div className="text-center py-20">
-              <Loader2 className="w-6 h-6 animate-spin mx-auto text-muted-foreground" />
-            </div>
-          )}
-
-          {!loading && filtered.length === 0 && courses.length > 0 && (
-            <div className="text-center py-20">
-              <BookOpen className="w-10 h-10 mx-auto text-muted-foreground mb-3" />
-              <p className="text-sm text-muted-foreground">{t('market.noMatch')}</p>
-            </div>
-          )}
-
-          {!loading && courses.length === 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="relative max-w-3xl mx-auto rounded-2xl border border-border bg-card overflow-hidden shadow-[var(--shadow-card-hover)]"
-            >
-              <div className="absolute inset-x-0 top-0 h-1.5 bg-primary" />
-              <div className="p-8 sm:p-12 text-center">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary border border-primary/20 text-[10px] font-semibold tracking-[0.15em] text-secondary-foreground">
-                  <ShieldCheck className="w-3 h-3" />
-                  {t('market.opening')}
-                </span>
-
-                <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl tracking-tight text-foreground leading-[1.05] mt-6 mb-4">
-                  {t('market.shelves')}
-                </h2>
-                <p className="text-base text-muted-foreground leading-relaxed max-w-xl mx-auto">
-                  {t('market.shelvesBody')}
-                </p>
-
-                <div className="mt-8 grid sm:grid-cols-2 gap-3 text-left">
-                  <Link
-                    href="/ai-studio"
-                    className="group flex items-start gap-4 rounded-xl border border-border bg-muted/40 p-5 hover:border-primary/40 hover:shadow-[var(--shadow-card-hover)] transition-all"
-                  >
-                    <span className="w-10 h-10 shrink-0 rounded-xl bg-card border border-border text-primary flex items-center justify-center">
-                      <Sparkles className="w-4 h-4" />
-                    </span>
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-sm font-semibold text-foreground mb-0.5">
-                        {t('market.meanwhile')}
-                      </span>
-                      <span className="block text-xs text-muted-foreground leading-relaxed">
-                        {t('market.meanwhileBody')}
-                      </span>
-                      <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary">
-                        {t('market.openStudio')}
-                        <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
-                      </span>
-                    </span>
-                  </Link>
-
-                  <a
-                    href="mailto:educators@poketschool.ai?subject=Teach%20with%20Poket%20School"
-                    className="group flex items-start gap-4 rounded-xl border border-border bg-muted/40 p-5 hover:border-primary/40 hover:shadow-[var(--shadow-card-hover)] transition-all"
-                  >
-                    <span className="w-10 h-10 shrink-0 rounded-xl bg-card border border-border text-primary flex items-center justify-center">
-                      <Mail className="w-4 h-4" />
-                    </span>
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-sm font-semibold text-foreground mb-0.5">
-                        {t('market.teach')}
-                      </span>
-                      <span className="block text-xs text-muted-foreground leading-relaxed">
-                        {t('market.teachBody')}
-                      </span>
-                      <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary">
-                        educators@poketschool.ai
-                        <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
-                      </span>
-                    </span>
-                  </a>
-                </div>
-              </div>
-            </motion.div>
-          )}
-
-          {!loading && suggested.length > 0 && filtered[0] && (
-            <div className="mb-8">
-              <h2 className="text-sm font-medium text-muted-foreground mb-3">
-                {t('market.related', { title: filtered[0].title })}
-              </h2>
-              <div className="flex gap-3 overflow-x-auto pb-2">
-                {suggested.map(course => (
-                  <Link
-                    key={course.id}
-                    href={`/courses/${course.id}`}
-                    className="min-w-[220px] max-w-[260px] shrink-0 rounded-xl border border-border bg-card p-4 hover:border-foreground/25"
-                  >
-                    <p className="text-sm font-semibold line-clamp-2">{course.title}</p>
-                    <p className="text-xs text-muted-foreground mt-1">{course.subject || course.level || t('market.course')}</p>
-                  </Link>
+            {loading && (
+              <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-hidden>
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="overflow-hidden rounded-xl border border-border bg-card">
+                    <div className="aspect-[16/10] animate-pulse bg-muted" />
+                    <div className="space-y-2 p-4">
+                      <div className="h-3 w-1/3 animate-pulse rounded bg-muted" />
+                      <div className="h-4 w-4/5 animate-pulse rounded bg-muted" />
+                      <div className="h-3 w-1/2 animate-pulse rounded bg-muted" />
+                    </div>
+                  </div>
                 ))}
               </div>
-            </div>
-          )}
+            )}
 
-          {!loading && filtered.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              {filtered.map((c, i) => (
-                <motion.div
-                  key={c.id}
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: i * 0.04 }}
+            {!loading && filtered.length === 0 && (
+              <div className="mt-6 flex flex-col items-center rounded-xl border border-dashed border-border px-6 py-16 text-center">
+                <BookOpen className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} aria-hidden />
+                <p className="mt-3 text-[15px] text-foreground">{t('market.noMatch')}</p>
+                <button
+                  type="button"
+                  onClick={clear}
+                  className="mt-4 inline-flex h-9 items-center rounded-lg border border-border px-4 text-[14px] font-medium text-foreground hover:bg-muted"
                 >
-                  <Link href={`/courses/${c.id}`} className="group block h-full">
-                    <Card className="overflow-hidden border hover:border-foreground/25 hover:shadow-xl transition-all h-full flex flex-col rounded-xl">
-                      <div className="aspect-video bg-muted relative overflow-hidden">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={displayCover(c.thumbnailUrl, c.title, c.subject ?? '')}
-                          alt={c.title}
-                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
-                        />
-                        <span className="absolute top-2.5 left-2.5 text-[12px] font-medium px-2 py-1 rounded bg-white/95 text-foreground shadow-sm">
-                          {t(TYPE_LABEL_KEYS[c.type ?? 'course'] ?? 'market.courses')}
-                        </span>
-                        {freePreviewLabel(c, t) && (
-                          <span className="absolute bottom-2.5 left-2.5 text-[10px] font-semibold px-2 py-1 rounded bg-success text-white shadow-sm">
-                            {freePreviewLabel(c, t)}
-                          </span>
-                        )}
-                      </div>
+                  {t('market.clear')}
+                </button>
+              </div>
+            )}
 
-                      <div className="p-4 flex flex-col flex-1">
-                        <h3 className="font-semibold text-[15px] leading-snug text-foreground mb-1 line-clamp-2 group-hover:text-primary transition-colors">
-                          {c.title}
-                        </h3>
-                        <p className="text-xs text-muted-foreground mb-2">{c.ownerName ?? 'Poket School'}</p>
+            {!loading && filtered.length > 0 && (
+              <ul className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                {filtered.map(c => (
+                  <li key={c.id}>
+                    <CourseCard course={c} t={t} priceLabel={courseLabel} conversion={courseConversion} />
+                  </li>
+                ))}
+              </ul>
+            )}
 
-                        <div className="flex items-center gap-1.5 mb-2">
-                          <span className="text-[13px] font-semibold text-[var(--ps-cyan-text)] tabular-nums">{t('market.new')}</span>
-                          <span className="flex items-center gap-0.5">
-                            {[1, 2, 3, 4, 5].map(n => (
-                              <Star key={n} className="w-3 h-3 fill-[var(--ps-cyan-text)] text-[var(--ps-cyan-text)]" />
-                            ))}
-                          </span>
-                          <span className="text-[11px] text-muted-foreground">
-                            ({(c.enrollmentCount ?? 0).toLocaleString()})
-                          </span>
-                        </div>
+            {!loading && suggested.length > 0 && filtered[0] && (
+              <section className="mt-12 border-t border-border pt-6">
+                <h2 className="text-[14px] font-medium text-foreground">
+                  {t('market.related', { title: filtered[0].title })}
+                </h2>
+                <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
+                  {suggested.map(course => (
+                    <Link
+                      key={course.id}
+                      href={`/courses/${course.id}`}
+                      className="flex w-[260px] shrink-0 items-center gap-3 rounded-lg border border-border bg-card p-3 transition-colors hover:border-foreground/20"
+                    >
+                      <span className="h-10 w-8 shrink-0 rounded-[3px]" style={{ background: jacketFor(course.id).cloth }} aria-hidden />
+                      <span className="min-w-0">
+                        <span className="block truncate text-[14px] font-medium text-foreground">{course.title}</span>
+                        <span className="block truncate text-[12px] text-muted-foreground">{course.subject || course.level || t('market.course')}</span>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+          </section>
+        </div>
+      )}
+    </div>
+  );
+}
 
-                        <p className="text-[11px] text-muted-foreground mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-                          {c.durationHours ? <span>{t('market.hours', { count: c.durationHours })}</span> : null}
-                          {c.level && <><span aria-hidden>·</span><span>{c.level}</span></>}
-                          {c.subject && <><span aria-hidden>·</span><span className="truncate">{c.subject}</span></>}
-                        </p>
+interface Row { id: string; label: string; count: number }
 
-                        <div className="mt-auto flex items-baseline gap-2">
-                          <span className={`text-lg font-semibold ${c.price ? 'text-foreground' : 'text-success'}`}>
-                            {!c.price || c.price <= 0 ? t('market.free') : courseLabel(c.price, c.currency)}
-                          </span>
-                          {courseConversion(c.price, c.currency) && (
-                            <span className="text-xs font-medium text-muted-foreground">
-                              {t('market.approx', { amount: courseConversion(c.price, c.currency) })}
-                            </span>
-                          )}
-                          {tierBadge(c) && (
-                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
-                              {tierBadge(c)}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </Card>
-                  </Link>
-                </motion.div>
-              ))}
-            </div>
+function FilterGroup({ title, rows, value, onChange }: { title: string; rows: Row[]; value: string; onChange: (id: string) => void }) {
+  return (
+    <div>
+      <p className="px-2.5 pb-2 text-[12px] font-medium text-muted-foreground">{title}</p>
+      <ul className="flex flex-col gap-0.5">
+        {rows.map(row => {
+          const active = row.id === value;
+          return (
+            <li key={row.id}>
+              <button
+                type="button"
+                onClick={() => onChange(row.id)}
+                aria-pressed={active}
+                className={`flex h-8 w-full items-center justify-between gap-2 rounded-lg px-2.5 text-left text-[14px] transition-colors ${
+                  active ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+                }`}
+              >
+                <span className="truncate">{row.label}</span>
+                <span className="font-mono text-[12px] tabular-nums text-muted-foreground">{row.count}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function MobileSelect({ label, value, rows, onChange }: { label: string; value: string; rows: Row[]; onChange: (id: string) => void }) {
+  return (
+    <label className="flex min-w-0 flex-col gap-1">
+      <span className="text-[12px] font-medium text-muted-foreground">{label}</span>
+      <select
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        className="h-9 w-full min-w-0 rounded-lg border border-border bg-card px-2.5 text-[14px] text-foreground outline-none focus-visible:border-primary"
+      >
+        {rows.map(row => <option key={row.id} value={row.id}>{row.label} ({row.count})</option>)}
+      </select>
+    </label>
+  );
+}
+
+function CourseCard({
+  course: c,
+  t,
+  priceLabel,
+  conversion,
+}: {
+  course: Course;
+  t: T;
+  priceLabel: (amount: number, currency?: string) => string;
+  conversion: (amount?: number, currency?: string) => string | null | undefined;
+}) {
+  const typeLabel = t(TYPE_LABEL_KEYS[c.type ?? 'course'] ?? 'market.course');
+  const preview = freePreviewLabel(c, t);
+  const tier = tierBadge(c);
+  const paid = !!c.price && c.price > 0;
+  const approx = paid ? conversion(c.price, c.currency) : null;
+  const meta = [c.level, c.durationHours ? t('market.hours', { count: c.durationHours }) : ''].filter(Boolean);
+
+  return (
+    <Link
+      href={`/courses/${c.id}`}
+      className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-[border-color,box-shadow] hover:border-foreground/20 hover:shadow-[0_4px_16px_rgba(16,24,40,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+    >
+      <div className="relative aspect-[16/10] overflow-hidden border-b border-border">
+        {hasCoverArt(c.thumbnailUrl) ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={c.thumbnailUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
+        ) : (
+          <ClothCover course={c} typeLabel={typeLabel} />
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col p-4">
+        <p className="truncate text-[12px] text-muted-foreground">
+          {[typeLabel, c.subject].filter(Boolean).join(' · ')}
+        </p>
+        <h3 className="mt-1.5 line-clamp-2 text-[15px] font-medium leading-snug text-foreground group-hover:underline group-hover:decoration-foreground/30 group-hover:underline-offset-4">
+          {c.title}
+        </h3>
+        <p className="mt-1 truncate text-[13px] text-muted-foreground">{ownerLabel(c.ownerName)}</p>
+        {meta.length > 0 && (
+          <p className="mt-2 truncate text-[12px] text-muted-foreground">{meta.join(' · ')}</p>
+        )}
+
+        <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+          <div className="flex min-w-0 items-baseline gap-2">
+            <span className="text-[16px] font-medium tabular-nums text-foreground">
+              {paid ? priceLabel(c.price!, c.currency) : t('market.free')}
+            </span>
+            {approx && (
+              <span className="truncate text-[12px] tabular-nums text-muted-foreground">{t('market.approx', { amount: approx })}</span>
+            )}
+          </div>
+          {(tier || (paid && preview)) && (
+            <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+              {tier || preview}
+            </span>
           )}
         </div>
-      </section>
+      </div>
+    </Link>
+  );
+}
+
+/** The course as a cloth-bound exercise book, when it has no cover picture. */
+function ClothCover({ course: c, typeLabel }: { course: Course; typeLabel: string }) {
+  const j = jacketFor(c.id);
+  return (
+    <div
+      className="flex h-full w-full flex-col justify-between p-5 pl-7"
+      style={{
+        background: `linear-gradient(90deg, rgba(0,0,0,0.22) 0, rgba(0,0,0,0.22) 10px, rgba(255,255,255,0.06) 11px, transparent 12px), ${j.cloth}`,
+        color: j.print,
+      }}
+      aria-hidden
+    >
+      <span className="text-[11px] font-medium opacity-75">{c.subject || typeLabel}</span>
+      <span
+        className="line-clamp-3 text-[22px] leading-[1.15]"
+        style={{ fontFamily: 'var(--pk-serif, "Newsreader", Georgia, serif)' }}
+      >
+        {c.title}
+      </span>
+      <span className="flex items-center gap-2">
+        <span className="h-px w-6" style={{ background: j.foil }} />
+        <span className="text-[11px] opacity-75">{c.level || typeLabel}</span>
+      </span>
     </div>
+  );
+}
+
+function OpeningSoon({ t }: { t: T }) {
+  return (
+    <section className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6 sm:py-16">
+      <div className="max-w-3xl">
+        <p className="text-[13px] font-medium text-muted-foreground">{t('market.opening')}</p>
+        <h2 className="mt-3 text-[28px] font-medium leading-tight tracking-[-0.01em] text-foreground sm:text-[32px]">{t('market.shelves')}</h2>
+        <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{t('market.shelvesBody')}</p>
+      </div>
+      <div className="mt-8 grid max-w-3xl gap-3 sm:grid-cols-2">
+        <Link href="/ai-studio" className="group flex items-start gap-3 rounded-xl border border-border bg-card p-5 transition-colors hover:border-foreground/20">
+          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden />
+          <span className="min-w-0">
+            <span className="block text-[14px] font-medium text-foreground">{t('market.meanwhile')}</span>
+            <span className="mt-1 block text-[13px] leading-relaxed text-muted-foreground">{t('market.meanwhileBody')}</span>
+            <span className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-primary">
+              {t('market.openStudio')}
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden />
+            </span>
+          </span>
+        </Link>
+        <a
+          href="mailto:educators@poketschool.ai?subject=Teach%20with%20Poket%20School"
+          className="group flex items-start gap-3 rounded-xl border border-border bg-card p-5 transition-colors hover:border-foreground/20"
+        >
+          <Mail className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden />
+          <span className="min-w-0">
+            <span className="block text-[14px] font-medium text-foreground">{t('market.teach')}</span>
+            <span className="mt-1 block text-[13px] leading-relaxed text-muted-foreground">{t('market.teachBody')}</span>
+            <span className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-primary">
+              educators@poketschool.ai
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden />
+            </span>
+          </span>
+        </a>
+      </div>
+    </section>
   );
 }
