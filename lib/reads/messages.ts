@@ -232,6 +232,18 @@ export const READS_EN = {
   'reads.filter.courses': 'Courses',
   'reads.filter.books': 'Books',
   'reads.filter.free': 'Free',
+  'reads.shelf.label': 'The Poket Reads shelf',
+  'reads.shelf.tabs': 'Shelf sections',
+  'reads.shelf.prev': 'Previous book',
+  'reads.shelf.next': 'Next book',
+  'reads.shelf.open': 'Open',
+  'reads.shelf.openBook': 'Open this book',
+  'reads.shelf.close': 'Close',
+  'reads.shelf.details': 'Book details',
+  'reads.shelf.chapters': '{{count}} chapters',
+  'reads.shelf.chapter': '1 chapter',
+  'reads.shelf.hint': 'Drag the shelf, scroll sideways or use the arrow keys',
+  'reads.shelf.more': 'More on the shelf',
 } as const;
 
 export type ReadsKey = keyof typeof READS_EN;

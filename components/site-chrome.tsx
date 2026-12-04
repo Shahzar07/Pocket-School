@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 import { AuthProvider } from '@/components/auth-provider';
 import { CookieConsent } from '@/components/cookie-consent';
 import { I18nProvider } from '@/components/i18n-provider';
-import { ModuleHeader } from '@/components/module-header';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { TenantChrome } from '@/components/tenant-chrome';
@@ -20,7 +19,6 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           <WhiteLabelProvider>
             <SiteHeader />
             <TenantChrome />
-            <ModuleHeader />
             <div id="content">{children}</div>
             <SiteFooter />
             <CookieConsent />

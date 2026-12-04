@@ -21,10 +21,10 @@ export function ThemeToggle({ onDark = false }: { onDark?: boolean }) {
       type="button"
       onClick={() => setTheme(dark ? 'light' : 'dark')}
       aria-label={dark ? t('landing.theme.toLight') : t('landing.theme.toDark')}
-      className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl border ${
+      className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors ${
         onDark
-          ? 'border-white/30 text-white hover:bg-white/10'
-          : 'border-border bg-card text-foreground hover:bg-muted'
+          ? 'text-white/90 hover:bg-white/10'
+          : 'text-muted-foreground hover:bg-muted hover:text-foreground'
       }`}
     >
       {dark ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}

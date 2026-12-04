@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { BookCover } from '@/components/shelf/book-cover';
+import { ShelfHero, type ShelfBook } from '@/components/reads/shelf-hero';
 import { useShelfProfile } from '@/components/shelf/profile-bar';
-import { Chip, Hero, ResultGrid, SearchField, ShelfRow } from '@/components/shelf/ui';
+import { Chip, ResultGrid, SearchField, ShelfRow } from '@/components/shelf/ui';
 import { bookToShelf, topTen, visibleBooks } from '@/lib/shelf/catalogue';
 import { seedCourseViews, courseToShelf, relatedCoursesForBook } from '@/lib/shelf/catalogue';
 import { SAMPLE_OWNED, SAMPLE_READER, ownsBook, subscriptionIncludes } from '@/lib/reads/access';
@@ -13,11 +13,32 @@ import { bookById } from '@/lib/reads/seed';
 import { usePublishedStudioBooks } from '@/components/reads/use-studio-shelf';
 import { viewerCurrency } from '@/lib/platform/pricing';
 import { recommend } from '@/lib/shelf/recommend';
-import { minutesToday, myList, progressMap, streakDays, toggleList } from '@/lib/shelf/storage';
+import { minutesToday, myList, progressMap, streakDays } from '@/lib/shelf/storage';
 import { readAwards } from '@/lib/platform/gamification';
 import { localDateKey, readingGoal } from '@/lib/platform/reading';
 import { booksFinishedFromProgress, parentReadingReport } from '@/lib/platform/reports';
 import type { ShelfItem } from '@/lib/shelf/types';
+import type { Book } from '@/lib/reads/types';
+
+const SHELF_ORDER: Record<string, number> = { general: 0, academic: 1, childrens_stories: 2 };
+
+function toShelfBook(book: Book, age: string): ShelfBook {
+  const tag = book.curriculumTags[0];
+  const course = tag ? [tag.programme, tag.subject].filter((part, i, all) => part && all.indexOf(part) === i).join(' · ') : undefined;
+  return {
+    id: book.id,
+    title: book.title,
+    genre: book.genre,
+    course,
+    category: book.category,
+    blurb: book.blurb,
+    chapters: book.chapters.length,
+    age,
+    image: book.cover.image,
+    readHref: `/reads/read/${book.id}`,
+    detailHref: `/reads/book/${book.id}`,
+  };
+}
 
 export function ReadsHome() {
   const t = useReadsT();
@@ -44,6 +65,12 @@ export function ReadsHome() {
     const item = bookToShelf(book, SAMPLE_READER, SAMPLE_OWNED, progress[book.id]?.percent, currency);
     return item;
   }), [profile.maxAge, progress, currency, studioBooks]);
+
+  const shelfBooks = useMemo(() => visibleBooks(profile.maxAge, studioBooks)
+    .map(book => toShelfBook(book, t('reads.detail.age', { rating: book.ageRating })))
+    .sort((a, b) => (SHELF_ORDER[a.category] ?? 9) - (SHELF_ORDER[b.category] ?? 9)),
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [profile.maxAge, studioBooks]);
 
   const courses = useMemo(() => seedCourseViews().map(c => courseToShelf(c, progress[c.id]?.percent, currency)), [progress, currency]);
 
@@ -94,27 +121,49 @@ export function ReadsHome() {
   const awards = readAwards(profile.id);
 
   return (
-    <div className="space-y-8">
-      {profile.kind !== 'parent' && (
-        <p className="rounded-2xl border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan-soft)] px-4 py-3 text-[13px] leading-relaxed text-[var(--ps-cyan-text)]">
-          {t('reads.previewBanner')}
-        </p>
-      )}
+    <div>
+      <ShelfHero
+        books={shelfBooks}
+        startId={heroBook.id}
+        tabs={[
+          { id: 'all', label: t('reads.filter.all') },
+          { id: 'general', label: t('reads.filter.general') },
+          { id: 'academic', label: t('reads.filter.academic') },
+          { id: 'childrens_stories', label: t('reads.filter.childrens') },
+        ]}
+        labels={{
+          shelf: t('reads.shelf.label'),
+          tabs: t('reads.shelf.tabs'),
+          prev: t('reads.shelf.prev'),
+          next: t('reads.shelf.next'),
+          open: t('reads.shelf.open'),
+          openBook: t('reads.shelf.openBook'),
+          close: t('reads.shelf.close'),
+          read: t('reads.detail.read'),
+          details: t('reads.shelf.details'),
+          byline: t('reads.detail.by'),
+          chapters: count => (count === 1 ? t('reads.shelf.chapter') : t('reads.shelf.chapters', { count })),
+          hint: t('reads.shelf.hint'),
+        }}
+      />
 
+      <div className="mx-auto max-w-[1240px] space-y-10 px-4 py-10 sm:px-6">
       {profile.kind === 'parent' ? <FamilyReport /> : (
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="rounded-2xl border border-border bg-card px-4 py-3 shadow-[var(--shadow-card)]">
-            <p className="text-[12px] font-medium text-muted-foreground">{t('reads.home.streak', { count: streak })}</p>
-            <p className="mt-1 text-sm text-foreground">{t('reads.home.goalCategory')}</p>
-            {awards.xp > 0 && <p className="text-[12px] text-muted-foreground">{t('reads.home.xp', { count: awards.xp })}</p>}
+        <div className="grid gap-3 sm:grid-cols-[auto_1fr]">
+          <div className="rounded-xl border border-border bg-card px-4 py-3">
+            <p className="text-[12px] text-muted-foreground">{t('reads.home.goalCategory')}</p>
+            <p className="mt-1 text-[15px] font-medium tabular-nums text-foreground">
+              {t('reads.home.streak', { count: streak })}
+              {awards.xp > 0 && <span className="ml-2 text-[13px] font-normal text-muted-foreground">{t('reads.home.xp', { count: awards.xp })}</span>}
+            </p>
           </div>
-          <div className="min-w-[200px] flex-1 rounded-2xl border border-border bg-card px-4 py-3 shadow-[var(--shadow-card)]">
+          <div className="rounded-xl border border-border bg-card px-4 py-3">
             <div className="flex items-center justify-between text-[12px] text-muted-foreground">
               <span>{t('reads.home.goal')}</span>
-              <span className="font-semibold text-foreground">{t('reads.home.goalProgress', { done: Math.min(today, goal), goal })}</span>
+              <span className="font-medium tabular-nums text-foreground">{t('reads.home.goalProgress', { done: Math.min(today, goal), goal })}</span>
             </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-              <div className="h-full rounded-full bg-[var(--ps-cyan)]" style={{ width: `${Math.min(100, (today / goal) * 100)}%` }} />
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
+              <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (today / goal) * 100)}%` }} />
             </div>
           </div>
         </div>
@@ -145,18 +194,6 @@ export function ReadsHome() {
         </section>
       ) : (
         <>
-          <Hero
-            eyebrow={heroItem.extra ?? heroBook.genre}
-            title={heroItem.title}
-            description={heroBook.blurb}
-            badges={[heroItem.badge]}
-            primary={{ href: `/reads/read/${heroBook.id}`, label: t('reads.detail.read') }}
-            listed={list.includes(heroBook.id)}
-            onToggleList={() => setList(toggleList(profile.id, heroBook.id))}
-            listLabel={t('reads.myList')}
-            listedLabel={t('reads.listed')}
-            visual={heroBook.cover ? <BookCover title={heroBook.title} cover={heroBook.cover} className="h-full min-h-[260px]" /> : null}
-          />
           <ShelfRow title={t('reads.home.continue')} items={continueItems} />
           <ShelfRow title={t('reads.home.top')} items={topTen(books)} ranked />
           <ShelfRow title={t('reads.home.trending')} items={trending.slice(0, 8)} />
@@ -172,6 +209,8 @@ export function ReadsHome() {
       )}
       <p className="sr-only">{ownsBook('harbour-light', SAMPLE_READER, SAMPLE_OWNED) ? 'owned' : ''}{subscriptionIncludes(heroBook, SAMPLE_READER) ? 'included' : ''}</p>
       <Link href="/reads/library" className="sr-only">{t('reads.nav.library')}</Link>
+      {profile.kind !== 'parent' && <p className="text-[13px] text-muted-foreground">{t('reads.previewBanner')}</p>}
+      </div>
     </div>
   );
 }

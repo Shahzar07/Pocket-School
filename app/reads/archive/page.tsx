@@ -1,12 +1,6 @@
-import type { Metadata } from 'next';
-import { VhsArchive } from '@/components/reads/vhs-archive';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = {
-  title: 'Leon Vasari — Film Archive',
-  description: 'A curved shelf of twelve films, 1958 to 1989.',
-  robots: { index: false, follow: false },
-};
-
+// The shelf now lives on the Reads home page.
 export default function ArchivePage() {
-  return <VhsArchive backHref="/reads" />;
+  redirect('/reads');
 }

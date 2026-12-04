@@ -7,6 +7,8 @@ import { useReadsT } from '@/lib/reads/i18n';
 import { ProfileSwitch, useShelfProfile } from '@/components/shelf/profile-bar';
 import { ACCOUNT_MODES, readAccountMode, writeAccountMode, type AccountMode } from '@/lib/platform/roles';
 import type { ReadsKey } from '@/lib/reads/messages';
+import { PoketWordmark } from '@/components/poket-wordmark';
+import { useAuthSTORE } from '@/hooks/use-auth';
 
 const MODE_KEYS: Record<AccountMode, ReadsKey> = {
   student: 'reads.mode.student',
@@ -27,28 +29,34 @@ const LINKS = [
 export function ReadsShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const t = useReadsT();
+  const user = useAuthSTORE(state => state.user);
   const { profile, choose } = useShelfProfile();
   const [mode, setMode] = useState<AccountMode>('student');
   const reading = pathname.startsWith('/reads/read/');
 
   useEffect(() => { setMode(readAccountMode()); }, []);
+  const isActive = (href: string) => (href === '/reads' ? pathname === '/reads' : pathname.startsWith(href));
   if (reading) return <>{children}</>;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-4 px-4 sm:px-6">
-          <Link href="/reads" className="font-heading text-[22px] tracking-[-0.04em] text-foreground">
+      <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md backdrop-saturate-150">
+        <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-2 px-4 sm:px-6">
+          <Link href={user ? '/dashboard' : '/'} className="flex shrink-0 items-center rounded-lg text-foreground" aria-label="Poket">
+            <PoketWordmark className="!h-auto !w-[96px]" />
+          </Link>
+          <span className="mx-2 h-5 w-px rotate-12 bg-border" aria-hidden />
+          <Link href="/reads" className="mr-3 shrink-0 text-[15px] font-medium text-foreground">
             {t('reads.brand')}
           </Link>
-          <nav className="hidden items-center gap-1 md:flex" aria-label={t('reads.brand')}>
+          <nav className="hidden items-center gap-0.5 md:flex" aria-label={t('reads.brand')}>
             {LINKS.map(link => {
-              const active = link.href === '/reads' ? pathname === '/reads' : pathname.startsWith(link.href);
+              const active = isActive(link.href);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`rounded-full px-3 py-1.5 text-[13px] font-semibold ${active ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'}`}
+                  className={`inline-flex h-8 items-center rounded-lg px-3 text-[14px] font-medium transition-colors ${active ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'}`}
                   aria-current={active ? 'page' : undefined}
                 >
                   {t(link.key)}
@@ -57,35 +65,41 @@ export function ReadsShell({ children }: { children: ReactNode }) {
             })}
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <label className="hidden items-center gap-2 text-[12px] font-semibold text-muted-foreground sm:flex">
-              {t('reads.mode.label')}
-              <select
-                aria-label={t('reads.mode.label')}
-                value={mode}
-                onChange={event => {
-                  const next = event.target.value as AccountMode;
-                  setMode(next);
-                  writeAccountMode(next);
-                }}
-                className="h-9 rounded-full border border-border bg-background px-3 text-[13px] font-semibold text-foreground"
-              >
-                {ACCOUNT_MODES.map(item => (
-                  <option key={item} value={item}>{t(MODE_KEYS[item])}</option>
-                ))}
-              </select>
-            </label>
+            <select
+              aria-label={t('reads.mode.label')}
+              title={t('reads.mode.label')}
+              value={mode}
+              onChange={event => {
+                const next = event.target.value as AccountMode;
+                setMode(next);
+                writeAccountMode(next);
+              }}
+              className="hidden h-8 rounded-lg border border-border bg-background px-2 text-[13px] font-medium text-foreground lg:block"
+            >
+              {ACCOUNT_MODES.map(item => (
+                <option key={item} value={item}>{t(MODE_KEYS[item])}</option>
+              ))}
+            </select>
             <ProfileSwitch profile={profile} onChoose={choose} label={t('reads.profile.switch')} />
           </div>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-4 pb-3 md:hidden [scrollbar-width:none]">
-          {LINKS.map(link => (
-            <Link key={link.href} href={link.href} className="shrink-0 rounded-full bg-muted px-3 py-1.5 text-[12px] font-semibold">
-              {t(link.key)}
-            </Link>
-          ))}
+        <nav className="flex gap-1 overflow-x-auto px-4 pb-2 md:hidden [scrollbar-width:none]" aria-label={t('reads.brand')}>
+          {LINKS.map(link => {
+            const active = isActive(link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={active ? 'page' : undefined}
+                className={`inline-flex h-8 shrink-0 items-center rounded-lg px-3 text-[13px] font-medium ${active ? 'bg-muted text-foreground' : 'text-muted-foreground'}`}
+              >
+                {t(link.key)}
+              </Link>
+            );
+          })}
         </nav>
       </header>
-      <main className="mx-auto max-w-[1240px] px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+      <main className={pathname === '/reads' ? '' : 'mx-auto max-w-[1240px] px-4 py-6 sm:px-6 sm:py-8'}>{children}</main>
     </div>
   );
 }

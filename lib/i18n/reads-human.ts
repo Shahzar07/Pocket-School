@@ -21,6 +21,17 @@ function nest(flat: Record<string, string>): Record<string, unknown> {
 }
 
 const ms: Record<string, string> = {
+  'reads.shelf.label': 'Rak Poket Reads',
+  'reads.shelf.tabs': 'Bahagian rak',
+  'reads.shelf.prev': 'Buku sebelumnya',
+  'reads.shelf.next': 'Buku seterusnya',
+  'reads.shelf.open': 'Buka',
+  'reads.shelf.openBook': 'Buka buku ini',
+  'reads.shelf.close': 'Tutup',
+  'reads.shelf.details': 'Butiran buku',
+  'reads.shelf.chapters': '{{count}} bab',
+  'reads.shelf.chapter': '1 bab',
+  'reads.shelf.hint': 'Seret rak, tatal ke sisi atau guna kekunci anak panah',
   'reads.brand': 'Poket Reads',
   'reads.nav.home': 'Laman',
   'reads.nav.subscribe': 'Langgan',
@@ -241,6 +252,17 @@ const ms: Record<string, string> = {
 };
 
 const zh: Record<string, string> = {
+  'reads.shelf.label': 'Poket Reads 书架',
+  'reads.shelf.tabs': '书架分类',
+  'reads.shelf.prev': '上一本',
+  'reads.shelf.next': '下一本',
+  'reads.shelf.open': '打开',
+  'reads.shelf.openBook': '打开这本书',
+  'reads.shelf.close': '关闭',
+  'reads.shelf.details': '书籍详情',
+  'reads.shelf.chapters': '{{count}} 章',
+  'reads.shelf.chapter': '1 章',
+  'reads.shelf.hint': '拖动书架、横向滚动或使用方向键',
   'reads.brand': 'Poket Reads',
   'reads.nav.home': '首页',
   'reads.nav.subscribe': '订阅',
@@ -461,6 +483,17 @@ const zh: Record<string, string> = {
 };
 
 const ta: Record<string, string> = {
+  'reads.shelf.label': 'Poket Reads அலமாரி',
+  'reads.shelf.tabs': 'அலமாரிப் பிரிவுகள்',
+  'reads.shelf.prev': 'முந்தைய புத்தகம்',
+  'reads.shelf.next': 'அடுத்த புத்தகம்',
+  'reads.shelf.open': 'திற',
+  'reads.shelf.openBook': 'இந்தப் புத்தகத்தைத் திற',
+  'reads.shelf.close': 'மூடு',
+  'reads.shelf.details': 'புத்தக விவரங்கள்',
+  'reads.shelf.chapters': '{{count}} அத்தியாயங்கள்',
+  'reads.shelf.chapter': '1 அத்தியாயம்',
+  'reads.shelf.hint': 'அலமாரியை இழுக்கவும், பக்கவாட்டில் உருட்டவும் அல்லது அம்புக்குறி விசைகளைப் பயன்படுத்தவும்',
   'reads.brand': 'Poket Reads',
   'reads.nav.home': 'முகப்பு',
   'reads.nav.subscribe': 'சந்தா',

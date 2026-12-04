@@ -136,7 +136,7 @@ export function MarketHome() {
             listedLabel={t('reads.listed')}
             visual={
               hero.kind === 'book' && hero.cover
-                ? <BookCover title={hero.title} cover={hero.cover} className="h-full min-h-[260px]" />
+                ? <BookCover id={hero.id} title={hero.title} cover={hero.cover} className="h-full min-h-[260px]" />
                 : hero.image
                   ? (
                     // eslint-disable-next-line @next/next/no-img-element

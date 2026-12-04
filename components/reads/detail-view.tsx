@@ -103,7 +103,7 @@ export function BookDetail({ bookId }: { bookId: string }) {
   return (
     <article className="space-y-8">
       <div className="grid items-start gap-8 lg:grid-cols-[280px_1fr]">
-        <BookCover title={title} cover={book.cover} className="aspect-[2/3] w-full max-w-[280px] rounded-xl shadow-[var(--shadow-card-hover)]" />
+        <BookCover id={book.id} title={title} cover={book.cover} className="aspect-[2/3] w-full max-w-[280px] rounded-xl shadow-[var(--shadow-card-hover)]" />
         <div>
           <p className="text-[12px] font-medium text-[var(--ps-cyan-text)]">{book.genre} · {t('reads.detail.by')}</p>
           <h1 className="mt-2 font-heading text-[42px] leading-[0.98] tracking-[-0.04em] sm:text-[56px]">{title}</h1>

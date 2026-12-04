@@ -33,7 +33,7 @@ export function Poster({ item, rank }: { item: ShelfItem; rank?: number }) {
       )}
       <div className={`relative overflow-hidden rounded-xl shadow-[var(--shadow-card)] transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[var(--shadow-card-hover)] ${rank ? 'ml-8' : ''}`}>
         {item.kind === 'book' && item.cover ? (
-          <BookCover title={item.title} cover={item.cover} className="aspect-[2/3] w-full" />
+          <BookCover id={item.id} title={item.title} cover={item.cover} className="aspect-[2/3] w-full" />
         ) : (
           <div className="relative aspect-[16/10] bg-muted">
             {item.image && (
