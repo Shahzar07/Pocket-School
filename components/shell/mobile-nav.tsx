@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, Plus } from 'lucide-react';
 import { roleHome, type DashRole } from '@/lib/dashboard/home';
+import { Selection } from '@/components/motion/selection';
 import { CategoryIcon } from '@/components/dashboard/icons';
 
 export type ShellRole = 'student' | 'teacher' | 'parent' | 'admin' | 'institution_admin' | 'partner_merchant';
@@ -76,6 +77,8 @@ export function MobileNav({ role, onMore }: { role: ShellRole; onMore: () => voi
               aria-current={path === tab.href || (tab.id !== 'home' && path.startsWith(tab.href + '/')) ? 'page' : undefined}
               className="flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-foreground"
             >
+              {(path === tab.href || (tab.id !== 'home' && path.startsWith(tab.href + '/'))) &&
+                <Selection id="portal-mobile-nav" line />}
               <CategoryIcon category={tab.category} className="h-6 w-6" />
               {tab.label}
             </Link>

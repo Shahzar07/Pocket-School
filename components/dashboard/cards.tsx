@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { StickyNote } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Badge as Count } from '@/components/ui/status-badge';
+import { ArrowUpRight, BookOpen, Building2, Files, GraduationCap, Inbox, ListChecks, ShieldCheck, Siren, StickyNote, Users, type LucideIcon } from 'lucide-react';
 import { ALERT_TONE, type AlertTone, type DashCategory } from '@/lib/dashboard/home';
 import { CategoryIcon } from './icons';
 
 export function DashSkeleton({ className = '' }: { className?: string }) {
-  return <div className={`ps-skeleton rounded-xl ${className}`} aria-hidden="true" />;
+  return <Skeleton className={className} />;
 }
 
 export function Sparkline({ series, label }: { series: number[]; label: string }) {
@@ -71,7 +73,7 @@ export function StatCard({
   ring?: number;
 }) {
   return (
-    <article className="flex flex-col rounded-xl border border-border bg-card p-4">
+    <article data-metric className="flex flex-col rounded-2xl border border-border bg-card p-4">
       <p className="text-[13px] text-muted-foreground">{label}</p>
       <p className="mt-2 text-[24px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-foreground">{value}</p>
       {typeof ring === 'number' ? (
@@ -132,6 +134,11 @@ export function EmptyState({ title, detail }: { title: string; detail: string })
   );
 }
 
+const tileIcons: Record<string, LucideIcon> = {
+  curriculum: Files, courses: GraduationCap, users: Users, institutions: Building2,
+  tasks: ListChecks, queues: Inbox, 'safety-desk': ShieldCheck, emergency: Siren, books: BookOpen,
+};
+
 export function TileLink({
   href,
   label,
@@ -149,25 +156,24 @@ export function TileLink({
   icon?: 'sticky-note';
   children?: ReactNode;
 }) {
+  const TileIcon = icon === 'sticky-note' ? StickyNote : tileIcons[href.split('/').pop() ?? ''];
   return (
-    <div className="relative flex flex-col gap-2 rounded-xl border border-border bg-card">
+    <div data-tile={category} className="relative flex min-w-0 flex-col gap-2 rounded-2xl border border-border bg-card">
       <Link
         href={href}
-        className="flex items-center gap-3 rounded-xl p-3 text-foreground transition-colors hover:bg-muted"
+        className="flex h-full items-center gap-3 rounded-2xl p-3.5 text-foreground"
       >
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
-          {icon === 'sticky-note' ? <StickyNote className="h-4 w-4" strokeWidth={1.75} aria-hidden /> : <CategoryIcon category={category} className="h-4 w-4" />}
+        <span className="tile-icon grid size-9 shrink-0 place-items-center rounded-xl">
+          {TileIcon ? <TileIcon size={18} strokeWidth={1.8} aria-hidden /> : <CategoryIcon category={category} className="size-[18px]" />}
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-[13px] font-medium">{label}</span>
-          {hint ? <span className="block truncate text-[12px] text-muted-foreground">{hint}</span> : null}
+          <span className="block text-sm font-semibold">{label}</span>
+          {hint ? <span className="mt-0.5 block text-xs text-muted-foreground">{hint}</span> : null}
+        </span>
+        <span className="tile-end ms-auto shrink-0">
+          {badge && badge > 0 ? <Count count={badge} max={9} tone="purple" /> : <ArrowUpRight size={16} className="rtl:-scale-x-100" aria-hidden />}
         </span>
       </Link>
-      {badge && badge > 0 ? (
-        <span className="absolute end-3 top-3 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-medium tabular-nums text-primary-foreground">
-          {badge > 9 ? '9+' : badge}
-        </span>
-      ) : null}
       {children ? <div className="px-3 pb-3">{children}</div> : null}
     </div>
   );

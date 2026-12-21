@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
+import { MenuIcon } from "@/components/motion/menu-icon";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { PoketWordmark } from "@/components/poket-wordmark";
 import { useAuthSTORE } from "@/hooks/use-auth";
 import { isAdmin } from "@/lib/roles";
@@ -149,7 +150,7 @@ export function SiteHeader() {
                 <ChevronDown size={14} strokeWidth={1.75} className={`transition-transform ${moreOpen ? "rotate-180" : ""}`} aria-hidden />
               </button>
               {moreOpen && (
-                <div className="absolute left-0 top-full mt-2 w-[460px] overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-lg">
+                <div className="ps-pop absolute left-0 top-full mt-2 w-[460px] overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-lg">
                   <div className="grid grid-cols-2 gap-1 p-2">
                     <div className="flex flex-col">
                       {more.map((item) => (
@@ -207,7 +208,7 @@ export function SiteHeader() {
               aria-controls="site-navigation"
               onClick={() => setMobileOpen((open) => !open)}
             >
-              {mobileOpen ? <X size={18} strokeWidth={1.75} /> : <Menu size={18} strokeWidth={1.75} />}
+              <MenuIcon open={mobileOpen} size={20} strokeWidth={1.8} />
             </button>
           </div>
         </div>

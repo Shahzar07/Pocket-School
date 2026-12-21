@@ -1,7 +1,10 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { useMemo, useState, type ReactNode } from 'react';
+import { Badge as StatusBadge } from '@/components/ui/status-badge';
+import { Selection } from '@/components/motion/selection';
+import { WorkStatus } from '@/components/motion/work-status';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { GripVertical, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -226,6 +229,8 @@ export function TeacherCourseStudio({
   const lecture = section?.lectures.find(item => item.id === lectureId) ?? section?.lectures[0];
   const numericPrice = free ? 0 : Number(price) || 0;
   const localPrice = courseLabel(numericPrice, 'USD');
+  const stepIndicator = useId();
+  const draftsExcluded = sections.some(group => group.lectures.some(item => item.original?.status === 'draft' && !item.publishDraft));
   const decision = publishDecision({ intent: 'publish', policy, role });
 
   const product = useMemo(() => ({
@@ -399,15 +404,18 @@ export function TeacherCourseStudio({
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 pb-16">
+    <div data-course-studio className="mx-auto max-w-6xl space-y-6 pb-16">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[12px] font-medium text-success">Course studio</p>
           <h1 className="font-heading text-4xl text-foreground">{title || 'New course'}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {decision.status === 'pending_approval' ? 'Marketplace review' : decision.status === 'published' ? 'Ready for your students' : 'Draft'}
-            {savedId ? '' : demo ? ' · preview' : ''}
-          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <StatusBadge dot size="md" tone={decision.status === 'pending_approval' ? 'warning' : 'purple'}>
+              {decision.status === 'pending_approval' ? 'Marketplace review' : decision.status === 'published' ? 'Direct publishing' : 'Draft'}
+              {savedId ? '' : demo ? ' · preview' : ''}
+            </StatusBadge>
+            {draftsExcluded && <StatusBadge dot size="md" tone="warning">Draft lessons excluded</StatusBadge>}
+          </div>
         </div>
         {!savedId && !demo ? (
           <CopyrightSign
@@ -432,17 +440,20 @@ export function TeacherCourseStudio({
         </div>
       </header>
 
-      {statusNote && <p className="rounded-2xl border border-border bg-card px-4 py-3 text-sm" data-studio-status>{statusNote}</p>}
+      {busy && <WorkStatus label="Saving course…" />}
+      {statusNote && !busy && <p className="rounded-2xl border border-border bg-card px-4 py-3 text-sm" data-studio-status>{statusNote}</p>}
 
-      <div inert={busy} aria-busy={busy} className="grid gap-6 lg:grid-cols-[220px_1fr]">
-        <nav className="space-y-2">
+      <div inert={busy} aria-busy={busy} className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <nav className="h-fit space-y-1 rounded-2xl border border-border bg-card p-2">
           {STUDIO_STEPS.map((item, index) => (
             <button
               key={item.id}
               type="button"
               onClick={() => { setStep(item.id); setPreview(false); }}
-              className={`w-full rounded-2xl border px-3 py-3 text-left ${step === item.id && !preview ? 'border-success/40 bg-success/10' : 'border-border bg-card'}`}
+              aria-current={step === item.id && !preview ? 'step' : undefined}
+              className="relative isolate w-full rounded-xl border border-transparent px-3 py-3 text-start transition-colors hover:bg-muted"
             >
+              {step === item.id && !preview && <Selection id={stepIndicator} />}
               <span className="block text-[12px] font-medium text-muted-foreground">Step {index + 1}</span>
               <span className="font-semibold text-foreground">{item.label}</span>
             </button>

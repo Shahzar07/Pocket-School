@@ -102,7 +102,7 @@ export function DashboardSearch({ autoFocus = false, inputId = 'dashboard-search
         onFocus={() => results && setOpen(true)}
       />
       {open && results && (
-        <div className="absolute top-10 left-0 w-full bg-card border border-border rounded-xl shadow-xl z-50 overflow-hidden max-h-80 overflow-y-auto">
+        <div className="ps-pop absolute top-10 left-0 w-full bg-card border border-border rounded-xl shadow-xl z-50 overflow-hidden max-h-80 overflow-y-auto">
           {total === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-6">No results for &ldquo;{query}&rdquo;</p>
           ) : (

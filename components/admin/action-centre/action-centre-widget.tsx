@@ -1,19 +1,21 @@
 'use client';
 
+import { CheckCircle2, ArrowRight } from 'lucide-react';
+import { SkeletonText } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import { countdown, countByType } from '@/lib/admin/tasks';
 import { useAdminTasks } from './use-admin-tasks';
 
 export function ActionCentreWidget() {
-  const { tasks, loading } = useAdminTasks();
+  const { tasks, loading, note } = useAdminTasks();
   const now = Date.now();
   const top = tasks.slice(0, 3);
   const counts = countByType(tasks);
   return (
-    <section aria-label="Action Centre" className="rounded-[24px] border border-border bg-card p-4" data-admin-task-widget="1">
+    <section aria-label="Action Centre" className="rounded-2xl border border-border bg-card p-5" data-admin-task-widget="1">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="font-heading text-xl text-foreground">Action Centre</h2>
-        <Link href="/dashboard/admin/tasks" className="text-sm font-semibold text-primary">Open</Link>
+        <h2 className="font-heading text-lg text-foreground">Action Centre</h2>
+        <Link href="/dashboard/admin/tasks" className="inline-flex items-center gap-1 text-sm font-semibold text-primary">Open <ArrowRight className="rtl:rotate-180" size={14} /></Link>
       </div>
       {counts.length > 0 ? (
         <ul className="mb-3 flex flex-wrap gap-2" data-task-counts="1">
@@ -25,8 +27,9 @@ export function ActionCentreWidget() {
           ))}
         </ul>
       ) : null}
-      {loading ? <p className="text-sm text-foreground">Loading tasks…</p> : null}
-      {!loading && top.length === 0 ? <p className="text-sm text-foreground">Nothing is waiting.</p> : null}
+      {loading ? <div role="status"><span className="sr-only">Loading tasks…</span><SkeletonText className="py-4" /></div> : null}
+      {note && <p role="status" className="text-sm text-muted-foreground">{note}</p>}
+      {!note && !loading && top.length === 0 ? <p className="flex min-h-36 flex-col items-center justify-center gap-3 text-sm text-muted-foreground"><CheckCircle2 size={32} strokeWidth={1.6} className="text-success" aria-hidden />Nothing is waiting.</p> : null}
       <ul className="space-y-2">
         {top.map(task => {
           const clock = countdown(task.dueAt, now);

@@ -359,11 +359,16 @@ function FilterGroup({ title, rows, value, onChange }: { title: string; rows: Ro
                 type="button"
                 onClick={() => onChange(row.id)}
                 aria-pressed={active}
-                className={`flex h-8 w-full items-center justify-between gap-2 rounded-lg px-2.5 text-left text-[14px] transition-colors ${
+                data-filter-option
+                className={`flex min-h-9 w-full items-center justify-between gap-2 rounded-lg px-2.5 text-left text-[14px] transition-colors ${
                   active ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
                 }`}
               >
-                <span className="truncate">{row.label}</span>
+                <svg aria-hidden width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.65" className="shrink-0">
+                  <path d="M3 8h10M8 3v10" />
+                  <path d="m3 8 3.2 3.2L13 4.5" />
+                </svg>
+                <span className="min-w-0 flex-1 truncate text-start">{row.label}</span>
                 <span className="font-mono text-[12px] tabular-nums text-muted-foreground">{row.count}</span>
               </button>
             </li>

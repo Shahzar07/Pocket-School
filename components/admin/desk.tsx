@@ -1,15 +1,20 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { DeskArt } from './desk-art';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Search, ArrowRight, X } from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { authedFetch } from '@/lib/api-client';
 import { BROADCAST_CATEGORIES, DESK_QUEUES } from '@/lib/admin/desk';
 import { DEFAULT_FLAGS, FEATURE_FLAG_LABELS, FEATURE_FLAGS, type FeatureFlag } from '@/lib/feature-flags';
-import { Sparkline, StatCard, TileLink } from '@/components/dashboard';
+import { Sparkline, TileLink } from '@/components/dashboard';
 import { SafeLineBanner } from '@/components/safety/safeline-banner';
 import { ActionCentreWidget } from '@/components/admin/action-centre/action-centre-widget';
 import { useAuthSTORE } from '@/hooks/use-auth';
+
+const ActivityChart = lazy(() => import('./activity-chart'));
 
 type Row = { id: string; title: string; detail: string };
 type Snapshot = {
@@ -103,8 +108,9 @@ export function AdminDesk({ view }: { view: 'home' | 'queues' | 'platform' | 'pu
   const kpis = setup ? undefined : desk?.kpis;
 
   return (
-    <div className="space-y-5 pb-24">
+    <div className="admin-desk space-y-5 pb-16">
       <header className="admin-intro rounded-[24px] px-6 py-7 sm:px-8">
+        <DeskArt />
         <p className="mb-2 text-xs font-bold uppercase tracking-widest text-white/80">Admin desk</p>
         <h1 className="font-heading text-4xl tracking-tight">{view === 'home' ? `Welcome, ${name}` : { queues: 'Decision queues', platform: 'Platform settings', pulse: 'Platform activity' }[view]}</h1>
         {desk && <p className="mt-2 max-w-xl text-sm text-white/90">
@@ -114,7 +120,7 @@ export function AdminDesk({ view }: { view: 'home' | 'queues' | 'platform' | 'pu
       </header>
 
       {view === 'home' && (
-        <section aria-label={t('launch.management', "School management")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <section aria-label={t('launch.management', "School management")} className="desk-quick grid grid-cols-2 gap-3 xl:grid-cols-4">
           <TileLink href="/dashboard/admin/curriculum" label="Curriculum" hint="Edit units and lessons" category="learning" />
           <TileLink href="/dashboard/admin/courses" label="Courses" hint="Review the catalogue" category="learning" />
           <TileLink href="/dashboard/admin/users" label="People" hint="Accounts and roles" category="people" />
@@ -136,23 +142,48 @@ export function AdminDesk({ view }: { view: 'home' | 'queues' | 'platform' | 'pu
 
       {view === 'home' ? (
         <>
-          <form className="flex flex-col gap-2 sm:flex-row" onSubmit={event => { event.preventDefault(); search(); }}>
+          <form className="desk-search flex min-w-0 items-center gap-2 rounded-2xl border border-border bg-card p-1.5 ps-3.5" onSubmit={event => { event.preventDefault(); search(); }}>
             <label className="sr-only" htmlFor="desk-search">Search users, institutions, and tickets</label>
-            <input id="desk-search" value={query} onChange={event => { searchId.current++; setHits(null); setQuery(event.target.value); }} placeholder="Search users, institutions, tickets" className={fieldClass} />
-            <button type="submit" className={buttonClass} disabled={setup || !desk || !query.trim()}>Search</button>
+            <Search size={18} className="shrink-0 text-muted-foreground" aria-hidden />
+            <input id="desk-search" value={query} onChange={event => { searchId.current++; setHits(null); setQuery(event.target.value); }} placeholder="Search users, institutions, tickets" className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none" />
+            {query && <button type="button" aria-label="Clear search" className="grid size-9 place-items-center rounded-lg hover:bg-muted" onClick={() => {
+              searchId.current++; setQuery(''); setHits(null); document.getElementById('desk-search')?.focus();
+            }}><X size={16} /></button>}
+            <button type="submit" className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-3.5 text-sm font-medium text-primary-foreground disabled:opacity-60" disabled={setup || !desk || !query.trim()}>
+              <span className="max-sm:sr-only">Search</span><ArrowRight size={16} className="rtl:rotate-180" />
+            </button>
           </form>
           {hits ? <SearchHits hits={hits} reason={reason} onReason={setReason} onAct={act} /> : null}
-          <ActionCentreWidget />
+          <div className="grid items-stretch gap-4 xl:grid-cols-[1.15fr_1fr]">
+            <ActionCentreWidget />
+            <section aria-label="At a glance" className="desk-metrics grid grid-cols-2 gap-x-3 rounded-2xl border border-border bg-card p-5">
+              <div className="col-span-2 mb-4 flex items-center justify-between gap-2">
+                <h2 className="font-heading text-lg">Signups</h2>
+                <Link className="inline-flex items-center gap-1 text-sm font-semibold text-primary" href="/dashboard/admin/pulse">Insights <ArrowRight size={14} className="rtl:rotate-180" /></Link>
+              </div>
+              <div>
+                <p className="text-3xl font-semibold tracking-tight tabular-nums">{kpis?.signups ?? '—'}</p>
+                <p className="mt-1 text-xs text-muted-foreground">Last 30 days</p>
+              </div>
+              <div className="min-w-0">
+                {kpis && desk?.series?.signups?.length ? <>
+                  <Suspense fallback={<Skeleton className="h-[74px]" />}>
+                    <ActivityChart label="Signups" series={desk.series.signups} />
+                  </Suspense>
+                  <p className="text-end text-xs text-muted-foreground">Last 7 days</p>
+                </> : null}
+              </div>
+              <dl className="col-span-2 mt-4 grid grid-cols-2 gap-3 border-t border-border pt-3">
+                <div><dt className="text-xs text-muted-foreground">Active users · 7 days</dt><dd className="text-xl font-semibold tabular-nums">{kpis?.active ?? '—'}</dd></div>
+                <div><dt className="text-xs text-muted-foreground">SLA breaches</dt><dd className="text-xl font-semibold tabular-nums">{kpis?.slaBreaches ?? '—'}</dd></div>
+              </dl>
+            </section>
+          </div>
           <section aria-label="Top tasks" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <TileLink href="/dashboard/admin/tasks" label="Action Centre" hint="Waiting tasks" category="safety" />
             <TileLink href="/dashboard/admin/queues" label="Open queues" hint="Decisions waiting" category="safety" badge={desk?.counts ? queueTotal(desk.counts) : undefined} />
             <TileLink href="/dashboard/admin/safety-desk" label="Safety Desk" hint="SLA timers" category="safety" badge={desk?.counts?.safety} />
             <TileLink href="/dashboard/admin/emergency" label="Amber" hint="Publish approvals" category="safety" />
-          </section>
-          <section aria-label="At a glance" className="grid gap-3 sm:grid-cols-3">
-            <StatCard label="Signups" value={String(kpis?.signups ?? '—')} hint="Last 30 days" series={desk?.series?.signups} />
-            <StatCard label="Active users" value={String(kpis?.active ?? '—')} hint="Last 7 days" />
-            <StatCard label="SLA breaches" value={String(kpis?.slaBreaches ?? '—')} hint="Open safety tickets" />
           </section>
           {[
             { heading: 'Learning and community', ids: ['books', 'funnels', 'network', 'founders', 'alumni'] },

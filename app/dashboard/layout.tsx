@@ -16,6 +16,7 @@ import {
   Sparkles, Store, Layers, Mail, UserCog, BookMarked, Compass, Camera, Newspaper, Route,
   Wallet, Gift, Landmark, Plug, PieChart, Search, Briefcase, IdCard, Tag, StickyNote, ChevronDown, PanelLeft, Asterisk,
 } from 'lucide-react';
+import { Selection } from '@/components/motion/selection';
 import { ToolShell } from '@/components/studio/tool-shell';
 import { isAiToolPath, ownsStudioShell } from '@/lib/studio/tool-inventory';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -343,18 +344,16 @@ const NavItem = ({ entry, pathname, onClick, router, compact }: {
       aria-current={active ? 'page' : undefined}
       title={compact ? label : undefined}
       data-nav-item
-      className={`relative flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-start text-[13px] transition-colors ${
+      className={`relative isolate flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-start text-[13px] transition-colors ${
         compact ? 'justify-center px-0' : ''
       } ${
         active
-          ? 'bg-card font-medium text-foreground shadow-[0_0_0_1px_var(--border),0_1px_2px_rgba(21,23,27,0.04)]'
+          ? 'font-semibold text-primary'
           : 'text-muted-foreground hover:bg-[var(--g-100)] hover:text-foreground'
       }`}
     >
-      {active && !compact ? (
-        <span data-nav-marker aria-hidden className="absolute inset-y-2 start-0 w-0.5 rounded-full bg-primary" />
-      ) : null}
-      <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-foreground' : ''}`} strokeWidth={1.75} />
+      {active && <Selection id="portal-navigation" />}
+      <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-primary' : ''}`} strokeWidth={1.75} />
       {compact ? <span className="sr-only">{label}</span> : <span className="truncate">{label}</span>}
     </button>
   );
@@ -679,7 +678,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {sidebarOpen ? (
         <button type="button" aria-label="Close menu" className="fixed inset-0 z-40 bg-foreground/20 lg:hidden" onClick={() => setSidebarOpen(false)} />
       ) : null}
-      <aside data-tour="sidebar" className={`relative shrink-0 flex-col border-e border-sidebar-border bg-sidebar ${sidebarOpen ? 'flex w-[248px] max-lg:fixed max-lg:inset-y-0 max-lg:z-50' : 'hidden lg:flex lg:w-[64px]'}`}>
+      <aside data-expanded={sidebarOpen} data-tour="sidebar" className={`relative shrink-0 flex-col border-e border-sidebar-border bg-sidebar ${sidebarOpen ? 'flex w-[248px] max-lg:fixed max-lg:inset-y-0 max-lg:z-50' : 'hidden lg:flex lg:w-[64px]'}`}>
         <div className={`flex h-14 shrink-0 items-center ${compactNav ? 'justify-center' : 'px-4'}`}>
           <Link href="/" aria-label={t('header.home')} className="flex items-center rounded-md">
             {compactNav ? <PoketMark className="h-7 w-7 text-foreground" /> : <PoketWordmark className="!w-[92px]" />}
@@ -763,7 +762,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <AdminViewAsBanner />
         {fullBleed ? null : (
-        <header className="relative @container/header z-10 flex h-14 min-w-0 shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-3 lg:px-6">
+        <header data-portal-header className="relative @container/header z-10 flex h-14 min-w-0 shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-3 lg:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <button type="button" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" onClick={() => setSidebarOpen(!sidebarOpen)} aria-label={t('nav.toggleSidebar')} aria-expanded={sidebarOpen}>
               <PanelLeft className="h-4 w-4" strokeWidth={1.75} />

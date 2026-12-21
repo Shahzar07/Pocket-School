@@ -35,7 +35,7 @@ export function CommandPalette({ role }: { role: DashRole }) {
       <div
         role="dialog"
         aria-label="Search the dashboard"
-        className="relative mx-auto w-full max-w-lg rounded-[24px] border border-border bg-card p-3 pe-16 shadow-[var(--shadow-card)]"
+        className="ps-pop relative mx-auto w-full max-w-lg rounded-[24px] border border-border bg-card p-3 pe-16 shadow-[var(--shadow-card)]"
         onClick={event => event.stopPropagation()}
       >
         <CloseControl onClose={() => setOpen(false)} className="absolute top-2 right-2" />

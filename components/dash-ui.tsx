@@ -18,7 +18,7 @@ import { type AccentId, type TrendDirection } from '@/lib/design/chart-colours';
 /* ── Page frame ──────────────────────────────────────────────── */
 
 export function DashPage({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`mx-auto max-w-[1400px] space-y-6 pb-12 ${className}`}>{children}</div>;
+  return <div data-dash-page className={`mx-auto max-w-[1400px] space-y-6 pb-12 ${className}`}>{children}</div>;
 }
 
 export function DashHeader({
@@ -55,8 +55,8 @@ export function Panel({
   children, className = '', padded = true,
 }: { children: ReactNode; className?: string; padded?: boolean }) {
   return (
-    <section
-      className={`rounded-xl border border-border bg-card ${padded ? 'p-5' : ''} ${className}`}
+    <section data-dash-panel
+      className={`rounded-2xl border border-border bg-card ${padded ? 'p-5' : ''} ${className}`}
     >
       {children}
     </section>
@@ -109,7 +109,7 @@ export function StatCard({
   const trendColour = trend?.direction === 'up' ? 'text-[var(--ps-good)]' : 'text-muted-foreground';
   const compact = size === 'compact';
   return (
-    <div className={`flex flex-col rounded-xl border border-border bg-card ${compact ? 'p-4' : 'p-5'}`}>
+    <div data-metric className={`flex flex-col rounded-2xl border border-border bg-card ${compact ? 'p-4' : 'p-5'}`}>
       <div className="flex items-center gap-2">
         <span className="truncate text-[13px] text-muted-foreground">{label}</span>
         {badge && (
