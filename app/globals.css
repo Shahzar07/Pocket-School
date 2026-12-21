@@ -8,6 +8,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
+:root {
+    --font-body: 'Geist Variable', system-ui, sans-serif;
+    --font-display: 'Archivo Variable', system-ui, sans-serif;
+    --font-arabic: 'Noto Sans Arabic Variable', sans-serif;
+    --font-hebrew: 'Noto Sans Hebrew Variable', sans-serif;
+    --font-tamil: 'Noto Sans Tamil Variable', sans-serif;
+}
+
 @theme inline {
     /* Geist interface text and variable-width Archivo headings. */
     --font-heading: var(--font-sans), system-ui, sans-serif;

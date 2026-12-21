@@ -1,37 +1,11 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { Geist, Archivo, Noto_Sans_Arabic, Noto_Sans_Hebrew, Noto_Sans_Tamil } from "next/font/google";
-import { cn } from "@/lib/utils";
+import '@fontsource-variable/geist';
+import '@fontsource-variable/archivo/standard.css';
+import '@fontsource-variable/noto-sans-arabic';
+import '@fontsource-variable/noto-sans-hebrew';
+import '@fontsource-variable/noto-sans-tamil';
 import { AppChrome } from '@/components/app-chrome';
-
-const geist = Geist({ subsets: ['latin'], variable: '--font-body', display: 'swap' });
-const archivo = Archivo({
-  subsets: ['latin'], variable: '--font-display', axes: ['wdth'], display: 'swap',
-});
-
-const notoArabic = Noto_Sans_Arabic({
-  subsets: ['arabic'],
-  variable: '--font-arabic',
-  weight: ['400', '600', '700'],
-  display: 'swap',
-  preload: false,
-});
-
-const notoHebrew = Noto_Sans_Hebrew({
-  subsets: ['hebrew'],
-  variable: '--font-hebrew',
-  weight: ['400', '600', '700'],
-  display: 'swap',
-  preload: false,
-});
-
-const notoTamil = Noto_Sans_Tamil({
-  subsets: ['tamil'],
-  variable: '--font-tamil',
-  weight: ['400', '600', '700'],
-  display: 'swap',
-  preload: false,
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://poketschool.ai'),
@@ -62,7 +36,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={cn("font-sans antialiased", geist.variable, archivo.variable, notoArabic.variable, notoHebrew.variable, notoTamil.variable)} suppressHydrationWarning>
+    <html lang="en" className="font-sans antialiased" suppressHydrationWarning>
       <body className="min-h-screen bg-background font-sans text-foreground" suppressHydrationWarning>
         <AppChrome>{children}</AppChrome>
       </body>

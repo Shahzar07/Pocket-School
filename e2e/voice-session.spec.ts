@@ -133,3 +133,42 @@ test('teacher voice streams before completion, replays locally and refuses a mid
   expect(await page.evaluate('window.failures')).toBe(1);
   expect(await page.evaluate('window.starts')).toBe(3);
 });
+
+test('English teacher retries a failed second sentence and replays the whole answer from cache', async ({page})=>{
+  const bundle = await build({
+    stdin: {resolveDir:process.cwd(),contents:`
+      import { Speaker } from './lib/speech';
+      window.run = async () => {
+        const calls = [];
+        let starts = 0, failures = 0;
+        const speaker = new Speaker({
+          lang:'en-GB', voice:'Kore', serverFirst:true,
+          onSpeakingChange:on=>{ if(on) starts++; },
+          onUnavailable:()=>failures++,
+          request:async (url,options)=>{
+            const {script,voice} = JSON.parse(options.body);
+            calls.push([url,script,voice]);
+            if (calls.length === 2) return new Response(null,{status:502});
+            return new Response(new Uint8Array(4800), {headers:{
+              'Content-Type':'audio/l16;rate=24000',
+              'X-Teacher-Model':'kokoro-v1', 'X-Teacher-Voice':voice,
+            }});
+          },
+        });
+        for(let i=0;i<2;i++){
+          speaker.begin();
+          for (const text of ['One.', 'Two.', 'Three.']) speaker.enqueue(text);
+          await speaker.whenIdle();
+        }
+        return {calls,starts,failures};
+      };
+    `}, bundle:true,write:false,platform:'browser',
+  });
+  await page.route('**/*', route=>route.fulfill({contentType:'text/html',body:'<main></main>'}));
+  await page.goto('http://localhost/');
+  await page.addScriptTag({content:bundle.outputFiles[0].text});
+  expect(await page.evaluate('window.run()')).toEqual({
+    calls:['One.','Two.','Two.','Three.'].map(text=>['/api/ai/teacher-speech',text,'Kore']),
+    starts:6, failures:0,
+  });
+});
