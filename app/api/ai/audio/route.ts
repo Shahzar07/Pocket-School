@@ -47,7 +47,7 @@ function cleanForSpeech(text: string): string {
 
 /** Prebuilt Gemini TTS voices. Each AI teacher is pinned to one of these so
  * students can recognise who is speaking without looking at the screen. */
-const TTS_MODELS = ['gemini-2.5-flash-preview-tts', 'gemini-2.5-flash-tts', 'gemini-2.5-pro-preview-tts'];
+const TTS_MODELS = ['gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts'];
 
 export async function POST(req: NextRequest) {
   const denied = await enforceAiAccess(req);

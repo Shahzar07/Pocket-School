@@ -58,7 +58,7 @@ test('live call releases late permissions, mutes the track and closes cleanly', 
   await expect(body).toHaveAttribute('data-track', 'ended');
 });
 
-test('a failed AI clip speaks the same sentence once and interruption cancels the queue', async ({ page }) => {
+test('a failed AI clip stops the turn and never plays device speech', async ({ page }) => {
   const bundle = await build({
     stdin: {
       contents: `
@@ -71,7 +71,8 @@ test('a failed AI clip speaks the same sentence once and interruption cancels th
             if (lines.length === 1) u.onend();
           }
         }});
-        const speaker = new Speaker({ voice: 'Puck' });
+        window.failures = 0;
+        const speaker = new Speaker({ voice: 'Puck', onUnavailable: () => window.failures++ });
         for (const line of ['first', 'second', 'third']) speaker.enqueue(line);
         window.lines = lines;
         window.stopTurn = async () => {
@@ -89,6 +90,6 @@ test('a failed AI clip speaks the same sentence once and interruption cancels th
     : route.fulfill({ contentType: 'text/html', body: '<main></main>' }));
   await page.goto('http://localhost/');
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
-  await expect.poll(() => page.evaluate('window.lines')).toEqual(['first', 'second']);
-  expect(await page.evaluate('window.stopTurn()')).toEqual(['first', 'second']);
+  await expect.poll(() => page.evaluate('window.failures')).toBe(1);
+  expect(await page.evaluate('window.stopTurn()')).toEqual([]);
 });

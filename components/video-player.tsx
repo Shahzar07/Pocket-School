@@ -233,7 +233,7 @@ export function VideoPlayer({
       const est = estimateSeconds(narration);
       const startAt = Date.now();
       setCaptionsOn(true);
-      setFallback('Captions only · retry narration for audio');
+      setFallback('Audio unavailable · captions only');
       timerRef.current = setInterval(() => {
         if (!active()) return;
         const progress = (Date.now() - startAt) / 1000 / est;
@@ -611,21 +611,20 @@ export function VideoPlayer({
         </div>
       </div>
 
-      {/* Meta row */}
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <Video className="w-3.5 h-3.5" />
-        <span className="font-semibold">{title ?? 'Video Lesson'}</span>
-        <span>·</span>
-        <span>{scenes.length} scenes</span>
-        <span>·</span>
-        <span>~{fmtTime(totalDuration)}</span>
-        <span>·</span>
-        <span aria-live="polite">{playing && fallback ? fallback : voiceState === 'on' ? 'AI narration ready' : voiceState === 'generating' ? `Voicing… ${Math.round(voiceProgress * 100)}%` : voiceState === 'unavailable' ? 'AI narration incomplete' : autoGenerate ? 'Narrated' : 'Not voiced'}</span>
-        {voiceState === 'unavailable' && (
-          <button type="button" className="underline" onClick={() => generateVoices(spokenText, voiceName, true)}>Retry voice</button>
-        )}
-        {voiceState === 'idle' && !autoGenerate && (
-          <button type="button" className="underline" onClick={() => generateVoices(spokenText, voiceName)}>Generate voice</button>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-border bg-card px-3 py-2 text-xs text-muted-foreground">
+        <div className="flex min-w-0 flex-auto flex-wrap items-center gap-2">
+          <Video className="size-4 shrink-0 text-primary" aria-hidden />
+          <span className="min-w-0 break-words font-semibold text-foreground">{title || 'Video lesson'}</span>
+          <span className="shrink-0 tabular-nums">{scenes.length} {scenes.length === 1 ? 'scene' : 'scenes'} · ~{fmtTime(totalDuration)}</span>
+        </div>
+        <span aria-live="polite" className="inline-flex items-center gap-1.5 font-medium">
+          {voiceState === 'generating' ? <Loader2 aria-hidden className="size-3.5 animate-spin" /> : <Volume2 aria-hidden className="size-3.5" />}
+          {playing && fallback ? fallback : voiceState === 'on' ? 'AI narration ready' : voiceState === 'generating' ? `Voicing… ${Math.round(voiceProgress * 100)}%` : voiceState === 'unavailable' ? 'AI narration incomplete' : autoGenerate ? 'Preparing narration' : 'Not voiced'}
+        </span>
+        {(voiceState === 'unavailable' || (voiceState === 'idle' && !autoGenerate)) && (
+          <button type="button" className="min-h-11 rounded-lg bg-primary px-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring" onClick={() => generateVoices(spokenText, voiceName, voiceState === 'unavailable')}>
+            {voiceState === 'unavailable' ? 'Retry voice' : 'Generate voice'}
+          </button>
         )}
         <select className="min-h-11 rounded-lg border bg-background px-2 text-foreground sm:hidden"
           aria-label="Lesson voice" value={voiceName} onChange={e => changeVoice(e.target.value)}>

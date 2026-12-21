@@ -32,13 +32,13 @@ export function providerStatus(env: SpeechEnv): ProviderStatus {
 export function capabilityNotices(status: ProviderStatus): string[] {
   const notes: string[] = [];
   if (!status.openrouter) {
-    notes.push('ET AI replies need OPENROUTER_API_KEY. You can type, but the teacher cannot answer until that key is set.');
+    notes.push('ET AI replies are temporarily unavailable. Please try again later.');
   }
   if (!status.gemini && !status.kokoro) {
     notes.push('Teacher audio is unavailable. Replies will appear as text.');
   }
   if (!status.speech) {
-    notes.push('Voice notes use this browser’s transcript because SPEECH_API_KEY is not set.');
+    notes.push('Voice notes use browser transcription when available. You can also type your question.');
   }
   return notes;
 }
