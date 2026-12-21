@@ -7,6 +7,7 @@ import {
   kivReady,
   routeAddress,
   slaDueAt,
+  zonedClock,
   staffCanSee,
   summariseHotline,
   type WorkCalendar,
@@ -72,4 +73,13 @@ test('analytics hide groups under five', () => {
   assert.equal(summary.slaCompliance, 1);
   assert.equal(summary.satisfaction, 4);
   assert.equal(summary.overdue, null);
+});
+
+test('working clocks follow the current school, UTC fallback and daylight changes', () => {
+  const before = Date.UTC(2026, 2, 8, 6, 59);
+  assert.equal(zonedClock(before, 'America/New_York').minutes, 119);
+  assert.equal(zonedClock(before + 60_000, 'America/New_York').minutes, 180);
+  assert.equal(zonedClock(before, 'Asia/Kuala_Lumpur').minutes, 899);
+  assert.deepEqual(zonedClock(before, 'Unavailable/Zone'), zonedClock(before, 'UTC'));
+  assert.equal(zonedClock(before, 'America/New_York').minutes, 119);
 });

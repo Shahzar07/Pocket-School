@@ -100,24 +100,29 @@ export interface ZonedClock {
   minutes: number;
 }
 
-export function zonedClock(ms: number, timeZone: string): ZonedClock {
-  let zone = timeZone || 'UTC';
+// A single SLA calculation can cross thousands of closed minutes. Keep just
+// the last formatter, so successive calls do not allocate one per minute.
+let clockFormatter: { zone: string; formatter: Intl.DateTimeFormat } | undefined;
+
+function formatterFor(zone: string): Intl.DateTimeFormat {
+  if (clockFormatter?.zone === zone) return clockFormatter.formatter;
+  const options: Intl.DateTimeFormatOptions = {
+    year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  };
+  let formatter: Intl.DateTimeFormat;
   try {
-    Intl.DateTimeFormat('en-US', { timeZone: zone }).format(0);
+    formatter = new Intl.DateTimeFormat('en-US', { ...options, timeZone: zone || 'UTC' });
   } catch {
-    zone = 'UTC';
+    formatter = new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' });
   }
+  clockFormatter = { zone, formatter };
+  return formatter;
+}
+
+export function zonedClock(ms: number, timeZone: string): ZonedClock {
   const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-US', {
-      timeZone: zone,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      weekday: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    }).formatToParts(new Date(ms)).map(part => [part.type, part.value]),
+    formatterFor(timeZone).formatToParts(new Date(ms)).map(part => [part.type, part.value]),
   );
   return {
     date: `${parts.year}-${parts.month}-${parts.day}`,
