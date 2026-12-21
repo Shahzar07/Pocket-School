@@ -40,7 +40,7 @@ export function ChapterProse({
 }
 
 export function proseForSpeech(markdown: string): string {
-  return markdown.replace(/!full?\[[^\]]*\]\([^)]*\)/g, ' ').replace(/[#>*]/g, ' ');
+  return markdown.replace(/!(?:full)?\[[^\]]*\]\([^)]*\)/g, ' ').replace(/[#>*]/g, ' ');
 }
 
 function renderInline(text: string, quotes: string[]) {

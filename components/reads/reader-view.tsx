@@ -99,6 +99,8 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
   const [placed, setPlaced] = useState(false);
   const idle = useRef(Date.now());
   const spoken = useRef<AbortController | null>(null);
+  const replay = useRef(new Map<string,Blob>());
+  useEffect(() => { replay.current.clear(); }, [bookId, chapterIndex, pageIndex, prefs.voiceURI, lang]);
   const [notice, setNotice] = useState('');
   const swipe = useRef<{x:number;y:number} | null>(null);
 
@@ -236,7 +238,12 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
     const onKey = (e: KeyboardEvent) => {
       bump();
       const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.defaultPrevented) return;
+      if (scriptDir === 'rtl') {
+        if (e.key === 'ArrowRight') prev();
+        if (e.key === 'ArrowLeft') next();
+        return;
+      }
       if (e.key === 'ArrowRight') next();
       if (e.key === 'ArrowLeft') prev();
     };
@@ -261,7 +268,7 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
     };
     // next/prev close over page state; the interval only needs the latest via setters
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chapterIndex, pageIndex, pages.length]);
+  }, [chapterIndex, pageIndex, pages.length, scriptDir]);
 
   useEffect(() => {
     if (!ready || seconds === 0 || seconds % 30 !== 0) return;
@@ -301,20 +308,44 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
 
   const listen = async () => {
     if (spoken.current) return stopListen();
+    if (locked) return setNotice('Open an available chapter to listen.');
     if (lang !== 'en') return setNotice('Neural narration is available in English. Choose English in reading settings.');
-    const parts = picture ? [spread?.text || page] : sentencesOf(proseForSpeech(page));
+    const parts = picture ? [spread?.text || page] : sentences;
+    if (!parts.length || !parts[0].trim()) return setNotice('This page has no text to read aloud.');
     const turn = new AbortController();
     spoken.current = turn;
     setListening(true);
     setNotice('Preparing voice… First use downloads about 112 MB.');
     const audio = new Audio();
     try {
-      let pending = browserVoice(parts[0] || '', prefs.voiceURI, lang, turn.signal);
+      // Prepare short runs before playback. On slow CPUs show progress
+      // between groups instead of breaking off after every sentence.
+      const clips: Promise<Blob | null>[] = [];
+      const cache = replay.current;
+      const prepare = (i: number) => {
+        if (i >= parts.length || i in clips) return;
+        const key = JSON.stringify([prefs.voiceURI, parts[i]]);
+        const hit = cache.get(key);
+        clips[i] = hit ? Promise.resolve(hit) : browserVoice(parts[i], prefs.voiceURI, lang, turn.signal).then(blob => {
+          if (blob && !turn.signal.aborted && cache.size < 32) cache.set(key, blob);
+          return blob;
+        });
+      };
+      const group = 3;
       for (let i = 0; i < parts.length; i++) {
-        const blob = await pending;
+        if (i % group === 0) {
+          for (let n = i; n < Math.min(parts.length,i+group); n++) {
+            prepare(n);
+            if (n) setNotice('Preparing voice · ' + n + ' of ' + parts.length + ' ready');
+            const ready = await clips[n];
+            if (turn.signal.aborted) return;
+            if (!ready) throw Error();
+          }
+        }
+        prepare(i + group);
+        const blob = await clips[i];
         if (turn.signal.aborted) return;
         if (!blob) throw Error();
-        if (parts[i+1]) pending = browserVoice(parts[i+1], prefs.voiceURI, lang, turn.signal);
         const url = URL.createObjectURL(blob);
         audio.src = url;
         const count = picture ? wordsOf(parts[i]).length : 0;
@@ -325,7 +356,13 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
         try {
           await new Promise<void>((resolve,reject) => {
             turn.signal.addEventListener('abort', cancel);
-            audio.onended = () => resolve();
+            audio.onended = () => {
+              if (!turn.signal.aborted && i+1 < parts.length) {
+                setSentence(-1);
+                if ((i+1) % group === 0) setNotice('Preparing the next passage…');
+              }
+              resolve();
+            };
             audio.onerror = reject;
             audio.onplaying = () => { if (!turn.signal.aborted) { setSentence(i); setNotice(''); } };
             audio.play().catch(reject);
@@ -414,7 +451,12 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
     : timer === 'hidden' ? t('reads.reader.hidden')
     : t('reads.reader.quiet');
 
-  const sentences = sentencesOf(proseForSpeech(page));
+  const blocks = page.split(/\n{2,}/).map(block => {
+    const prose = proseForSpeech(block).trim();
+    return prose ? sentencesOf(prose) : [];
+  });
+  const sentences = blocks.flat();
+  let sentenceIndex = 0;
   const highlighted = notes.some(n => page.includes(n.quote));
 
   return (
@@ -436,7 +478,7 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
           <Tool label={t('reads.reader.ask')} onClick={() => setPanel(panel === 'ask' ? 'none' : 'ask')}><MessageCircle className="h-5 w-5" /></Tool>
         </div>
       </header>
-      {notice && <div role="status" className="px-4 py-2 text-center text-sm">{notice} <button onClick={stopListen} className="underline">{listening ? 'Cancel' : 'Dismiss'}</button></div>}
+      {notice && <div role="status" style={{background:theme.paper}} className="fixed inset-x-3 bottom-24 z-20 mx-auto max-w-fit rounded-xl px-4 py-2 text-center text-sm shadow-md">{notice} <button onClick={stopListen} className="underline">{listening ? 'Cancel' : 'Dismiss'}</button></div>}
       <div className="h-1 bg-black/5" aria-hidden>
         <div className="h-full bg-[var(--ps-cyan)]" style={{ width: `${Math.min(100, percent)}%` }} />
       </div>
@@ -522,9 +564,15 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
                   letterSpacing: readerTypeface(prefs) === 'dyslexia' ? '0.02em' : undefined,
                 }}
               >
-                {listening ? sentences.map((s, i) => (
-                  <span key={i} style={i === sentence ? { background: 'var(--ps-cyan-soft)', color: 'var(--ps-cyan-text)' } : undefined}>{s} </span>
-                )) : (
+                {listening && !picture ? page.split(/\n{2,}/).map((block, b) => {
+                  const first = sentenceIndex;
+                  sentenceIndex += blocks[b].length;
+                  return sentence >= first && sentence < sentenceIndex && !/^(?:[|#!*]|- )/.test(block.trim())
+                    ? <p key={b} className="mb-[1em]">{blocks[b].map((s, i) => (
+                      <span key={i} style={first+i === sentence ? { background: 'var(--ps-cyan-soft)', color: 'var(--ps-cyan-text)' } : undefined}>{s} </span>
+                    ))}</p>
+                    : <ChapterProse key={b} markdown={block} quotes={notes.map(n => n.quote)} />;
+                }) : (
                   <ChapterProse markdown={page} quotes={notes.map(n => n.quote)} />
                 )}
               </div>
@@ -603,7 +651,7 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
           <aside className="rounded-3xl p-4 lg:sticky lg:top-20 lg:self-start" style={{ background: theme.paper }}>
             <button type="button" onClick={() => setPanel('none')} className="mb-3 block min-h-10 w-full text-end text-sm font-semibold">Close ×</button>
             {panel === 'type' && (
-              <TypePanel prefs={prefs} onChange={nextPrefs => { setPrefs(nextPrefs); saveReaderPrefs(nextPrefs); }} book={book} lang={lang} onLang={code => { stopListen(); setLang(code); saveReaderPrefs({ ...prefs, lang: code }); }} />
+              <TypePanel prefs={prefs} onChange={nextPrefs => { if (nextPrefs.voiceURI !== prefs.voiceURI) stopListen(); setPrefs(nextPrefs); saveReaderPrefs(nextPrefs); }} book={book} lang={lang} onLang={code => { stopListen(); setLang(code); saveReaderPrefs({ ...prefs, lang: code }); }} />
             )}
             {panel === 'contents' && (
               <ol className="space-y-2">
