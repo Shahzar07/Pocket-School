@@ -20,33 +20,7 @@ const SCENE_THEMES = [
   'from-success via-success to-slate-950',
 ];
 
-/** BCP-47 hints for picking a matching browser voice per app language.
- * Only the primary subtag is used so any regional voice can match. */
-const LANG_BCP47: Record<string, string> = Object.fromEntries(
-  LANGUAGES.map(l => [l.code, l.bcp47.split('-')[0]]),
-);
-
-/**
- * Pick the most natural-sounding available browser voice for a language.
- * Prefers cloud / neural / named premium voices over the flat default.
- */
-function pickBrowserVoice(lang: string): SpeechSynthesisVoice | null {
-  if (typeof window === 'undefined' || !window.speechSynthesis) return null;
-  const all = window.speechSynthesis.getVoices();
-  if (!all.length) return null;
-  const prefix = (LANG_BCP47[lang] ?? 'en').toLowerCase();
-  const inLang = all.filter(v => v.lang.toLowerCase().startsWith(prefix));
-  const pool = inLang.length ? inLang : all.filter(v => v.lang.toLowerCase().startsWith('en'));
-  const preferred = ['Google', 'Natural', 'Neural', 'Premium', 'Enhanced', 'Samantha', 'Serena', 'Karen', 'Daniel', 'Moira', 'Aria'];
-  for (const name of preferred) {
-    const hit = pool.find(v => v.name.includes(name));
-    if (hit) return hit;
-  }
-  // Prefer non-"compact"/default local voices next.
-  return pool.find(v => !/compact/i.test(v.name)) ?? pool[0] ?? all[0] ?? null;
-}
-
-/** Rough speech duration estimate for browser-voice progress (words ÷ 2.6/s). */
+/** Rough speech duration estimate for caption timing (words ÷ 2.6/s). */
 function estimateSeconds(text: string) {
   const words = text.split(/\s+/).filter(Boolean).length;
   return Math.max(3, words / 2.6);
@@ -61,8 +35,7 @@ function fmtTime(s: number) {
 /**
  * Playable video lesson. Renders the AI storyboard as an animated,
  * narrated scene player: each scene shows its title + visual direction on a
- * themed stage while the narration is spoken aloud (browser voice by
- * default, upgradeable to AI HD voice via /api/ai/audio). Scenes advance
+ * themed stage while the narration is spoken aloud via /api/ai/audio. Scenes advance
  * automatically; the timeline scrubber, captions toggle and fullscreen all
  * work like a normal video player.
  */
@@ -87,8 +60,7 @@ export function VideoPlayer({
   const [fullscreen, setFullscreen] = useState(false);
   const [sceneProgress, setSceneProgress] = useState(0); // 0..1 within scene
 
-  // AI narration voice (Gemini TTS) — generated automatically so playback is
-  // human-sounding by default, not the robotic browser voice.
+  // Generate neural clips ahead of playback. Missing scenes retain captions.
   const [voiceState, setVoiceState] = useState<'idle' | 'generating' | 'on' | 'unavailable'>('idle');
   const [voiceProgress, setVoiceProgress] = useState(0);
   const [voiceName, setVoiceName] = useState('Kore');
@@ -145,7 +117,6 @@ export function VideoPlayer({
 
   const stopNarration = useCallback(() => {
     playbackId.current++;
-    if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
     if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
     if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
   }, []);
@@ -227,15 +198,6 @@ export function VideoPlayer({
     setLang(initialLang);
   }, [script]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Preload browser voices (getVoices is async on first call in some browsers).
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.speechSynthesis) return;
-    const warm = () => window.speechSynthesis.getVoices();
-    warm();
-    window.speechSynthesis.onvoiceschanged = warm;
-    return () => { window.speechSynthesis.onvoiceschanged = null; };
-  }, []);
-
   useEffect(() => {
     const onFsChange = () => setFullscreen(!!document.fullscreenElement);
     document.addEventListener('fullscreenchange', onFsChange);
@@ -265,40 +227,22 @@ export function VideoPlayer({
     const advance = () => { if (active()) playScene(index + 1); };
     setFallback('');
     let started = false;
-    const speakLocally = () => {
+    const showCaptions = () => {
       if (!active() || started) return;
       started = true;
       const est = estimateSeconds(narration);
       const startAt = Date.now();
-      let silent = false;
-      const captionsOnly = () => {
-        if (!active()) return;
-        silent = true;
-        setCaptionsOn(true);
-        setFallback('Audio unavailable · captions only');
-      };
+      setCaptionsOn(true);
+      setFallback('Captions only · retry narration for audio');
       timerRef.current = setInterval(() => {
         if (!active()) return;
         const progress = (Date.now() - startAt) / 1000 / est;
         setSceneProgress(Math.min(1, progress));
-        if (silent && progress >= 1) advance();
+        if (progress >= 1) advance();
       }, 200);
-      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return captionsOnly();
-      try {
-        setFallback('Device voice');
-        const utter = new SpeechSynthesisUtterance(narration.replace(/\s+/g, ' '));
-        const v = pickBrowserVoice(lang);
-        if (v) utter.voice = v;
-        utter.lang = v?.lang || lang;
-        utter.rate = 0.97;
-        utter.pitch = 1.05;
-        utter.onend = () => { if (!silent) advance(); };
-        utter.onerror = captionsOnly;
-        window.speechSynthesis.speak(utter);
-      } catch { captionsOnly(); }
     };
     const clip = hdClips.current[index];
-    if (!clip) return speakLocally();
+    if (!clip) return showCaptions();
     const audio = new Audio(clip);
     audioRef.current = audio;
     audio.onended = () => { if (!started) advance(); };
@@ -313,11 +257,11 @@ export function VideoPlayer({
         hdClips.current[index] = null;
         setVoiceState('unavailable');
       }
-      speakLocally();
+      showCaptions();
     };
     audio.onerror = failed;
     audio.play().catch(failed);
-  }, [scenes, spokenText, lang, stopNarration]);
+  }, [scenes, spokenText, stopNarration]);
 
   const togglePlay = () => {
     if (playing) {
@@ -346,7 +290,7 @@ export function VideoPlayer({
     else stageRef.current.requestFullscreen().catch(() => {});
   };
 
-  // Generate a real human-sounding AI voice clip per scene (Gemini TTS).
+  // Prepare neural narration for each scene.
   // Runs automatically so the video is voiced without any button press.
   const generateVoices = useCallback(async (texts: string[], voice: string, retry = false) => {
     playingRef.current = false;
@@ -371,7 +315,7 @@ export function VideoPlayer({
         const res = await fetchWithBackoff('/api/ai/audio', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ script, voice }),
+          body: JSON.stringify({ script, voice, language: lang }),
         });
         const type = res.headers.get('content-type') ?? '';
         if (res.ok && type.includes('audio')) {
@@ -389,7 +333,7 @@ export function VideoPlayer({
       setVoiceProgress((p) => Math.max(p, (i + 1) / texts.length));
     }
     setVoiceState(hdClips.current.every(Boolean) ? 'on' : 'unavailable');
-  }, [stopNarration]);
+  }, [stopNarration, lang]);
 
   const changeVoice = (voice: string) => {
     setVoiceName(voice);
@@ -402,13 +346,13 @@ export function VideoPlayer({
   voiceNameRef.current = voiceName;
   useEffect(() => {
     setVoiceState('idle');
-    if (autoGenerate && spokenText.length) generateVoices(spokenText, voiceNameRef.current);
+    if (!translating && autoGenerate && spokenText.length) generateVoices(spokenText, voiceNameRef.current);
     return () => {
       voiceGenId.current++;
       hdClips.current.forEach(c => { if (c) URL.revokeObjectURL(c); });
       hdClips.current = [];
     };
-  }, [spokenText, generateVoices, autoGenerate]);
+  }, [spokenText, generateVoices, autoGenerate, translating]);
 
   // Switch language: translate the storyboard, then re-voice + re-render.
   const switchLanguage = async (code: string) => {

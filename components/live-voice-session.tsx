@@ -110,6 +110,9 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
       voice: teacher.voice,
       style: teacher.voiceStyle,
       lang: RECOGNITION_LANG[lang] ?? 'en-GB',
+      onUnavailable: () => {
+        if (activeRef.current) setError('Teacher audio is unavailable. You can read the reply in the chat.');
+      },
       onSpeakingChange: (on) => {
         if (on) speakStartRef.current = performance.now();
         if (!activeRef.current) return;
@@ -207,6 +210,7 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
     bargedRef.current = false;
     finalRef.current = '';
     setInterim('');
+    setError(null);
     setState('thinking');
     const speaker = speakerRef.current!;
     const turn = speaker.begin();
@@ -373,7 +377,7 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
 
       <h2 className="font-heading text-2xl sm:text-3xl text-white mb-1">{teacher.name}</h2>
       <p className="text-sm mb-1 text-violet-200" role="status">{statusLabel}</p>
-      <p className="text-xs text-white/80 mb-6">Voice: {teacher.voice} · speak any time to interrupt</p>
+      <p className="text-xs text-white/80 mb-6">{teacher.name} · Speak any time to interrupt</p>
 
       {/* Live captions */}
       <div className="w-full max-w-xl min-h-[76px] mb-8">

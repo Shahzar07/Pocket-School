@@ -1,3 +1,6 @@
+import { delivery, teacherVoices, type TeacherVoice } from './speech/voices';
+export type { TeacherVoice } from './speech/voices';
+
 import type { CSSProperties } from 'react';
 import { portraitFor } from './teacher-portrait';
 
@@ -31,12 +34,6 @@ export type TeacherIconKey =
   | 'scale'
   | 'brain';
 
-/** Gemini TTS prebuilt voices — each teacher gets a distinct one so students
- * can tell who is speaking without looking at the screen. */
-export type TeacherVoice =
-  | 'Kore' | 'Charon' | 'Aoede' | 'Puck' | 'Leda' | 'Zephyr'
-  | 'Fenrir' | 'Orus' | 'Iapetus';
-
 export interface AiTeacher {
   id: string;
   name: string;
@@ -62,10 +59,6 @@ export interface AiTeacher {
   sampleQuestions?: string[];
   trainedOn?: string[];
 }
-
-const VOICES: TeacherVoice[] = [
-  'Kore', 'Charon', 'Aoede', 'Puck', 'Leda', 'Zephyr', 'Fenrir', 'Orus', 'Iapetus',
-];
 
 /** Brand only. Cyan is a fill; `accentOnLight` turns it into blue when it is text. */
 const PALETTE = ['#1E6A83', '#203337', '#2786A4', '#3FE0D0'];
@@ -93,7 +86,7 @@ export function accentOnFill(hex: string): string {
   return '#FFFFFF';
 }
 
-let voiceCursor = 0;
+let paletteCursor = 0;
 
 function et(input: {
   id: string;
@@ -105,16 +98,16 @@ function et(input: {
   tagline: string;
   sampleQuestions?: string[];
 }): AiTeacher {
-  const voice = VOICES[voiceCursor % VOICES.length] ?? 'Kore';
-  const accentColor = PALETTE[voiceCursor % PALETTE.length] ?? '#1E6A83';
-  voiceCursor += 1;
+  const voice = teacherVoices[input.id] ?? 'Kore';
+  const accentColor = PALETTE[paletteCursor % PALETTE.length] ?? '#1E6A83';
+  paletteCursor += 1;
   return {
     ...input,
     status: 'live',
     avatarUrl: portraitFor(input.category, input.id),
     accentColor,
     voice,
-    voiceStyle: 'Warm, clear, and patient. Short steps, then a check that the idea has landed.',
+    voiceStyle: delivery(input.name.replace(/^ET /, '')),
     bio: [
       input.tagline,
       `ET ${input.name.replace(/^ET /, '')} teaches at ${input.title}. Explanations stay on the subject. Important answers should always be double-checked.`,
@@ -370,7 +363,7 @@ export const ET_AI_TUTOR: AiTeacher = {
   avatarUrl: portraitFor('Study Support', 'et-ai'),
   accentColor: '#3FE0D0',
   iconKey: 'brain',
-  voice: 'Kore',
+  voice: teacherVoices['et-ai'],
   voiceStyle: 'Warm, clear, and patient. Short steps, then a check that the idea has landed.',
   tagline: 'ET AI answers across subjects for Poket School.',
   bio: [

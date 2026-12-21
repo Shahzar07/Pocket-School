@@ -1,3 +1,5 @@
+import { synthesizeEnglish } from '@/lib/speech/kokoro';
+import { isVoice, type TeacherVoice } from '@/lib/speech/voices';
 import { enforceAiAccess } from '@/lib/api-guard';
 import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenAI } from '@google/genai';
@@ -47,26 +49,12 @@ function cleanForSpeech(text: string): string {
  * students can recognise who is speaking without looking at the screen. */
 const TTS_MODELS = ['gemini-2.5-flash-preview-tts', 'gemini-2.5-flash-tts', 'gemini-2.5-pro-preview-tts'];
 
-const VOICES = [
-  'Kore', 'Puck', 'Charon', 'Aoede', 'Leda', 'Zephyr',
-  'Fenrir', 'Orus', 'Iapetus',
-] as const;
-
-/**
- * POST /api/ai/audio — generate real spoken audio for a script with Gemini TTS.
- *
- * Body: { script: string, voice?: string, style?: string }
- * `style` is a natural-language delivery direction ("warm, unhurried…") that
- * Gemini TTS applies to the reading — it is never spoken aloud.
- * Success → streamed audio/wav binary.
- * No GEMINI_API_KEY or provider failure → 200 JSON { fallback: true } so the
- * client can degrade to browser SpeechSynthesis instead of erroring.
- */
 export async function POST(req: NextRequest) {
   const denied = await enforceAiAccess(req);
   if (denied) return denied;
   let script = '';
-  let voice: string = 'Kore';
+  let voice: TeacherVoice = 'Kore';
+  let language = 'en';
   let style = '';
   /** Two-voice podcast: lines tagged A/B, each read by its own voice. */
   let dialogue: { speaker: 'A' | 'B'; text: string }[] | null = null;
@@ -78,25 +66,34 @@ export async function POST(req: NextRequest) {
         .slice(0, 40)
         .map((l: { speaker?: string; text?: string }) => ({ speaker: l.speaker === 'B' ? 'B' : 'A', text: String(l.text ?? '').slice(0, 800) }))
         .filter((l: { text: string }) => l.text.trim());
-      const pick = (v: unknown, d: string) => (typeof v === 'string' && (VOICES as readonly string[]).includes(v) ? v : d);
+      const pick = (v: unknown, d: string) => (isVoice(v) ? v : d);
       voices = { A: pick(body.voices?.A, 'Kore'), B: pick(body.voices?.B, 'Puck') };
       script = dialogue!.map(l => l.text).join(' ');
     } else {
       script = (body.script ?? '').toString();
     }
-    if (body.voice && (VOICES as readonly string[]).includes(body.voice)) voice = body.voice;
+    if (isVoice(body.voice)) voice = body.voice;
+    if (typeof body.language === 'string') language = body.language;
     style = (body.style ?? '').toString().slice(0, 300);
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
   }
   if (!script.trim()) return NextResponse.json({ error: 'script is required' }, { status: 400 });
 
+  const spoken = cleanForSpeech(script).slice(0, 6000);
+  if (!dialogue && process.env.KOKORO_SPEECH_URL) {
+    const audio = await synthesizeEnglish(spoken, voice, language, req.signal);
+    if (audio) return audio;
+    if (req.signal.aborted) return new Response(null, { status: 499 });
+    // Do not change a teacher's identity mid-reply if the English service fails.
+    if (/^en(?:-|$)/i.test(language)) return NextResponse.json({ fallback: true, reason: 'Narration unavailable' });
+  }
+
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return NextResponse.json({ fallback: true, reason: 'TTS not configured' });
   }
 
-  const spoken = cleanForSpeech(script).slice(0, 6000);
   // Style direction goes in as an instruction prefix, which the TTS model
   // interprets as delivery guidance rather than content to read out.
   const twoVoices = !!dialogue && dialogue.some(l => l.speaker === 'B');
@@ -104,7 +101,7 @@ export async function POST(req: NextRequest) {
     ? `Read this revision podcast as a natural, warm conversation between Host and Guest:\n${dialogue!
         .map(l => `${l.speaker === 'B' ? 'Guest' : 'Host'}: ${cleanForSpeech(l.text)}`)
         .join('\n')}`.slice(0, 7000)
-    : style ? `${style}\n\nSay this:\n${spoken}` : spoken;
+    : `${style || 'Read naturally, as a friendly teacher speaking to one learner. Pause between steps and vary your emphasis.'}\n\nSay this:\n${spoken}`;
 
   try {
     const ai = new GoogleGenAI({ apiKey });
@@ -119,7 +116,7 @@ export async function POST(req: NextRequest) {
         }
       : { voiceConfig: { prebuiltVoiceConfig: { voiceName: dialogue ? voices.A : voice } } };
     // Preview voices are renamed and retired without much notice. Try each
-    // name in turn before handing the client the browser-voice fallback.
+    // name in turn before reporting that narration is unavailable.
     let response: Awaited<ReturnType<typeof ai.models.generateContent>> | null = null;
     let lastError: unknown = null;
     for (const model of TTS_MODELS) {
@@ -166,7 +163,7 @@ export async function POST(req: NextRequest) {
     });
   } catch (err: any) {
     console.error('[ai/audio]', err?.message || err);
-    // Quota/model errors shouldn't brick the UI — let the client fall back.
+
     return NextResponse.json({ fallback: true, reason: 'TTS failed' });
   }
 }

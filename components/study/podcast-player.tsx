@@ -41,30 +41,27 @@ export function PodcastPlayer({ podcast, onComplete }: { podcast: PodcastAsset; 
     return cache.current.get(i)!;
   };
 
-  const playBrowser = (i: number) => new Promise<void>(resolve => {
-    if (!('speechSynthesis' in window)) return resolve();
-    const lines = chunks.current[i];
-    let k = 0;
-    const voices = window.speechSynthesis.getVoices();
-    const next = () => {
-      if (k >= lines.length) return resolve();
-      const u = new SpeechSynthesisUtterance(lines[k].text);
-      u.rate = speedRef.current;
-      const v = voices.filter(x => x.lang.startsWith('en'));
-      if (v.length > 1) u.voice = lines[k].speaker === 'B' ? v[1] : v[0];
-      u.onend = () => { k++; next(); };
-      u.onerror = () => resolve();
-      window.speechSynthesis.speak(u);
-    };
-    next();
-  });
+  const [unavailable, setUnavailable] = useState(false);
+  const generation = useRef(0);
+  const failed = (i: number, id: number) => {
+    if (id !== generation.current) return;
+    void cache.current.get(i)?.then(url => { if (url) URL.revokeObjectURL(url); });
+    cache.current.delete(i);
+    audio.current = null;
+    playingRef.current = false;
+    setUnavailable(true);
+    setPlaying(false);
+  };
 
   const playFrom = async (i: number) => {
     if (i >= total) { setPlaying(false); setFinished(true); onComplete?.(); return; }
+    const id = ++generation.current;
+    setUnavailable(false);
     setIdx(i);
     setLoading(true);
     const url = await fetchChunk(i);
-    void fetchChunk(i + 1); // prefetch while this one plays
+    if (id !== generation.current) return;
+    if (url) void fetchChunk(i + 1); // prefetch while this one plays
     setLoading(false);
     if (!playingRef.current) return;
     if (url) {
@@ -72,10 +69,10 @@ export function PodcastPlayer({ podcast, onComplete }: { podcast: PodcastAsset; 
       a.playbackRate = speedRef.current;
       audio.current = a;
       a.onended = () => { if (playingRef.current) void playFrom(i + 1); };
-      await a.play().catch(() => setPlaying(false));
+      a.onerror = () => failed(i, id);
+      await a.play().catch(() => failed(i, id));
     } else {
-      await playBrowser(i);
-      if (playingRef.current) void playFrom(i + 1);
+      failed(i, id);
     }
   };
 
@@ -85,7 +82,6 @@ export function PodcastPlayer({ podcast, onComplete }: { podcast: PodcastAsset; 
       playingRef.current = false;
       setPlaying(false);
       audio.current?.pause();
-      window.speechSynthesis?.cancel();
     } else {
       playingRef.current = true;
       setPlaying(true);
@@ -97,7 +93,8 @@ export function PodcastPlayer({ podcast, onComplete }: { podcast: PodcastAsset; 
   const jump = (i: number) => {
     audio.current?.pause();
     audio.current = null;
-    window.speechSynthesis?.cancel();
+    generation.current++;
+    setLoading(false);
     const target = Math.max(0, Math.min(total - 1, i));
     setIdx(target);
     if (playingRef.current) void playFrom(target);
@@ -106,7 +103,7 @@ export function PodcastPlayer({ podcast, onComplete }: { podcast: PodcastAsset; 
   useEffect(() => () => {
     playingRef.current = false;
     audio.current?.pause();
-    if (typeof window !== 'undefined') window.speechSynthesis?.cancel();
+    generation.current++;
     cache.current.forEach(p => p.then(u => u && URL.revokeObjectURL(u)));
   }, []);
 
@@ -133,6 +130,7 @@ export function PodcastPlayer({ podcast, onComplete }: { podcast: PodcastAsset; 
           <button onClick={() => jump(idx + 1)} className="w-10 h-10 rounded-full grid place-items-center hover:bg-white/10" aria-label="Next part"><SkipForward className="w-5 h-5" /></button>
           <button onClick={() => setSpeed(s => SPEEDS[(SPEEDS.indexOf(s) + 1) % SPEEDS.length])} className="ml-2 h-8 px-3 rounded-full bg-white/10 text-[12px] font-semibold tabular-nums">{speed}×</button>
         </div>
+        {unavailable && <p role="status" className="text-center text-sm mt-3">Audio unavailable. Press play to retry or read the transcript below.</p>}
         {finished && <p className="text-center text-[13px] text-white/70 mt-4">Episode finished — nice listening. 🎧</p>}
       </div>
       <div className="mt-5 space-y-2.5">

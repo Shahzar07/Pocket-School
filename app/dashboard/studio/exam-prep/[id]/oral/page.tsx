@@ -63,7 +63,7 @@ export default function OralExamPage({ params }: { params: Promise<{ id: string 
   const examinerBusy = live !== null || speaking;
 
   const examinerTurn = async (history: Line[]) => {
-    if (!speaker.current) speaker.current = new Speaker({ voice: 'Charon', style: 'Calm, clear and professional, like a kind examiner.', lang: RECOGNITION_LANG[prep.language] ?? 'en-GB', onSpeakingChange: setSpeaking });
+    if (!speaker.current) speaker.current = new Speaker({ voice: 'Charon', style: 'Calm, clear and professional, like a kind examiner.', lang: RECOGNITION_LANG[prep.language] ?? 'en-GB', onUnavailable: () => toast.error("Examiner audio is unavailable. Read the question in the transcript."), onSpeakingChange: setSpeaking });
     const sp = speaker.current;
     const turn = sp.begin();
     const sentences = new SentenceStream(s => sp.enqueue(s, turn));

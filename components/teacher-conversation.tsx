@@ -229,8 +229,12 @@ function TeacherSession({
   const ensureSpeaker = useCallback(async () => {
     const { Speaker: SpeakerCtor } = await import('@/lib/speech');
     if (!speakerRef.current) {
-      speakerRef.current = new SpeakerCtor({ onSpeakingChange: setSpeaking });
+      speakerRef.current = new SpeakerCtor({
+        onSpeakingChange: setSpeaking,
+        onUnavailable: () => setNoteStatus('Teacher audio is unavailable. Press Play on the reply to try again.'),
+      });
     }
+    setNoteStatus('');
     speakerRef.current.setOptions({
       voice: teacher.voice,
       style: teacher.voiceStyle,

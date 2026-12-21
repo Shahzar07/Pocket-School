@@ -19,7 +19,7 @@
 export interface SpeakerOptions {
   voice?: string;
   style?: string;
-  /** BCP-47 tag for the browser-voice fallback. */
+  onUnavailable?: () => void;
   lang?: string;
   onSpeakingChange?: (speaking: boolean) => void;
 }
@@ -126,7 +126,7 @@ export class SentenceStream {
   }
 }
 
-interface Clip { text: string; audio: Promise<Blob | null> }
+interface Clip { text: string; audio?: Promise<Blob | null> }
 
 export class Speaker {
   private opts: SpeakerOptions;
@@ -155,9 +155,9 @@ export class Speaker {
 
   enqueue(text: string, turn = this.turn) {
     if (turn !== this.turn || !text.trim()) return;
-    this.queue.push({ text, audio: this.fetchAudio(text) });
-    // Audio for later sentences fetches in parallel while earlier ones play;
-    // playback order is the queue order regardless of which arrives first.
+    this.queue.push({ text });
+    // Only prepare one sentence ahead, even when a full reply arrives at once.
+    if (this.playing && this.queue.length === 1) this.queue[0].audio = this.fetchAudio(text);
     if (!this.playing) void this.pump(turn);
   }
 
@@ -174,7 +174,6 @@ export class Speaker {
     this.controllers.forEach(c => c.abort());
     this.controllers.clear();
     if (this.current) { this.current.pause(); this.current = null; }
-    if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
     // Paused audio never fires 'ended' — resolve the waiter ourselves, or the
     // conversation loop waits forever. This was the voice-call freeze.
     this.resolveCurrent?.();
@@ -203,12 +202,12 @@ export class Speaker {
       const res = await fetch('/api/ai/audio', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ script: text, voice: this.opts.voice, style: this.opts.style }),
+        body: JSON.stringify({ script: text, voice: this.opts.voice, style: this.opts.style, language: this.opts.lang }),
         signal: ctrl.signal,
       });
       const type = res.headers.get('content-type') ?? '';
       if (res.ok && type.includes('audio')) return await res.blob();
-    } catch { /* aborted or offline — fall back to the browser voice */ }
+    } catch { /* aborted or offline */ }
     finally { this.controllers.delete(ctrl); }
     return null;
   }
@@ -218,10 +217,17 @@ export class Speaker {
     this.setSpeaking(true);
     while (this.queue.length && turn === this.turn) {
       const clip = this.queue.shift()!;
-      const blob = await clip.audio;
+      const pending = clip.audio ?? this.fetchAudio(clip.text);
+      const next = this.queue[0];
+      if (next && !next.audio) next.audio = this.fetchAudio(next.text);
+      const blob = await pending;
       if (turn !== this.turn) return;
       const played = blob && await this.playBlob(blob);
-      if (!played && turn === this.turn) await this.playBrowser(clip.text);
+      if (!played && turn === this.turn) {
+        this.stop();
+        this.opts.onUnavailable?.();
+        return;
+      }
     }
     if (turn !== this.turn) return;
     this.playing = false;
@@ -245,23 +251,6 @@ export class Speaker {
       audio.onended = () => done(true);
       audio.onerror = () => done();
       audio.play().catch(() => done());
-    });
-  }
-
-  private playBrowser(text: string): Promise<void> {
-    if (typeof window === 'undefined' || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return Promise.resolve();
-    return new Promise(resolve => {
-      const u = new SpeechSynthesisUtterance(text);
-      if (this.opts.lang) u.lang = this.opts.lang;
-      const done = () => {
-        if (this.resolveCurrent !== done) return;
-        this.resolveCurrent = null;
-        resolve();
-      };
-      this.resolveCurrent = done;
-      u.onend = done;
-      u.onerror = done;
-      try { window.speechSynthesis.speak(u); } catch { done(); }
     });
   }
 }

@@ -14,6 +14,7 @@ function usable(value: string | undefined): boolean {
 export interface ProviderStatus {
   openrouter: boolean;
   gemini: boolean;
+  kokoro: boolean;
   speech: boolean;
 }
 
@@ -22,6 +23,7 @@ export function providerStatus(env: SpeechEnv): ProviderStatus {
   return {
     openrouter: usable(env.OPENROUTER_API_KEY),
     gemini: usable(env.GEMINI_API_KEY),
+    kokoro: usable(env.KOKORO_SPEECH_URL),
     speech: usable(env.SPEECH_API_KEY),
   };
 }
@@ -32,8 +34,8 @@ export function capabilityNotices(status: ProviderStatus): string[] {
   if (!status.openrouter) {
     notes.push('ET AI replies need OPENROUTER_API_KEY. You can type, but the teacher cannot answer until that key is set.');
   }
-  if (!status.gemini) {
-    notes.push('Spoken replies use this browser’s voice because GEMINI_API_KEY is not set.');
+  if (!status.gemini && !status.kokoro) {
+    notes.push('Teacher audio is unavailable. Replies will appear as text.');
   }
   if (!status.speech) {
     notes.push('Voice notes use this browser’s transcript because SPEECH_API_KEY is not set.');

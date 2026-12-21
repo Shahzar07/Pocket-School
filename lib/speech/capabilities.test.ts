@@ -8,9 +8,9 @@ test('placeholder keys count as missing and notices name the provider', () => {
     GEMINI_API_KEY: '',
     SPEECH_API_KEY: 'sk-real',
   });
-  assert.deepEqual(status, { openrouter: false, gemini: false, speech: true });
+  assert.deepEqual(status, { openrouter: false, gemini: false, kokoro: false, speech: true });
   const notes = capabilityNotices(status);
   assert.equal(notes.some(note => note.includes('OPENROUTER_API_KEY') && note.includes('ET AI')), true);
-  assert.equal(notes.some(note => note.includes('GEMINI_API_KEY')), true);
+  assert.equal(notes.some(note => note.includes('Teacher audio')), true);
   assert.equal(notes.some(note => note.includes('SPEECH_API_KEY')), false);
 });

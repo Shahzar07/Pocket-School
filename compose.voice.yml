@@ -1,0 +1,9 @@
+# Optional, for a Next.js server running on the same host.
+services:
+  kokoro:
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8880:8880"
+    environment:
+      API_KEYS: '["${KOKORO_API_KEY:?Set a private token in .env.local}"]'

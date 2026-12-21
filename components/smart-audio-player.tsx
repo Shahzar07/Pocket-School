@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Download, Headphones, Loader2, Mic, Pause, Play, RefreshCw } from 'lucide-react';
-import { AudioPlayer } from '@/components/audio-player';
 import { fetchWithBackoff } from '@/lib/net-retry';
 
 const VOICES = [
@@ -26,12 +25,10 @@ function fmtTime(s: number) {
 
 /**
  * Real AI-voiced audio player. Generates spoken audio via /api/ai/audio
- * (Gemini TTS) and plays it in a full seek-able player with voice + speed
- * controls and download. If the server has no TTS configured, degrades to
- * the browser SpeechSynthesis player so audio always works.
+ * with voice and speed controls. Failed requests can be retried.
  */
 export function SmartAudioPlayer({ script, title, dark }: { script: string; title?: string; dark?: boolean }) {
-  const [state, setState] = useState<'idle' | 'generating' | 'ready' | 'fallback' | 'error'>('idle');
+  const [state, setState] = useState<'idle' | 'generating' | 'ready' | 'error'>('idle');
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -81,13 +78,6 @@ export function SmartAudioPlayer({ script, title, dark }: { script: string; titl
         setState('ready');
         return;
       }
-      if (res.ok && type.includes('json')) {
-        const data = await res.json().catch(() => null) as { fallback?: boolean } | null;
-        if (data?.fallback) {
-          setState('fallback');
-          return;
-        }
-      }
       setError('The voice service did not return audio.');
       setState('error');
     } catch (err) {
@@ -123,10 +113,6 @@ export function SmartAudioPlayer({ script, title, dark }: { script: string; titl
 
   if (!script.trim()) {
     return <p className={`text-sm ${dark ? 'text-slate-300' : 'text-muted-foreground'}`}>The audio script is not ready yet.</p>;
-  }
-
-  if (state === 'fallback') {
-    return <AudioPlayer script={script} title={title} />;
   }
 
   const border = dark ? 'border-white/10' : 'border-border';
@@ -180,9 +166,6 @@ export function SmartAudioPlayer({ script, title, dark }: { script: string; titl
             <p className="text-sm text-[var(--ps-cyan-text)]">{error || 'Audio generation failed.'}</p>
             <Button onClick={() => generate()} variant="outline" className="rounded-xl gap-2">
               <RefreshCw className="w-4 h-4" /> Retry audio
-            </Button>
-            <Button onClick={() => setState('fallback')} variant="ghost" className="rounded-xl">
-              Use this browser’s voice instead
             </Button>
           </div>
         )}
