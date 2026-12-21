@@ -57,12 +57,19 @@ export function appendImageMarkdown(
 export function retainPlacedImages(source: string, rewrite?: string): string {
   if (!rewrite?.trim() || rewrite === source) return source;
   const placed = /^!((?:full)?)\[[^\]\n]*\]\((\S+?)(?:\s+"[^"\n]*")?\)\s*$/gm;
-  const seen = new Set(Array.from(rewrite.matchAll(placed), m => m[2]));
-  const lines = [rewrite.trim()];
-  for (const match of source.matchAll(placed)) {
-    if (seen.has(match[2])) continue;
-    lines.push(match[0].trim());
-    seen.add(match[2]);
+  // Match exact placements before changed alt text. A diagram may appear in
+  // several sections with different captions and different sizing.
+  const remaining = Array.from(source.matchAll(placed), m => ({ src: m[2], line: m[0].trim() }));
+  const changed: string[] = [];
+  for (const match of rewrite.matchAll(placed)) {
+    const index = remaining.findIndex(item => item.line === match[0].trim());
+    if (index >= 0) remaining.splice(index, 1);
+    else changed.push(match[2]);
   }
+  for (const src of changed) {
+    const index = remaining.findIndex(item => item.src === src);
+    if (index >= 0) remaining.splice(index, 1);
+  }
+  const lines = [rewrite.trim(), ...remaining.map(item => item.line)];
   return lines.join('\n\n');
 }
