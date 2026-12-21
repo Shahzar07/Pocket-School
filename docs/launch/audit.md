@@ -2,6 +2,8 @@
 
 20 December 2026 · Baseline d03c8bc5 · Before implementation
 
+[Implementation status, test evidence and outstanding checks](verification.md)
+
 **Hold general rollout.** A teacher can save a draft and accidentally publish it. A student can open a lesson with saved video art and still see a blank scene. Paid enrolment also has an unresolved mismatch between the payment request and the fulfilment handler. These are separate release decisions. A supervised free pilot can proceed once content, records and access checks pass. Keep purchases off until payment checks pass.
 
 ## Scope and evidence
