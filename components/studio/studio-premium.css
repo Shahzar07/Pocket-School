@@ -100,3 +100,53 @@
 }
 [data-studio-main] > .overflow-y-auto {scrollbar-gutter:stable}
 [data-studio-sidebar] > .overflow-y-auto:not(:hover):not(:focus-within) {scrollbar-color:transparent transparent}
+
+/* The dashboard normally supplies the gutter. Studio owns the full viewport. */
+[data-studio-content] > [data-dash-page],
+[data-studio-shell="tool"] > div > [data-dash-page] {
+  width: 100%;
+  max-width: 1200px;
+  flex: none;
+  padding: clamp(16px, 3vw, 40px);
+  padding-bottom: calc(48px + env(safe-area-inset-bottom));
+  overflow-wrap: anywhere;
+}
+[data-studio-content] :is([data-dash-page], [data-studio-hub]) .grid > * { min-width: 0; }
+[data-studio-hub] .grid:has(> [data-studio-hub-tool]) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+[data-studio-content], .iris-stage > .overflow-y-auto, .iris-home {
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+}
+[data-studio-main] :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--studio-accent-text);
+  outline-offset: 2px;
+}
+.studio-actions {
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--studio-border-soft);
+}
+.studio-actions:not(.lg\:hidden) { display: flex; }
+.iris-stage > [data-et-teacher] { flex: none; min-height: 52px; }
+@media (max-width: 1023px) {
+  .studio-actions { display: flex; }
+  .studio-actions > :is(button, a) {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .studio-actions > :is(button, a):hover { background: var(--studio-surface-hover); }
+  .iris-stage > [data-et-teacher] { gap: 8px; }
+  .iris-stage #et-teacher { height: 36px; flex: 1; }
+  .iris-home > * { flex-shrink: 0; }
+}

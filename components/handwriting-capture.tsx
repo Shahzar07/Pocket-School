@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Camera, ImagePlus } from 'lucide-react';
+import { PenLine, ImagePlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { postJSON } from '@/lib/authed-fetch';
 import { compressImage } from '@/lib/study/files';
@@ -54,11 +54,12 @@ export function HandwritingCapture({
       <button
         type="button"
         data-testid="handwriting-camera"
+        aria-label={label ?? "Camera for handwriting"} title="Capture handwriting"
         disabled={busy}
         onClick={() => cameraRef.current?.click()}
         className={`inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold disabled:opacity-50 md:hidden ${look}`}
       >
-        <Camera className="h-4 w-4" aria-hidden /> {label ?? 'Camera'}
+        <PenLine className="h-4 w-4" aria-hidden /> {label ?? 'Camera'}
       </button>
       <button
         type="button"

@@ -84,3 +84,44 @@
 @media (prefers-reduced-motion: reduce) {
   .iris-in { animation: none !important; }
 }
+
+.iris-controls { position: relative; }
+.iris-controls > [aria-label="Send"] { margin-inline-start: auto; flex: none; }
+.iris-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  flex: 1 0 290px;
+  max-width: 100%;
+}
+.iris-filters > :is(input, select, [data-level-menu]),
+.iris-filters [data-level-menu] > button {
+  min-width: 0; width: 100%; max-width: none; height: 36px;
+  font-size: 13px; border-radius: 12px;
+}
+.iris-filters [data-level-menu] { position: static; }
+.iris-filters [role="listbox"], .iris-skills > .absolute {
+  inset: auto 12px calc(100% + 4px);
+  margin: auto; min-width: 0; width: auto; max-width: 380px;
+  max-height: min(310px, 38dvh); overflow-y: auto; overscroll-behavior: contain;
+}
+@media (max-width: 767px) {
+  .iris-filters { order: 1; flex-basis: 100%; }
+  .iris-controls { gap: 4px; padding-inline: 8px; }
+  .iris-controls > button:not([data-testid]), .iris-controls .iris-skills > button {
+    display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  }
+  .iris-filters :is(input, select, [data-level-menu] > button) { padding-inline: 7px; }
+}
+@media (max-width: 359px) {
+  .iris-controls { gap: 2px; }
+  .iris-controls > button:not([data-testid]), .iris-controls .iris-skills > button { width: 32px; }
+}
+.iris-controls [data-testid^="handwriting-"] {
+  height: 36px; font-size: 13px; padding-inline: 10px;
+}
+@media (max-width: 767px) {
+  .iris-controls [data-testid="handwriting-camera"] {
+    font-size: 0; gap: 0; width: 32px; justify-content: center; padding: 0;
+  }
+}

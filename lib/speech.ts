@@ -237,7 +237,8 @@ export class Speaker {
   private async requestAudio(text:string, turn:number): Promise<Media> {
     const ctrl = new AbortController();
     this.controllers.add(ctrl);
-    const {voice,lang,style,request,serverFirst} = this.opts;
+    const {voice='Kore',lang,style,request,serverFirst} = this.opts;
+    const englishTeacher = serverFirst && /^en(?:-|$)/i.test(lang || 'en');
     const local = async () => {
       const blob = await browserVoice(text,voice,lang,ctrl.signal);
       if (blob && turn === this.turn) {
@@ -253,15 +254,29 @@ export class Speaker {
         const data = await local();
         if (data || ctrl.signal.aborted) return data;
       }
-      const res = await (request ?? fetch)('/api/ai/audio', {
+      const endpoint = englishTeacher ? '/api/ai/teacher-speech' : '/api/ai/audio';
+      const send = () => (request ?? fetch)(endpoint, {
         method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({script:text,voice,style,language:lang,teacherAudio:!!serverFirst,model:this.model}),
         signal:ctrl.signal,
       });
+      let res = await send();
+      if (englishTeacher && [502,504].includes(res.status) && !ctrl.signal.aborted) {
+        await res.body?.cancel();
+        res = await send();
+      }
       const type = res.headers.get('content-type') ?? '';
       if (res.ok && type.startsWith('audio/') && turn === this.turn) {
         const selected = res.headers.get('X-Teacher-Model') || 'server';
         if (this.model && this.model !== selected) return null;
+        if (selected === 'kokoro-v1') {
+          if (res.headers.get('X-Teacher-Voice') !== voice) throw Error('Incorrect teacher');
+          const clip = await res.blob();
+          if (!clip.size || clip.size % 2 || turn !== this.turn) throw Error('Incomplete speech');
+          this.model = selected;
+          this.remember(text,clip,turn);
+          return clip;
+        }
         this.model = selected;
         if (type.startsWith('audio/l16') && res.body) {
           streaming = true;
@@ -276,7 +291,7 @@ export class Speaker {
       }
     } catch { /* closed request or offline */ }
     finally { if (!streaming) this.controllers.delete(ctrl); }
-    if (serverFirst && !this.model && !ctrl.signal.aborted) {
+    if (serverFirst && (!this.model || this.model === 'kokoro-v1') && !ctrl.signal.aborted) {
       this.controllers.add(ctrl);
       try { return await local(); }
       finally { this.controllers.delete(ctrl); }

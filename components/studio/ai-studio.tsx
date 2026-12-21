@@ -817,22 +817,15 @@ function StudioSession({ user, embedded, authReady }: { user: User | null; embed
 
       {/* ── Main ── */}
       <main className="iris-stage flex min-h-0 min-w-0 flex-1 flex-col" data-studio-main="1">
-                {view !== 'chat' ? (
-          <div className={`flex shrink-0 items-center justify-end overflow-hidden border-b px-2 py-1 ${C.borderSoft}`}>
-            <ShellEssentials />
-          </div>
-        ) : null}
-        {/* Mobile top bar */}
-        <div className={`flex flex-nowrap items-center gap-2 overflow-x-auto border-b px-3 py-2 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden ${C.borderSoft}`} data-studio-tools="row">
-          <button type="button" onClick={() => setSidebarOpen(true)} className={`shrink-0 ${C.dim}`} aria-label="Open ET AI menu" aria-expanded={sidebarOpen}><Menu className="w-5 h-5" /></button>
-          <Link href={dashboardHomeHref(profile?.role)} className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border px-3 py-1.5 text-xs font-semibold">
-            <Home className="h-3.5 w-3.5" aria-hidden /> Dashboard
+        <div className={`studio-actions ${view === 'chat' ? 'lg:hidden' : ''}`} data-studio-tools="row">
+          <button type="button" onClick={() => setSidebarOpen(true)} className="lg:hidden" aria-label="Open ET AI menu" aria-expanded={sidebarOpen}><Menu className="h-5 w-5" /></button>
+          <Link href={dashboardHomeHref(profile?.role)} className="lg:hidden" aria-label="Dashboard">
+            <Home className="h-4 w-4" aria-hidden /><span className="hidden sm:inline">Dashboard</span>
           </Link>
-          <button type="button" onClick={newChat} className="shrink-0 rounded-full border border-border px-3 py-1.5 text-xs font-semibold">{ET_COPY.newChat}</button>
-          <button type="button" onClick={() => { setView('library'); setSidebarOpen(false); }} className="shrink-0 rounded-full border border-border px-3 py-1.5 text-xs font-semibold">{ET_COPY.library}</button>
-          <button type="button" onClick={() => { setView('chat'); setSkill('problems'); setSubject('Mathematics'); }} className="shrink-0 rounded-full border border-border px-3 py-1.5 text-xs font-semibold">{ET_COPY.maths}</button>
-          <button type="button" onClick={() => setView('essays')} className="shrink-0 rounded-full border border-border px-3 py-1.5 text-xs font-semibold">{ET_COPY.essays}</button>
-          <button type="button" onClick={() => setSidebarOpen(true)} className="shrink-0 rounded-full border border-border px-3 py-1.5 text-xs font-semibold">{ET_COPY.recents}</button>
+          <span className="truncate text-sm font-semibold lg:hidden">AI Studio</span>
+          <div className="ms-auto min-w-0">
+            {view === 'chat' ? <button type="button" onClick={newChat} className="studio-cta px-3 text-sm">{ET_COPY.newChat}</button> : <ShellEssentials />}
+          </div>
         </div>
 
         {view === 'teacher-toolkit' ? (
@@ -1026,7 +1019,7 @@ function StudioSession({ user, embedded, authReady }: { user: User | null; embed
                       <button type="button" onClick={() => setPendingImage('')} aria-label={ET_COPY.removePhoto} className="text-xs font-semibold text-[var(--studio-accent-text)]">{ET_COPY.removePhoto}</button>
                     </div>
                   ) : null}
-                  <div className="flex items-center gap-1.5 px-3 pb-3 flex-wrap">
+                  <div className="iris-controls flex items-center gap-1.5 px-3 pb-3 flex-wrap">
                     <HandwritingCapture disabled={busy} onText={text => setInput(current => current.trim() ? `${current.trim()}\n${text}` : text)} />
                     <button type="button" onClick={() => void startRecording()} aria-pressed={recording} aria-label={ET_COPY.mic} data-mic="1" className={`flex h-9 w-9 items-center justify-center rounded-full border ${recording ? 'border-border bg-secondary text-foreground' : 'border-[#3A3733] text-[var(--studio-accent-text)]'}`}>
                       <Mic className="h-4 w-4" aria-hidden />
@@ -1037,19 +1030,19 @@ function StudioSession({ user, embedded, authReady }: { user: User | null; embed
                     <button type="button" onClick={() => cameraRef.current?.click()} aria-label={ET_COPY.camera} data-camera="1" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#3A3733] text-[var(--studio-accent-text)]">
                       <Camera className="h-4 w-4" aria-hidden />
                     </button>
-                    <button type="button" onClick={() => docRef.current?.click()} aria-label={ET_COPY.file} data-file="1" className="rounded-full border border-[#3A3733] px-2.5 py-1.5 text-xs font-semibold text-[var(--studio-accent-text)]">
-                      {ET_COPY.file}
+                    <button type="button" onClick={() => docRef.current?.click()} aria-label={ET_COPY.file} data-file="1" title={ET_COPY.file} className="grid h-9 w-9 place-items-center rounded-full border border-border text-muted-foreground">
+                      <FileText aria-hidden className="h-4 w-4" />
                     </button>
                     <input ref={fileRef} type="file" accept="image/*" className="hidden" aria-label={ET_COPY.photo} data-photo-file="1" onChange={event => { onPhoto(event.target.files?.[0]); event.target.value = ''; }} />
                     <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" aria-label={ET_COPY.camera} data-camera-file="1" onChange={event => { onPhoto(event.target.files?.[0]); event.target.value = ''; }} />
                     <input ref={docRef} type="file" accept="image/*,.txt,.md,text/plain" className="hidden" aria-label={ET_COPY.file} onChange={event => { onPhoto(event.target.files?.[0]); event.target.value = ''; }} />
                     {/* Skills picker */}
-                    <div className="relative">
+                    <div className="iris-skills">
                       <button
-                        onClick={() => setSkillsOpen(o => !o)}
+                        aria-label="Skills" aria-expanded={skillsOpen} onClick={() => setSkillsOpen(o => !o)}
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border ${C.border} ${C.dim} hover:text-foreground ${C.surfaceHover} transition-colors`}
                       >
-                        <Sparkles className="w-3.5 h-3.5" style={{ color: C.accent }} /> Skills
+                        <Sparkles className="w-3.5 h-3.5" style={{ color: C.accent }} /> <span className="hidden sm:inline">Skills</span>
                       </button>
                       <AnimatePresence>
                         {skillsOpen && (
@@ -1091,7 +1084,7 @@ function StudioSession({ user, embedded, authReady }: { user: User | null; embed
                       </AnimatePresence>
                     </div>
 
-                    {/* Filters */}
+                    <div className="iris-filters">
                     <input
                       value={subject}
                       onChange={e => setSubject(e.target.value)}
@@ -1126,7 +1119,7 @@ function StudioSession({ user, embedded, authReady }: { user: User | null; embed
                       {MODE_OPTIONS.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
                     </select>
 
-                    <span className="flex-1" />
+                    </div>
                     <button
                       onClick={() => submit()}
                       disabled={busy || (!input.trim() && !pendingImage)}

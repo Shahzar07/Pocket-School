@@ -58,8 +58,8 @@ function GraphingCalculator() {
   const [fns, setFns] = useState(['x^2 - 4', 'sin(x)*3', '']);
   const active = fns.filter(f => f.trim());
   return (
-    <div className="grid lg:grid-cols-12 gap-5 items-start">
-      <Panel className="lg:col-span-4">
+    <div className="grid xl:grid-cols-12 gap-5 items-start">
+      <Panel className="xl:col-span-4">
         <PanelHeader title="Functions" meta={<LineChart className="w-4 h-4 text-muted-foreground" />} />
         <div className="space-y-2">
           {fns.map((f, i) => {
@@ -70,7 +70,7 @@ function GraphingCalculator() {
                 <span className="w-3 h-3 rounded-full shrink-0" style={{ background: SERIES_COLORS[i % SERIES_COLORS.length] }} />
                 <span className="text-[13px] font-mono text-muted-foreground">y =</span>
                 <input value={f} onChange={e => setFns(a => a.map((x, k) => (k === i ? e.target.value : x)))} placeholder="e.g. 2x + 1"
-                  className={`flex-1 h-10 rounded-xl border bg-background px-3 font-mono text-[14px] outline-none focus:border-primary ${err ? 'border-[var(--ps-cyan-border)]' : 'border-border'}`} />
+                  className={`min-w-0 flex-1 h-10 rounded-xl border bg-background px-3 font-mono text-[14px] outline-none focus:border-primary ${err ? 'border-[var(--ps-cyan-border)]' : 'border-border'}`} />
                 <button onClick={() => setFns(a => a.filter((_, k) => k !== i))} className="text-muted-foreground hover:text-[var(--ps-tile-ink)]" aria-label="Remove"><X className="w-4 h-4" /></button>
               </div>
             );
@@ -79,7 +79,7 @@ function GraphingCalculator() {
         {fns.length < 5 && <button onClick={() => setFns(a => [...a, ''])} className="mt-3 h-9 px-3.5 rounded-full border border-dashed border-border text-[13px] font-semibold inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"><Plus className="w-4 h-4" /> Add a function</button>}
         <p className="text-[12px] text-muted-foreground mt-4">Try <span className="font-mono">x^3 - 3x</span>, <span className="font-mono">1/x</span>, <span className="font-mono">sqrt(x)</span>, <span className="font-mono">e^(-x^2)</span>, <span className="font-mono">|x - 2|</span>. Drag to pan, scroll to zoom.</p>
       </Panel>
-      <div className="lg:col-span-8">
+      <div className="xl:col-span-8">
         <FunctionPlot functions={active.length ? active : ['x']} height={plotHeight} />
       </div>
     </div>
@@ -111,8 +111,8 @@ function FunctionAnalysis() {
   const fmt = (v: number) => (Number.isFinite(v) ? String(Math.round(v * 1000) / 1000) : 'undefined');
 
   return (
-    <div className="grid lg:grid-cols-12 gap-5 items-start">
-      <Panel className="lg:col-span-4">
+    <div className="grid xl:grid-cols-12 gap-5 items-start">
+      <Panel className="xl:col-span-4">
         <PanelHeader title="f(x) =" meta={<Sigma className="w-4 h-4 text-muted-foreground" />} />
         <input value={input} onChange={e => setInput(e.target.value)} placeholder="e.g. x^3 - 6x^2 + 9x - 2" className="w-full h-11 rounded-xl border border-border bg-background px-3 font-mono text-[15px] outline-none focus:border-primary" />
         <div className="flex items-center gap-2 mt-3 text-[13px]">
@@ -137,7 +137,7 @@ function FunctionAnalysis() {
             : null
         )}
       </Panel>
-      <div className="lg:col-span-8">
+      <div className="xl:col-span-8">
         {analysis.ok && (
           <FunctionPlot
             functions={[input, analysis.d1, analysis.d2]}
@@ -222,8 +222,8 @@ function EquationPuzzle() {
   const rows = Array.from({ length: GUESSES }, (_, r) => guesses[r] ?? (r === guesses.length ? current : ''));
 
   return (
-    <div className="grid lg:grid-cols-12 gap-5 items-start">
-      <Panel className="lg:col-span-7">
+    <div className="grid xl:grid-cols-12 gap-5 items-start">
+      <Panel className="xl:col-span-7">
         <div className="flex items-center justify-between mb-4">
           <p className="font-semibold inline-flex items-center gap-2"><Puzzle className="w-4 h-4 text-primary" /> Today&apos;s equation</p>
           <span className="text-[12px] font-semibold text-[var(--ps-cyan-text)] inline-flex items-center gap-1"><Star className="w-3.5 h-3.5 fill-[var(--ps-cyan-text)] text-[var(--ps-cyan-text)]" /> +20 stars</span>
@@ -261,7 +261,7 @@ function EquationPuzzle() {
           <button onClick={() => press('Enter')} className="h-11 col-span-3 rounded-lg bg-primary text-primary-foreground font-semibold inline-flex items-center justify-center gap-1.5"><CornerDownLeft className="w-4 h-4" /> Enter</button>
         </div>
       </Panel>
-      <Panel className="lg:col-span-5">
+      <Panel className="xl:col-span-5">
         <PanelHeader title="How to play" />
         <ul className="space-y-2.5 text-[14px]">
           <li>Find the hidden equation in {GUESSES} tries. Every guess must be a true equation of exactly {LENGTH} characters, like <span className="font-mono">12+35=47</span>.</li>

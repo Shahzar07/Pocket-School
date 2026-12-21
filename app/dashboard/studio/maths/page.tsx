@@ -341,9 +341,9 @@ export default function MathsTutorPage() {
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={e => { onPhoto(e.target.files?.[0]); e.target.value = ''; }} />
       <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={e => { onPhoto(e.target.files?.[0]); e.target.value = ''; }} />
 
-      <div className="grid lg:grid-cols-12 gap-5 items-start">
+      <div className="grid xl:grid-cols-12 gap-5 items-start">
         {/* ── Main column ── */}
-        <div className="lg:col-span-8 space-y-5 min-w-0">
+        <div className="xl:col-span-8 space-y-5 min-w-0">
           <AnimatePresence mode="wait">
             {phase === 'input' && (
               <motion.div key="input" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}>
@@ -389,10 +389,10 @@ export default function MathsTutorPage() {
                     <p className="mt-3 text-[13px] rounded-xl bg-[var(--ps-tile-wash)] border border-[var(--ps-cyan-border)] text-[var(--ps-tile-ink)] px-3 py-2">{solveError}</p>
                   )}
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex min-w-0 flex-wrap gap-1.5">
                       {EXAMPLES.slice(0, 4).map(ex => (
                         <button key={ex} onClick={() => setProblem(ex)}
-                          className="text-[12px] px-3 py-1.5 rounded-full border border-border hover:border-primary/50 hover:bg-primary/5 transition-colors max-w-[260px] truncate">
+                          className="text-[12px] px-3 py-1.5 rounded-full border border-border hover:border-primary/50 hover:bg-primary/5 transition-colors max-w-full truncate">
                           <span className="[&_p]:inline [&_.katex]:text-[12px]"><MathMarkdown>{ex}</MathMarkdown></span>
                         </button>
                       ))}
@@ -638,7 +638,7 @@ export default function MathsTutorPage() {
         </div>
 
         {/* ── Side column ── */}
-        <div className="lg:col-span-4 space-y-5 min-w-0">
+        <div className="xl:col-span-4 space-y-5 min-w-0">
           {phase === 'session' && sol?.graph && (
             <Panel padded={false} className="overflow-hidden">
               <div className="px-5 pt-4 pb-2"><p className="text-[15px] font-semibold text-foreground">Graph</p></div>

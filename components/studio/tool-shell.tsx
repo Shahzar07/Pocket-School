@@ -355,7 +355,7 @@ function ShellFrame({
             <ShellEssentials />
           </div>
         </div>
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-clip overflow-y-auto">{children}</div>
+        <div data-studio-content className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-clip overflow-y-auto">{children}</div>
       </div>
     </div>
   );
