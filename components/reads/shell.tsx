@@ -8,6 +8,7 @@ import { ProfileSwitch, useShelfProfile } from '@/components/shelf/profile-bar';
 import { ACCOUNT_MODES, readAccountMode, writeAccountMode, type AccountMode } from '@/lib/platform/roles';
 import type { ReadsKey } from '@/lib/reads/messages';
 import { PoketWordmark } from '@/components/poket-wordmark';
+import './shelf-hero.css';
 import { useAuthSTORE } from '@/hooks/use-auth';
 
 const MODE_KEYS: Record<AccountMode, ReadsKey> = {
@@ -39,17 +40,17 @@ export function ReadsShell({ children }: { children: ReactNode }) {
   if (reading) return <>{children}</>;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md backdrop-saturate-150">
-        <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-2 px-4 sm:px-6">
+    <div className="reads-shell min-h-screen bg-background text-foreground">
+      <header className="relative z-20 border-b border-border bg-card">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-2 px-4 sm:px-6">
           <Link href={user ? '/dashboard' : '/'} className="flex shrink-0 items-center rounded-lg text-foreground" aria-label="Poket">
-            <PoketWordmark className="!h-auto !w-[96px]" />
+            <PoketWordmark className="!h-auto !w-[72px] sm:!w-[96px]" />
           </Link>
-          <span className="mx-2 h-5 w-px rotate-12 bg-border" aria-hidden />
-          <Link href="/reads" className="mr-3 shrink-0 text-[15px] font-medium text-foreground">
+          <span className="sm:mx-2 h-5 w-px rotate-12 bg-border" aria-hidden />
+          <Link href="/reads" className="shrink-0 sm:mr-3 text-[13px] sm:text-[15px] font-medium text-foreground">
             {t('reads.brand')}
           </Link>
-          <nav className="hidden items-center gap-0.5 md:flex" aria-label={t('reads.brand')}>
+          <nav className="hidden items-center gap-0.5 lg:flex" aria-label={t('reads.brand')}>
             {LINKS.map(link => {
               const active = isActive(link.href);
               return (
@@ -74,7 +75,7 @@ export function ReadsShell({ children }: { children: ReactNode }) {
                 setMode(next);
                 writeAccountMode(next);
               }}
-              className="hidden h-8 rounded-lg border border-border bg-background px-2 text-[13px] font-medium text-foreground lg:block"
+              className="hidden h-8 rounded-lg border border-border bg-background px-2 text-[13px] font-medium text-foreground xl:block"
             >
               {ACCOUNT_MODES.map(item => (
                 <option key={item} value={item}>{t(MODE_KEYS[item])}</option>
@@ -83,7 +84,7 @@ export function ReadsShell({ children }: { children: ReactNode }) {
             <ProfileSwitch profile={profile} onChoose={choose} label={t('reads.profile.switch')} />
           </div>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-4 pb-2 md:hidden [scrollbar-width:none]" aria-label={t('reads.brand')}>
+        <nav className="flex gap-1 overflow-x-auto px-4 pb-2 lg:hidden [scrollbar-width:none]" aria-label={t('reads.brand')}>
           {LINKS.map(link => {
             const active = isActive(link.href);
             return (
@@ -99,7 +100,7 @@ export function ReadsShell({ children }: { children: ReactNode }) {
           })}
         </nav>
       </header>
-      <main className={pathname === '/reads' ? '' : 'mx-auto max-w-[1240px] px-4 py-6 sm:px-6 sm:py-8'}>{children}</main>
+      <main className={pathname === '/reads' ? '' : 'mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-8'}>{children}</main>
     </div>
   );
 }

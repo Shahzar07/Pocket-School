@@ -1,4 +1,5 @@
 'use client';
+import { browserVoice } from './speech/browser-voice';
 
 /**
  * Real-time speech for the AI teachers.
@@ -199,6 +200,8 @@ export class Speaker {
     const ctrl = new AbortController();
     this.controllers.add(ctrl);
     try {
+      const local = await browserVoice(text, this.opts.voice, this.opts.lang, ctrl.signal);
+      if (local || ctrl.signal.aborted) return local;
       const res = await fetch('/api/ai/audio', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

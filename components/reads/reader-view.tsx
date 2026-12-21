@@ -1,6 +1,9 @@
 'use client';
+import { browserVoice } from '@/lib/speech/browser-voice';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import './shelf-hero.css';
+import { narrators, isVoice } from '@/lib/speech/voices';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -29,7 +32,7 @@ import type { Book, BookChapter } from '@/lib/reads/types';
 import { ContentLanguageBar } from '@/components/content-language-bar';
 import { useContentTranslation } from '@/hooks/use-content-translation';
 import { contentCacheKey } from '@/lib/i18n/content-translation';
-import { LANGUAGES, getLanguage, readLanguage, textDirection } from '@/lib/languages';
+import { LANGUAGES, readLanguage, textDirection } from '@/lib/languages';
 import {
   addNote, addSessionSeconds, bookmarks, notesFor, progressMap, readerPrefs, saveProgress,
   saveReaderPrefs, toggleBookmark, type ReaderPrefs,
@@ -95,8 +98,9 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
   const [quizPick, setQuizPick] = useState<Record<number, string>>({});
   const [placed, setPlaced] = useState(false);
   const idle = useRef(Date.now());
-  const spoken = useRef<SpeechSynthesisUtterance | null>(null);
-  const swipe = useRef<number | null>(null);
+  const spoken = useRef<AbortController | null>(null);
+  const [notice, setNotice] = useState('');
+  const swipe = useRef<{x:number;y:number} | null>(null);
 
   useEffect(() => {
     const stored = readerPrefs();
@@ -209,6 +213,8 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
     setSentence(-1);
     setWord(-1);
     persist(c, p);
+    window.scrollTo(0,0);
+    setPanel("none");
     stopListen();
   };
 
@@ -285,58 +291,64 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
   }, [book, placed, percent, profile.id, t]);
 
   const stopListen = () => {
-    window.speechSynthesis?.cancel();
+    spoken.current?.abort();
     spoken.current = null;
+    setNotice('');
     setListening(false);
     setSentence(-1);
     setWord(-1);
   };
 
-  const listen = () => {
-    if (listening) { stopListen(); return; }
-    if (!window.speechSynthesis) return;
-    if (picture) {
-      const spokenText = (spread?.text || page).replace(/\s+/g, ' ').trim();
-      const words = wordsOf(spokenText);
-      if (!words.length) return;
-      setListening(true);
-      setWord(0);
-      const utter = new SpeechSynthesisUtterance(spokenText);
-      utter.rate = 0.92;
-      utter.lang = getLanguage(lang).bcp47;
-      const chosen = prefs.voiceURI ? window.speechSynthesis.getVoices().find(voice => voice.voiceURI === prefs.voiceURI) : undefined;
-      if (chosen) utter.voice = chosen;
-      utter.onboundary = (event) => {
-        if (event.name !== 'word') return;
-        const heard = spokenText.slice(0, event.charIndex).split(/\s+/).filter(Boolean).length;
-        setWord(Math.min(heard, words.length - 1));
-      };
-      utter.onend = () => { setListening(false); setWord(-1); };
-      utter.onerror = () => { setListening(false); setWord(-1); };
-      spoken.current = utter;
-      window.speechSynthesis.speak(utter);
-      return;
-    }
-    const parts = sentencesOf(proseForSpeech(page));
+  const listen = async () => {
+    if (spoken.current) return stopListen();
+    if (lang !== 'en') return setNotice('Neural narration is available in English. Choose English in reading settings.');
+    const parts = picture ? [spread?.text || page] : sentencesOf(proseForSpeech(page));
+    const turn = new AbortController();
+    spoken.current = turn;
     setListening(true);
-    let i = 0;
-    const speak = () => {
-      if (i >= parts.length) { setListening(false); setSentence(-1); return; }
-      const utter = new SpeechSynthesisUtterance(parts[i]);
-      utter.rate = 0.96;
-      const langCode = getLanguage(lang).bcp47;
-      utter.lang = langCode;
-      const chosen = prefs.voiceURI ? window.speechSynthesis.getVoices().find(voice => voice.voiceURI === prefs.voiceURI) : undefined;
-      if (chosen) utter.voice = chosen;
-      setSentence(i);
-      utter.onend = () => { i += 1; speak(); };
-      spoken.current = utter;
-      window.speechSynthesis.speak(utter);
-    };
-    speak();
+    setNotice('Preparing voice… First use downloads about 112 MB.');
+    const audio = new Audio();
+    try {
+      let pending = browserVoice(parts[0] || '', prefs.voiceURI, lang, turn.signal);
+      for (let i = 0; i < parts.length; i++) {
+        const blob = await pending;
+        if (turn.signal.aborted) return;
+        if (!blob) throw Error();
+        if (parts[i+1]) pending = browserVoice(parts[i+1], prefs.voiceURI, lang, turn.signal);
+        const url = URL.createObjectURL(blob);
+        audio.src = url;
+        const count = picture ? wordsOf(parts[i]).length : 0;
+        audio.ontimeupdate = () => {
+          if (count && audio.duration && !turn.signal.aborted) setWord(Math.min(count-1, Math.floor(count * audio.currentTime / audio.duration)));
+        };
+        const cancel = () => { audio.pause(); audio.onended?.(new Event('ended')); };
+        try {
+          await new Promise<void>((resolve,reject) => {
+            turn.signal.addEventListener('abort', cancel);
+            audio.onended = () => resolve();
+            audio.onerror = reject;
+            audio.onplaying = () => { if (!turn.signal.aborted) { setSentence(i); setNotice(''); } };
+            audio.play().catch(reject);
+          });
+        } finally {
+          turn.signal.removeEventListener('abort', cancel);
+          URL.revokeObjectURL(url);
+        }
+        if (turn.signal.aborted) return;
+      }
+      stopListen();
+    } catch {
+      if (turn.signal.aborted) return;
+      stopListen();
+      setNotice('Could not play this voice. Check your connection and try again.');
+    }
   };
 
-  useEffect(() => () => { window.speechSynthesis?.cancel(); }, []);
+  useEffect(() => {
+    const close = (e: KeyboardEvent) => { if (e.key === 'Escape') setPanel('none'); };
+    window.addEventListener('keydown', close);
+    return () => { spoken.current?.abort(); window.removeEventListener('keydown', close); };
+  }, []);
 
   const captureSelection = () => {
     const text = window.getSelection()?.toString().trim() ?? '';
@@ -406,7 +418,7 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
   const highlighted = notes.some(n => page.includes(n.quote));
 
   return (
-    <div className="min-h-screen" dir={scriptDir} style={{ background: theme.bg, color: theme.fg }}>
+    <div className="reader-page min-h-screen" dir={scriptDir} style={{ background: theme.bg, color: theme.fg }}>
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500&display=swap" />
       <header className="sticky top-0 z-20 flex flex-wrap items-center gap-1 px-2 py-2 sm:gap-2 sm:px-6 sm:py-3" style={{ background: theme.bg }}>
         <button type="button" onClick={() => router.push(`/reads/book/${book.id}`)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full" aria-label={t('reads.nav.home')}>
@@ -424,13 +436,14 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
           <Tool label={t('reads.reader.ask')} onClick={() => setPanel(panel === 'ask' ? 'none' : 'ask')}><MessageCircle className="h-5 w-5" /></Tool>
         </div>
       </header>
+      {notice && <div role="status" className="px-4 py-2 text-center text-sm">{notice} <button onClick={stopListen} className="underline">{listening ? 'Cancel' : 'Dismiss'}</button></div>}
       <div className="h-1 bg-black/5" aria-hidden>
         <div className="h-full bg-[var(--ps-cyan)]" style={{ width: `${Math.min(100, percent)}%` }} />
       </div>
 
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 pb-28 lg:grid-cols-[1fr_280px] lg:px-6">
+      <div className={`mx-auto grid max-w-6xl gap-6 px-4 pb-28 lg:px-6 ${panel==='none'?'grid-cols-1':'lg:grid-cols-[minmax(0,1fr)_280px]'}`}>
         {machine && (
-          <div className="lg:col-span-2">
+          <div className="col-span-full">
             <ContentLanguageBar status={chapterTranslation.status} showOriginal={chapterTranslation.showOriginal} notice={chapterTranslation.notice} onToggle={chapterTranslation.toggle} />
           </div>
         )}
@@ -442,10 +455,15 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
             animation: `${dir > 0 ? 'reads-next' : 'reads-prev'} 280ms ease`,
           }}
           onMouseUp={captureSelection}
-          onTouchStart={e => { swipe.current = e.changedTouches[0]?.clientX ?? null; }}
+          onTouchStart={e => { swipe.current = e.touches.length === 1 ? {x:e.touches[0].clientX,y:e.touches[0].clientY} : null; }}
           onTouchEnd={e => {
             if (swipe.current == null) return;
-            const dx = (e.changedTouches[0]?.clientX ?? swipe.current) - swipe.current;
+            const start = swipe.current;
+            swipe.current = null;
+            const touch = e.changedTouches[0];
+            if (!touch || window.getSelection()?.toString()) return;
+            const dx = (touch.clientX - start.x) * (scriptDir === 'rtl' ? -1 : 1);
+            if (Math.abs(dx) < 1.6 * Math.abs(touch.clientY - start.y)) return;
             if (dx < -48) next();
             else if (dx > 48) prev();
             swipe.current = null;
@@ -583,8 +601,9 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
 
         {panel !== 'none' && (
           <aside className="rounded-3xl p-4 lg:sticky lg:top-20 lg:self-start" style={{ background: theme.paper }}>
+            <button type="button" onClick={() => setPanel('none')} className="mb-3 block min-h-10 w-full text-end text-sm font-semibold">Close ×</button>
             {panel === 'type' && (
-              <TypePanel prefs={prefs} onChange={nextPrefs => { setPrefs(nextPrefs); saveReaderPrefs(nextPrefs); }} book={book} lang={lang} onLang={code => { setLang(code); saveReaderPrefs({ ...prefs, lang: code }); }} />
+              <TypePanel prefs={prefs} onChange={nextPrefs => { setPrefs(nextPrefs); saveReaderPrefs(nextPrefs); }} book={book} lang={lang} onLang={code => { stopListen(); setLang(code); saveReaderPrefs({ ...prefs, lang: code }); }} />
             )}
             {panel === 'contents' && (
               <ol className="space-y-2">
@@ -666,13 +685,6 @@ function TypePanel({
   onLang: (code: string) => void;
 }) {
   const t = useReadsT();
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
-  useEffect(() => {
-    const load = () => setVoices(window.speechSynthesis?.getVoices() ?? []);
-    load();
-    window.speechSynthesis?.addEventListener('voiceschanged', load);
-    return () => window.speechSynthesis?.removeEventListener('voiceschanged', load);
-  }, []);
   return (
     <div className="space-y-4 text-sm">
       <div className="flex gap-2">
@@ -715,16 +727,15 @@ function TypePanel({
       </label>
       <label className="block font-semibold">Voice
         <select
-          value={prefs.voiceURI ?? ''}
+          value={isVoice(prefs.voiceURI) ? prefs.voiceURI : 'Kore'}
           onChange={event => onChange({ ...prefs, voiceURI: event.target.value || undefined })}
           className="mt-2 h-10 w-full rounded-xl border bg-transparent px-2 font-normal"
         >
-          <option value="">This browser’s voice</option>
-          {voices.map(voice => (
-            <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name}</option>
+          {Object.entries(narrators).map(([key, v]) => (
+            <option key={key} value={key}>{v.voice.split('_')[1].replace(/^./, c => c.toUpperCase())} · {v.voice.startsWith('b') ? 'UK' : 'US'}</option>
           ))}
         </select>
-        <span className="mt-1 block text-xs font-normal">Read-aloud uses the browser. No speech key is required.</span>
+        <span className="mt-1 block text-xs font-normal">English narration runs on this device with Kokoro. First download is about 112 MB.</span>
       </label>
       <div>
         <p className="mb-2 inline-flex items-center gap-1 font-semibold"><Languages className="h-4 w-4" /> {t('reads.detail.languages')}</p>

@@ -1,18 +1,18 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+
 import { ShelfHero, type ShelfBook } from '@/components/reads/shelf-hero';
 import { useShelfProfile } from '@/components/shelf/profile-bar';
 import { Chip, ResultGrid, SearchField, ShelfRow } from '@/components/shelf/ui';
-import { bookToShelf, topTen, visibleBooks } from '@/lib/shelf/catalogue';
+import { bookToShelf, visibleBooks } from '@/lib/shelf/catalogue';
 import { seedCourseViews, courseToShelf, relatedCoursesForBook } from '@/lib/shelf/catalogue';
-import { SAMPLE_OWNED, SAMPLE_READER, ownsBook, subscriptionIncludes } from '@/lib/reads/access';
+import { SAMPLE_OWNED, SAMPLE_READER } from '@/lib/reads/access';
 import { useReadsT } from '@/lib/reads/i18n';
 import { bookById } from '@/lib/reads/seed';
 import { usePublishedStudioBooks } from '@/components/reads/use-studio-shelf';
 import { viewerCurrency } from '@/lib/platform/pricing';
-import { recommend } from '@/lib/shelf/recommend';
+
 import { minutesToday, myList, progressMap, streakDays } from '@/lib/shelf/storage';
 import { readAwards } from '@/lib/platform/gamification';
 import { localDateKey, readingGoal } from '@/lib/platform/reading';
@@ -79,14 +79,7 @@ export function ReadsHome() {
   const becauseBook = becauseOf
     ? bookById(becauseOf.id) ?? studioBooks.find(item => item.id === becauseOf.id)
     : undefined;
-  const because = becauseOf ? recommend(books, becauseOf, 8) : [];
-  const biology = books.filter(b => b.subject?.toLowerCase().includes('biology') || b.tags.includes('biology'));
-  const kids = books.filter(b => (b.age ?? 18) <= 8);
-  const owned = books.filter(b => b.badge.tone === 'owned');
-  const included = books.filter(b => b.badge.tone === 'included');
   const listed = books.filter(b => list.includes(b.id));
-  const newest = [...books].sort((a, b) => b.releasedAt.localeCompare(a.releasedAt));
-  const trending = [...books].filter(b => b.tags.length).sort((a, b) => b.weekly - a.weekly);
   const study = becauseBook ? relatedCoursesForBook(becauseBook, seedCourseViews()).map(c => courseToShelf(c, undefined, currency)) : courses.slice(0, 4);
 
   const filtered = books.filter(item => {
@@ -98,7 +91,7 @@ export function ReadsHome() {
     if (filter === 'included' && item.badge.tone !== 'included' && item.badge.tone !== 'owned') return false;
     if (filter === 'buy' && item.badge.tone !== 'buy' && item.badge.tone !== 'locked') return false;
     if (query.trim()) {
-      const q = query.toLowerCase();
+      const q = query.trim().toLowerCase();
       if (!`${item.title} ${item.description} ${item.tags.join(' ')}`.toLowerCase().includes(q)) return false;
     }
     return true;
@@ -121,16 +114,10 @@ export function ReadsHome() {
   const awards = readAwards(profile.id);
 
   return (
-    <div>
+    <div className="reads-home">
       <ShelfHero
         books={shelfBooks}
         startId={heroBook.id}
-        tabs={[
-          { id: 'all', label: t('reads.filter.all') },
-          { id: 'general', label: t('reads.filter.general') },
-          { id: 'academic', label: t('reads.filter.academic') },
-          { id: 'childrens_stories', label: t('reads.filter.childrens') },
-        ]}
         labels={{
           shelf: t('reads.shelf.label'),
           tabs: t('reads.shelf.tabs'),
@@ -147,31 +134,11 @@ export function ReadsHome() {
         }}
       />
 
-      <div className="mx-auto max-w-[1240px] space-y-10 px-4 py-10 sm:px-6">
-      {profile.kind === 'parent' ? <FamilyReport /> : (
-        <div className="grid gap-3 sm:grid-cols-[auto_1fr]">
-          <div className="rounded-xl border border-border bg-card px-4 py-3">
-            <p className="text-[12px] text-muted-foreground">{t('reads.home.goalCategory')}</p>
-            <p className="mt-1 text-[15px] font-medium tabular-nums text-foreground">
-              {t('reads.home.streak', { count: streak })}
-              {awards.xp > 0 && <span className="ml-2 text-[13px] font-normal text-muted-foreground">{t('reads.home.xp', { count: awards.xp })}</span>}
-            </p>
-          </div>
-          <div className="rounded-xl border border-border bg-card px-4 py-3">
-            <div className="flex items-center justify-between text-[12px] text-muted-foreground">
-              <span>{t('reads.home.goal')}</span>
-              <span className="font-medium tabular-nums text-foreground">{t('reads.home.goalProgress', { done: Math.min(today, goal), goal })}</span>
-            </div>
-            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
-              <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (today / goal) * 100)}%` }} />
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="reads-collection">
+      <div className="reads-discover">
+        <h2>{t('reads.shelf.more')}</h2>
         <SearchField value={query} onChange={setQuery} placeholder={t('reads.search')} />
-        <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
+        <div className="reads-filters">
           {([
             ['all', t('reads.filter.all')],
             ['fiction', t('reads.filter.fiction')],
@@ -195,20 +162,32 @@ export function ReadsHome() {
       ) : (
         <>
           <ShelfRow title={t('reads.home.continue')} items={continueItems} />
-          <ShelfRow title={t('reads.home.top')} items={topTen(books)} ranked />
-          <ShelfRow title={t('reads.home.trending')} items={trending.slice(0, 8)} />
-          {becauseOf && <ShelfRow title={t('reads.home.because', { title: becauseOf.title })} items={because} />}
-          <ShelfRow title={t('reads.home.curriculum')} items={biology} />
-          <ShelfRow title={t('reads.home.new')} items={newest} />
-          <ShelfRow title={t('reads.home.kids')} items={kids} />
-          <ShelfRow title={t('reads.home.owned')} items={owned} />
-          <ShelfRow title={t('reads.home.included')} items={included} />
+          <ResultGrid items={books} />
           <ShelfRow title={t('reads.home.list')} items={listed} />
           <ShelfRow title={t('reads.home.courses')} items={study} action={{ href: '/courses', label: t('reads.nav.courses') }} />
         </>
       )}
-      <p className="sr-only">{ownsBook('harbour-light', SAMPLE_READER, SAMPLE_OWNED) ? 'owned' : ''}{subscriptionIncludes(heroBook, SAMPLE_READER) ? 'included' : ''}</p>
-      <Link href="/reads/library" className="sr-only">{t('reads.nav.library')}</Link>
+      {profile.kind === 'parent' ? <FamilyReport /> : (
+        <div className="grid gap-3 sm:grid-cols-[auto_1fr]">
+          <div className="rounded-xl border border-border bg-card px-4 py-3">
+            <p className="text-[12px] text-muted-foreground">{t('reads.home.goalCategory')}</p>
+            <p className="mt-1 text-[15px] font-medium tabular-nums text-foreground">
+              {t('reads.home.streak', { count: streak })}
+              {awards.xp > 0 && <span className="ml-2 text-[13px] font-normal text-muted-foreground">{t('reads.home.xp', { count: awards.xp })}</span>}
+            </p>
+          </div>
+          <div className="rounded-xl border border-border bg-card px-4 py-3">
+            <div className="flex items-center justify-between text-[12px] text-muted-foreground">
+              <span>{t('reads.home.goal')}</span>
+              <span className="font-medium tabular-nums text-foreground">{t('reads.home.goalProgress', { done: Math.min(today, goal), goal })}</span>
+            </div>
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
+              <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (today / goal) * 100)}%` }} />
+            </div>
+          </div>
+        </div>
+      )}
+
       {profile.kind !== 'parent' && <p className="text-[13px] text-muted-foreground">{t('reads.previewBanner')}</p>}
       </div>
     </div>

@@ -1,4 +1,5 @@
 'use client';
+import { browserVoice } from '@/lib/speech/browser-voice';
 
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -42,14 +43,6 @@ export function SmartAudioPlayer({ script, title, dark }: { script: string; titl
 
   useEffect(() => () => { if (urlRef.current) URL.revokeObjectURL(urlRef.current); }, []);
 
-  // Auto-generate the human AI voice on mount so it plays without a click.
-  const autoStarted = useRef(false);
-  useEffect(() => {
-    if (autoStarted.current || !script.trim()) return;
-    autoStarted.current = true;
-    generate();
-  }, [script]); // eslint-disable-line react-hooks/exhaustive-deps
-
   const generate = async (v = voice) => {
     if (!script.trim()) return;
     setState('generating');
@@ -62,7 +55,8 @@ export function SmartAudioPlayer({ script, title, dark }: { script: string; titl
       setProgress(Math.min(90, 8 + Math.round(elapsed / 150)));
     }, 200);
     try {
-      const res = await fetchWithBackoff('/api/ai/audio', {
+      const local = await browserVoice(script, v);
+        const res = local ? new Response(local) : await fetchWithBackoff('/api/ai/audio', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ script, voice: v }),

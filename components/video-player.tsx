@@ -1,4 +1,5 @@
 'use client';
+import { browserVoice } from '@/lib/speech/browser-voice';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchWithBackoff } from '@/lib/net-retry';
@@ -292,7 +293,9 @@ export function VideoPlayer({
 
   // Prepare neural narration for each scene.
   // Runs automatically so the video is voiced without any button press.
+  const requestedVoice = useRef(false);
   const generateVoices = useCallback(async (texts: string[], voice: string, retry = false) => {
+    requestedVoice.current = true;
     playingRef.current = false;
     setPlaying(false);
     stopNarration();
@@ -312,7 +315,8 @@ export function VideoPlayer({
         // Always narrate the cleaned prose — never stage directions.
         const script = cleanNarration(texts[i]);
         if (!script) { setVoiceProgress((i + 1) / texts.length); continue; }
-        const res = await fetchWithBackoff('/api/ai/audio', {
+        const local = await browserVoice(script, voice, lang);
+        const res = local ? new Response(local) : await fetchWithBackoff('/api/ai/audio', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ script, voice, language: lang }),
@@ -340,13 +344,12 @@ export function VideoPlayer({
     generateVoices(spokenText, voice);
   };
 
-  // Auto-generate the human AI voice whenever the (possibly translated) scenes
-  // change — so every video is voiced without the user doing anything.
+  // Only regenerate translated scenes after the listener has opted in.
   const voiceNameRef = useRef(voiceName);
   voiceNameRef.current = voiceName;
   useEffect(() => {
     setVoiceState('idle');
-    if (!translating && autoGenerate && spokenText.length) generateVoices(spokenText, voiceNameRef.current);
+    if (!translating && requestedVoice.current && spokenText.length) generateVoices(spokenText, voiceNameRef.current);
     return () => {
       voiceGenId.current++;
       hdClips.current.forEach(c => { if (c) URL.revokeObjectURL(c); });
@@ -619,9 +622,9 @@ export function VideoPlayer({
         </div>
         <span aria-live="polite" className="inline-flex items-center gap-1.5 font-medium">
           {voiceState === 'generating' ? <Loader2 aria-hidden className="size-3.5 animate-spin" /> : <Volume2 aria-hidden className="size-3.5" />}
-          {playing && fallback ? fallback : voiceState === 'on' ? 'AI narration ready' : voiceState === 'generating' ? `Voicing… ${Math.round(voiceProgress * 100)}%` : voiceState === 'unavailable' ? 'AI narration incomplete' : autoGenerate ? 'Preparing narration' : 'Not voiced'}
+          {playing && fallback ? fallback : voiceState === 'on' ? 'AI narration ready' : voiceState === 'generating' ? `Voicing… ${Math.round(voiceProgress * 100)}%` : voiceState === 'unavailable' ? 'AI narration incomplete' : lang === 'en' ? 'First voice download ≈112 MB' : 'Not voiced'}
         </span>
-        {(voiceState === 'unavailable' || (voiceState === 'idle' && !autoGenerate)) && (
+        {(voiceState === 'unavailable' || voiceState === 'idle') && (
           <button type="button" className="min-h-11 rounded-lg bg-primary px-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring" onClick={() => generateVoices(spokenText, voiceName, voiceState === 'unavailable')}>
             {voiceState === 'unavailable' ? 'Retry voice' : 'Generate voice'}
           </button>

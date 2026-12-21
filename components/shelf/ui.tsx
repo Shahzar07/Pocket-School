@@ -135,6 +135,7 @@ export function SearchField({
     <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full border border-border bg-card px-4 shadow-[var(--shadow-card)]">
       <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
       <input
+        aria-label={placeholder} type="search"
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}

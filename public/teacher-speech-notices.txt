@@ -1,0 +1,8 @@
+Kokoro-82M v1.0 by hexgrad, quantized ONNX model and voice files
+https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX
+https://huggingface.co/hexgrad/Kokoro-82M
+Kokoro.js 1.2.1 and Transformers.js 3.5.1, Hugging Face
+https://github.com/huggingface/transformers.js
+Apache License 2.0 https://www.apache.org/licenses/LICENSE-2.0
+ONNX Runtime, Microsoft Corporation, MIT
+https://github.com/microsoft/onnxruntime/blob/main/LICENSE

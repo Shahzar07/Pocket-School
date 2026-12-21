@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BookCover } from '@/components/shelf/book-cover';
 import { useShelfProfile } from '@/components/shelf/profile-bar';
@@ -101,19 +101,20 @@ export function BookDetail({ bookId }: { bookId: string }) {
   };
 
   return (
-    <article className="space-y-8">
-      <div className="grid items-start gap-8 lg:grid-cols-[280px_1fr]">
-        <BookCover id={book.id} title={title} cover={book.cover} className="aspect-[2/3] w-full max-w-[280px] rounded-xl shadow-[var(--shadow-card-hover)]" />
+    <article className="edition-detail space-y-8">
+      <Link className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground" href="/reads">← {t('reads.brand')}</Link>
+      <div className="edition-product">
+        <BookCover id={book.id} title={title} cover={book.cover} className="edition-detail-cover aspect-[2/3]" />
         <div>
           <p className="text-[12px] font-medium text-[var(--ps-cyan-text)]">{book.genre} · {t('reads.detail.by')}</p>
-          <h1 className="mt-2 font-heading text-[42px] leading-[0.98] tracking-[-0.04em] sm:text-[56px]">{title}</h1>
+          <h1 className="mt-2">{title}</h1>
           <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground">{blurb}</p>
           <dl className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
             <div>{t('reads.detail.age', { rating: book.ageRating })}</div>
             <div>{book.form === 'fiction' ? t('reads.filter.fiction') : t('reads.filter.nonfiction')}</div>
             <div>{book.category === 'academic' ? t('reads.filter.academic') : book.category === 'childrens_stories' ? t('reads.filter.childrens') : t('reads.filter.general')}</div>
           </dl>
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="edition-options mt-6 flex flex-wrap gap-2">
             <Link href={`/reads/read/${book.id}?lang=${lang}`} className="inline-flex h-11 items-center rounded-full border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan)] px-5 text-sm font-semibold text-[var(--ps-cyan-ink)]">
               {access.allowed && access.source !== 'preview' ? t('reads.detail.read') : t('reads.detail.sample')}
             </Link>
@@ -154,14 +155,12 @@ export function BookDetail({ bookId }: { bookId: string }) {
             {licence.licensable && <span className="mt-2 block text-[12px] text-muted-foreground">{t('reads.detail.licence', { programme: licence.programme ?? book.genre })}</span>}
           </p>
           <div className="mt-5">
-            <p className="text-[12px] font-medium text-muted-foreground">{t('reads.detail.languages')}</p>
-            <div className="mt-2 flex max-h-40 flex-wrap gap-2 overflow-y-auto">
-              {LANGUAGES.map(language => (
-                <LangButton key={language.code} active={lang === language.code} onClick={() => setLang(language.code)}>
-                  {language.label}
-                </LangButton>
-              ))}
-            </div>
+            <label className="inline-flex flex-wrap items-center gap-3 text-sm font-medium">
+              {t('reads.detail.languages')}
+              <select value={lang} onChange={e => setLang(e.target.value)} className="h-11 max-w-full rounded-lg border border-border bg-card px-3 text-sm">
+                {LANGUAGES.map(language => <option key={language.code} value={language.code}>{language.label}</option>)}
+              </select>
+            </label>
             {edition.locale !== 'en' && !edition.machine && (
               <p className="mt-2 text-[12px] text-muted-foreground">
                 {edition.status === 'approved' ? t('reads.detail.versionApproved') : t('reads.detail.versionReview')}
@@ -180,7 +179,7 @@ export function BookDetail({ bookId }: { bookId: string }) {
         </div>
       </div>
 
-      <section className="rounded-[28px] border border-[var(--ps-cyan-border)] bg-[var(--ps-cyan-soft)] p-6 text-foreground sm:p-10">
+      <section className="edition-preview rounded-2xl border border-border bg-card p-6 text-foreground sm:p-10">
         <h2 className="font-heading text-[28px]">{t('reads.detail.preview')}</h2>
         <p className="mt-1 text-sm opacity-70">{edition.chapters[0]?.title}</p>
         <div className="mt-6 max-w-[66ch] space-y-4 font-heading text-[19px] leading-[1.75]">
@@ -215,14 +214,6 @@ export function BookDetail({ bookId }: { bookId: string }) {
       <ShelfRow title={t('reads.detail.more')} items={more} />
       <ShelfRow title={t('reads.detail.related')} items={courses} />
     </article>
-  );
-}
-
-function LangButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <button type="button" onClick={onClick} aria-pressed={active} className={`h-9 rounded-full px-3 text-[13px] font-semibold ${active ? 'bg-foreground text-background' : 'border border-border'}`}>
-      {children}
-    </button>
   );
 }
 
