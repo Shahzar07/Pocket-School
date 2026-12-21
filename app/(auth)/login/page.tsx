@@ -358,7 +358,7 @@ export default function LoginPage() {
               <div className="pk-control">
               <Mail aria-hidden />
               <Input
-                id="email"
+                id="email" autoComplete="username"
                 type="email"
                 placeholder="name@example.com"
                 className="h-10 rounded-lg bg-card border-border text-foreground placeholder:text-muted-foreground transition-all"
@@ -379,7 +379,7 @@ export default function LoginPage() {
               <div className="pk-control pk-control--reveal">
               <Lock aria-hidden />
               <Input
-                id="password"
+                id="password" autoComplete="current-password"
                 type={showPassword ? 'text' : 'password'}
                 placeholder="••••••••"
                 className="h-10 rounded-lg bg-card border-border text-foreground placeholder:text-muted-foreground transition-all"
@@ -432,7 +432,7 @@ export default function LoginPage() {
               <div className="space-y-1.5">
                 <Label htmlFor="2fa-code" className="text-foreground text-[13px] font-medium">{t('authForm.codeLabel')}</Label>
                 <Input
-                  id="2fa-code"
+                  id="2fa-code" autoComplete="one-time-code"
                   type="text"
                   inputMode="numeric"
                   maxLength={6}

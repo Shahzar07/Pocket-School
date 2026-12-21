@@ -6,6 +6,7 @@ import { LanguageSwitcher } from '@/components/language-switcher';
 import { AcademyLockup } from '@/components/academy-lockup';
 import { PoketMark } from '@/components/poket-wordmark';
 import { useWhiteLabel } from '@/components/white-label-provider';
+import { StoryBook } from './book';
 import './auth.css';
 
 /** Exam boards the courses align with, shown as monograms in the proof card. */
@@ -16,11 +17,6 @@ const BOARDS = [
   { mark: 'IB', name: 'IB Diploma' },
 ];
 
-/**
- * A framed glass card on a soft blue sky. Left: the art panel, a light wash
- * with the Poket name and a glass sphere half under frosted glass. Right: the
- * form on a quiet panel, and a proof card under it.
- */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
   const { branding } = useWhiteLabel();
@@ -33,7 +29,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div className="pk-sky" aria-hidden="true" />
 
       <div className="pk-frame">
-        <aside className="pk-art" aria-label={t('auth.subtitle')}>
+        <aside data-auth-panel="brand" className="pk-art" aria-label={t('auth.subtitle')}>
           <div className="pk-art__wash" aria-hidden="true" />
           <Link href="/" className="pk-art__brand" aria-label={name}>
             <PoketMark className="h-6 w-6" />
@@ -41,10 +37,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </Link>
 
           <div className="pk-art__stage" aria-hidden="true">
-            <p className="pk-art__word">{white ? name.toUpperCase().slice(0, 8) : 'POKET'}</p>
-            <p className="pk-art__sub">{white ? 'ACADEMY' : 'SCHOOL'}</p>
-            <div className="pk-orb"><span className="pk-orb__shine" /></div>
-            <div className="pk-frost" />
+            <StoryBook />
           </div>
 
           <div className="pk-art__copy">

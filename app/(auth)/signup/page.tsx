@@ -18,7 +18,7 @@ import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { motion } from 'motion/react';
 import Link from 'next/link';
-import { GraduationCap, Presentation, Users, ShieldCheck, Info } from 'lucide-react';
+import { Eye, EyeOff, Lock, GraduationCap, Presentation, Users, ShieldCheck, Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NOT_APPLICABLE, PROGRAMMES, assertPlacement, levelsForProgramme, suggestPlacementFromDob } from '@/lib/programmes';
 import { authedFetch } from '@/lib/api-client';
@@ -72,6 +72,7 @@ export default function SignupPage() {
   useEffect(() => {
     setCountry((current) => current || readGeoCountry() || 'MY');
   }, []);
+  const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState('');
   const [role, setRole] = useState('student');
   const [joinPath, setJoinPath] = useState<'independent' | 'institution'>('independent');
@@ -618,7 +619,7 @@ export default function SignupPage() {
           {/* Role selector */}
           <div className="mb-6">
             <Label className={`${LABEL_CLASS} mb-3 block`}>{t('signup.iAm')}</Label>
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="pk-roles grid grid-cols-3 gap-2.5">
               {ROLES.map(r => (
                 <button
                   key={r.id}
@@ -689,13 +690,13 @@ export default function SignupPage() {
           <form onSubmit={(e) => { e.preventDefault(); submitForm(); }} className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="name" className={LABEL_CLASS}>{t('signup.fullName')}</Label>
-              <Input id="name" type="text" placeholder={t('signup.namePlaceholder')} className={INPUT_CLASS}
+              <Input id="name" autoComplete="name" type="text" placeholder={t('signup.namePlaceholder')} className={INPUT_CLASS}
                 value={name} onChange={e => setName(e.target.value)} disabled={loading} />
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="email" className={LABEL_CLASS}>{t('signup.email')}</Label>
-              <Input id="email" type="email" placeholder={t('signup.emailPlaceholder')} className={INPUT_CLASS}
+              <Input id="email" autoComplete="email" type="email" placeholder={t('signup.emailPlaceholder')} className={INPUT_CLASS}
                 value={email} onChange={e => setEmail(e.target.value)} disabled={loading} />
               <p className="text-xs text-muted-foreground">{t('signup.emailHint')}</p>
             </div>
@@ -703,7 +704,7 @@ export default function SignupPage() {
             {/* Date of birth — drives the minor-consent flow */}
             <div className="space-y-1.5">
               <Label htmlFor="dob" className={LABEL_CLASS}>{t('signup.dob')}</Label>
-              <Input id="dob" type="date" className={INPUT_CLASS} value={dob}
+              <Input id="dob" autoComplete="bday" type="date" className={INPUT_CLASS} value={dob}
                 max={new Date().toISOString().slice(0, 10)}
                 onChange={e => setDob(e.target.value)} disabled={loading} />
               {tooYoung && (
@@ -822,9 +823,17 @@ export default function SignupPage() {
 
             <div className="space-y-1.5">
               <Label htmlFor="password" className={LABEL_CLASS}>{t('signup.password')}</Label>
-              <Input id="password" type="password" placeholder="••••••••" className={INPUT_CLASS}
-                value={password} onChange={e => setPassword(e.target.value)} disabled={loading} />
-              <p className="text-xs text-muted-foreground">{t('signup.passwordHint')}</p>
+              <div className="pk-control pk-control--reveal">
+                <Lock aria-hidden />
+                <Input id="password" type={showPassword ? 'text' : 'password'} autoComplete="new-password"
+                  placeholder="••••••••" className={INPUT_CLASS} aria-describedby="password-hint"
+                  value={password} onChange={e => setPassword(e.target.value)} disabled={loading} />
+                <button type="button" className="pk-reveal" onClick={() => setShowPassword(value => !value)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}>
+                  {showPassword ? <EyeOff /> : <Eye />}
+                </button>
+              </div>
+              <p id="password-hint" className="text-xs text-muted-foreground">{t('signup.passwordHint')}</p>
             </div>
 
             <label className="flex items-start gap-3 rounded-xl border border-border bg-card p-4 cursor-pointer">

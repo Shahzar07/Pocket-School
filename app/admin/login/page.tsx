@@ -37,7 +37,7 @@ import { clearFallbackSession, readFallbackSession, saveFallbackSession } from '
 import { syncStaffClaims } from '@/lib/admin-actions';
 import { touchAdminActivity } from '@/lib/view-as';
 import { reportActivity, reportFailedLogin } from '@/lib/audit/report';
-import { ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
 
 type Step = 'credentials' | 'twofa' | 'fallback' | 'totp-enroll' | 'totp-challenge';
 type SendResult = 'sent' | 'blocked' | 'fallback' | 'error';
@@ -99,6 +99,7 @@ function AdminLoginForm() {
   const timedOut = params.get('reason') === 'timeout';
   const [step, setStep] = useState<Step>('credentials');
   const [email, setEmail] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [otpToken, setOtpToken] = useState('');
@@ -543,6 +544,7 @@ function AdminLoginForm() {
     clearAdminMfaPending();
     clearFallbackSession();
     setStep('credentials');
+    setShowPassword(false);
     setPendingUid(null);
     setResolver(null);
     setTotpSecret(null);
@@ -551,7 +553,7 @@ function AdminLoginForm() {
   };
 
   return (
-    <main className="min-h-screen bg-background text-foreground flex items-center justify-center px-4 py-12">
+    <main className="min-h-dvh bg-background bg-[radial-gradient(ellipse_at_top,var(--secondary),transparent_70%)] text-foreground flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="flex items-center gap-3 mb-8">
           <span className="w-11 h-11 rounded-2xl bg-primary text-primary-foreground grid place-items-center">
@@ -559,10 +561,10 @@ function AdminLoginForm() {
           </span>
           <div>
             <p className="text-[12px] font-medium text-primary">Poket School</p>
-            <h1 className="text-2xl font-semibold tracking-tight">Admin sign-in</h1>
+            <h1 className="text-3xl font-semibold tracking-tight">Admin sign-in</h1>
           </div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
+        <div className="bg-card text-card-foreground border border-border rounded-3xl p-5 sm:p-8 shadow-xl shadow-black/5">
           {timedOut && step === 'credentials' && (
             <p className="mb-4 text-sm text-[var(--ps-cyan-text)] bg-[var(--ps-cyan-soft)] border border-[var(--ps-cyan-border)] rounded-2xl px-3 py-2">
               Your admin session closed after 30 minutes of inactivity.
@@ -582,20 +584,27 @@ function AdminLoginForm() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="admin-password">Password</Label>
-                <Input id="admin-password" type="password" autoComplete="current-password" value={password}
-                  onChange={event => setPassword(event.target.value)} className="h-11 rounded-xl" />
+                <div className="relative">
+                  <Input id="admin-password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={password}
+                    onChange={event => setPassword(event.target.value)} className="h-11 rounded-xl pe-12" />
+                  <button type="button" className="absolute end-0 top-0 grid size-11 place-items-center rounded-xl text-muted-foreground hover:text-foreground"
+                    onClick={() => setShowPassword(value => !value)} aria-pressed={showPassword}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
               </div>
               <Button type="submit" disabled={loading} className="w-full h-11 rounded-xl font-semibold">
                 {loading ? 'Checking…' : 'Continue'}
               </Button>
-              <p className="text-xs text-slate-500 leading-relaxed">
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 Super admins and admins confirm a second factor. When email codes are unavailable, an allowlisted super admin confirms with Google or an authenticator. Sessions close after 30 minutes of inactivity.
               </p>
             </form>
           ) : null}
           {step === 'twofa' ? (
             <form onSubmit={verifyCode} className="space-y-4">
-              <p className="text-sm text-slate-600">Enter the 6-digit code sent to {email.trim()}.</p>
+              <p className="text-sm text-muted-foreground">Enter the 6-digit code sent to {email.trim()}.</p>
               <Input inputMode="numeric" autoComplete="one-time-code" value={code}
                 onChange={event => setCode(event.target.value)} aria-label="Verification code"
                 className="h-11 rounded-xl tracking-[0.3em] text-center" />
@@ -609,7 +618,7 @@ function AdminLoginForm() {
           ) : null}
           {step === 'fallback' ? (
             <div className="space-y-4">
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <p className="text-sm text-muted-foreground leading-relaxed">
                 Password accepted for {email.trim()}. Email codes are unavailable because SMTP is not configured. Confirm with Google or an authenticator. This step is not skipped.
               </p>
               <button
@@ -635,7 +644,7 @@ function AdminLoginForm() {
           ) : null}
           {step === 'totp-enroll' ? (
             <form onSubmit={enrollTotp} className="space-y-4">
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <p className="text-sm text-muted-foreground leading-relaxed">
                 Scan this with Google Authenticator, 1Password, or another TOTP app, then enter the 6-digit code.
               </p>
               {totpUrl ? (
@@ -644,8 +653,8 @@ function AdminLoginForm() {
                 </div>
               ) : null}
               {totpSecret ? (
-                <p className="text-xs text-slate-500 break-all">
-                  Or enter this key manually: <span className="font-mono text-slate-800">{totpSecret.secretKey}</span>
+                <p className="text-xs text-muted-foreground break-all">
+                  Or enter this key manually: <span className="font-mono text-foreground">{totpSecret.secretKey}</span>
                 </p>
               ) : null}
               <Input inputMode="numeric" autoComplete="one-time-code" value={code}
@@ -668,7 +677,7 @@ function AdminLoginForm() {
           ) : null}
           {step === 'totp-challenge' ? (
             <form onSubmit={verifyTotp} className="space-y-4">
-              <p className="text-sm text-slate-600">Enter the 6-digit code from the authenticator app for {email.trim() || 'this account'}.</p>
+              <p className="text-sm text-muted-foreground">Enter the 6-digit code from the authenticator app for {email.trim() || 'this account'}.</p>
               <Input inputMode="numeric" autoComplete="one-time-code" value={code}
                 onChange={event => setCode(event.target.value)} aria-label="Authenticator code"
                 className="h-11 rounded-xl tracking-[0.3em] text-center" />
