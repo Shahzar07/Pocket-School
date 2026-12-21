@@ -17,7 +17,7 @@ import {
   getCourse, getModulesWithLessons, updateCourse, clearCourseFields, createModule, updateUnit,
   createLesson, updateLesson, deleteLesson, duplicateLesson, deleteUnit, getInstitutions,
   moveLessonToUnit,
-  Course, Module, Lesson, AiOutputs, Institution, LessonVisual,
+  Course, Module, Lesson, AiOutputs, Institution,
 } from '@/lib/db';
 import {
   BLOCK_DEFS, BLOOMS, BlockShell, ObjectivesBlock, VideoBlock, LessonTextBlock, blockPalette,
@@ -1927,23 +1927,31 @@ function BuilderBlock({
         />
       );
     case 'image':
+    case 'illustration': {
+      const LibraryBlock = blockId === 'image' ? LessonImageBlock : LessonIllustrationBlock;
+      const saved = outputs[blockId];
       return shell(
-        <LessonImageBlock
-          scopeId={courseId}
-          images={draft.mediaLibrary ?? []}
-          onChange={images => patch({ mediaLibrary: images })}
-          onInsert={image => patch(lessonBodyPatch(draft, appendImageMarkdown(readLessonBody(draft), image)))}
-        />
+        <>
+          {/* Older lessons store a standalone visual outside the media library. */}
+          {saved?.url && (
+            <VisualBlock
+              kind={blockId}
+              value={saved}
+              onChange={v => patch({ aiOutputs: { ...outputs, [blockId]: v } })}
+              lessonText={outputs.text ?? draft.contentSources?.find(s => s.type === 'text')?.value ?? draft.title}
+              courseId={draft.courseId}
+              lessonId={draft.id}
+            />
+          )}
+          <LibraryBlock
+            scopeId={courseId}
+            images={draft.mediaLibrary ?? []}
+            onChange={images => patch({ mediaLibrary: images })}
+            onInsert={image => patch(lessonBodyPatch(draft, appendImageMarkdown(readLessonBody(draft), image)))}
+          />
+        </>
       );
-    case 'illustration':
-      return shell(
-        <LessonIllustrationBlock
-          scopeId={courseId}
-          images={draft.mediaLibrary ?? []}
-          onChange={images => patch({ mediaLibrary: images })}
-          onInsert={image => patch(lessonBodyPatch(draft, appendImageMarkdown(readLessonBody(draft), image)))}
-        />
-      );
+    }
     case 'vocabulary':
       return shell(
         <VocabularyBlock
@@ -1960,18 +1968,6 @@ function BuilderBlock({
           onChange={v => patch({ aiOutputs: { ...outputs, glossary: v } })}
         />,
         { regen: 'glossary' }
-      );
-    case 'image':
-    case 'illustration':
-      return shell(
-        <VisualBlock
-          kind={blockId}
-          value={outputs[blockId] as LessonVisual | undefined}
-          onChange={v => patch({ aiOutputs: { ...outputs, [blockId]: v } })}
-          lessonText={outputs.text ?? draft.contentSources?.find(s => s.type === 'text')?.value ?? draft.title}
-          courseId={draft.courseId}
-          lessonId={draft.id}
-        />
       );
     case 'problems':
       return shell(
