@@ -4,6 +4,12 @@
 
 **Keep general rollout on hold.** The preview contains fixes for the most urgent classroom problems. Before inviting families, review a saved course with a teacher and a learner on separate accounts. Keep paid enrolment gated until a sandbox purchase grants the correct access. Production data, billing configuration and existing course files were left untouched.
 
+## Test release on pocket-school-ochre.vercel.app
+
+The application revision bbda169c passed the 94-check design, lesson, pricing, teacher and speech run. Another 34 checks covered dashboard access, the launch workflow, sign-in factors, support policies, pathways and timetable access. Five Chromium checks passed with controlled inputs. They exercised admin error recovery at two widths, missing scene images, partial narration, microphone cleanup and failure without device speech.
+
+Use the preview environment for the audit branch with its own dashboard session signing key. Verify the test alias against the selected deployment before sharing. Check the sign-in redirect in a fresh session. An authenticated teacher reply, a saved course reopened by a learner and payment fulfilment still require separate live checks. Neural voice availability depends on the configured service. See [teacher audio](../TEACHER_AUDIO.md).
+
 ## What changed and how to check it
 
 | Audit | Branch changes | Remaining acceptance check |
