@@ -118,6 +118,7 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, onTranscript, 
         if (on) speakStartRef.current = performance.now();
         if (!activeRef.current) return;
         if (on) setState('speaking');
+        else if (busyRef.current && !bargedRef.current) setState('thinking');
       },
     });
   }
@@ -327,11 +328,16 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, onTranscript, 
       try {
         await ctx.audioWorklet.addModule('/teacher-mic.js');
         if (!isCurrent()) return;
+        let connected = false;
         call.current = connectCall(stream,ctx,session,{
-          state: value => { setState(value); setQuality('live'); },
+          state: value => { connected = true; setState(value); setQuality('live'); },
           caption: (user,reply) => { setInterim(user); setLastReply(reply); },
           transcript: (user,reply) => save.current?.(user,reply),
-          disconnected: standard,
+          disconnected: () => {
+            if (!connected) return standard();
+            releaseMeter();
+            setError('The live connection closed. End the call and reconnect to continue with this voice.');
+          },
         });
         if (mutedRef.current) call.current.mute(true);
       } catch { standard(); }

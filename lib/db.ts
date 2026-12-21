@@ -2108,16 +2108,17 @@ export interface Submission {
   submittedAt?: Timestamp;
 }
 
-export async function getSubmissionsForTeacher(teacherId: string): Promise<Submission[]> {
-  const courses = await getTeacherCourses(teacherId);
+export async function getSubmissionsForTeacher(teacherId: string, loadedCourses?: readonly Course[]): Promise<Submission[]> {
+  const courses = loadedCourses ?? await getTeacherCourses(teacherId);
   const results: Submission[] = [];
-  for (const course of courses) {
-    // where(courseId) + orderBy(submittedAt) needs a composite index that is
-    // not in firestore.indexes.json. Firestore rejected it, and the gradebook
-    // (and the teacher home) showed a load error. Sort in memory instead.
-    const q = query(collection(db, 'submissions'), where('courseId', '==', course.id), limit(50));
-    const snap = await getDocs(q);
-    snap.docs.forEach(d => results.push({ id: d.id, ...d.data() } as Submission));
+  // Limit parallel reads while avoiding a serial round trip for every course.
+  for (let i = 0; i < courses.length; i += 4) {
+    const batches = await Promise.all(courses.slice(i, i+4).map(async course => {
+      const q = query(collection(db, 'submissions'), where('courseId', '==', course.id));
+      const snap = await getDocs(q);
+      return snap.docs.map(d => ({ id:d.id, ...d.data() } as Submission));
+    }));
+    batches.forEach(rows => results.push(...rows));
   }
   const millis = (row: Submission) => row.submittedAt?.toMillis?.() ?? 0;
   results.sort((a, b) => millis(b) - millis(a));

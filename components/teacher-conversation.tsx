@@ -11,11 +11,12 @@ import {
   Mic, PenSquare, Phone, PhoneOff, Play, RotateCcw, Send, StickyNote, Video, Volume2, VolumeX, X,
 } from 'lucide-react';
 import type { LiveVoiceSessionProps } from '@/components/live-voice-session';
-import { LevelMenu } from '@/components/level-menu';
+import { LEVEL_GROUPS, levelsInGroup, resolveLevel, levelLabel } from '@/lib/levels';
 import { MathMarkdown } from '@/components/math-markdown';
 import { ProblemCard, QuizCard } from '@/components/teacher-board';
 import { useAuthSTORE } from '@/hooks/use-auth';
 import { usePricing } from '@/hooks/use-pricing';
+import './teacher-conversation.css';
 import { authedFetch } from '@/lib/authed-fetch';
 import { auth } from '@/lib/firebase';
 import type { AiTeacher } from '@/lib/ai-teachers';
@@ -105,6 +106,7 @@ function TeacherSession({
   const [thinking, setThinking] = useState(false);
   const [streamingText, setStreamingText] = useState<string | null>(null);
   const [replyMode, setReplyMode] = useState<ReplyMode>('text');
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [autoPlay, setAutoPlay] = useState(true);
   const [speaking, setSpeaking] = useState(false);
   const [liveVoice, setLiveVoice] = useState(false);
@@ -135,7 +137,6 @@ function TeacherSession({
   const tabRef = useRef(tab);
   const speakRef = useRef(false);
   const messagesRef = useRef<ChatMessage[]>([]);
-  const greeted = useRef(false);
   const idCounter = useRef(0);
   const boardBadge = useRef(0);
   const noteChain = useRef(Promise.resolve());
@@ -182,7 +183,6 @@ function TeacherSession({
           setBoard(saved.board);
           idCounter.current = saved.board.reduce((max, item) => Math.max(max, item.id), 0);
         }
-        greeted.current = true;
       }
     } catch { /* start fresh */ }
     setHistoryReady(true);
@@ -215,7 +215,7 @@ function TeacherSession({
     };
   }, [transcriptKey]);
 
-  useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }); }, [messages, thinking, streamingText]);
+  useEffect(() => { if (messages.length || thinking) endRef.current?.scrollIntoView({ block: 'end' }); }, [messages, thinking, streamingText]);
   useEffect(() => {
     if (!historyReady || !messages.length) return;
     try { localStorage.setItem(transcriptKey, JSON.stringify({ messages: messages.slice(-60), board: board.slice(-30) })); } catch { /* full */ }
@@ -251,6 +251,9 @@ function TeacherSession({
     history: ChatMessage[],
     opts: { say?: (sentence: string) => void; signal?: AbortSignal; image?: string } = {},
   ): Promise<string> => {
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    opts.signal?.addEventListener('abort', () => ctrl.abort(), {once:true});
     busyRef.current = true;
     setThinking(true);
     setStreamingText('');
@@ -263,9 +266,7 @@ function TeacherSession({
       const say = opts.say ?? (speaker ? (sentence: string) => speaker.enqueue(sentence, turn) : null);
       sentences = say ? new SentenceStream(say) : null;
     }
-    const ctrl = new AbortController();
-    abortRef.current = ctrl;
-    opts.signal?.addEventListener('abort', () => ctrl.abort());
+    if (abortRef.current !== ctrl) return '';
     let full = '';
     try {
       const token = await auth.currentUser?.getIdToken();
@@ -320,6 +321,7 @@ function TeacherSession({
       setMessages(prev => [...prev, { role: 'model', text: finalText }]);
       return prose || finalText;
     } catch (error) {
+      if (abortRef.current !== ctrl) return '';
       const name = error instanceof Error ? error.name : '';
       if (name === 'AbortError') {
         const { prose } = extractBoardItems(full, nextId);
@@ -331,10 +333,12 @@ function TeacherSession({
       setMessages(prev => [...prev, { role: 'model', text: shown }]);
       return shown;
     } finally {
-      if (abortRef.current === ctrl) abortRef.current = null;
-      busyRef.current = false;
-      setThinking(false);
-      setStreamingText(null);
+      if (abortRef.current === ctrl) {
+        abortRef.current = null;
+        busyRef.current = false;
+        setThinking(false);
+        setStreamingText(null);
+      }
     }
   }, [ensureSpeaker, lessonContext, mode, teacher.id, teacher.name, teacher.subjects, teacher.title, variant]);
 
@@ -370,12 +374,6 @@ function TeacherSession({
   const sendRef = useRef(send);
   sendRef.current = send;
 
-  useEffect(() => {
-    if (greeted.current || !teacher || (requireAuth && (!user || loading))) return;
-    greeted.current = true;
-    void askRef.current(`Greet me warmly as ${teacher.name} in 2 short sentences, then ask what I would like to learn today. Do not add a quiz yet.`, []);
-  }, [loading, requireAuth, teacher, user]);
-
   const newSession = () => {
     abortRef.current?.abort();
     speakerRef.current?.stop();
@@ -385,8 +383,16 @@ function TeacherSession({
     setScore({ right: 0, total: 0 });
     messagesRef.current = [];
     idCounter.current = 0;
-    greeted.current = true;
-    void askRef.current(`Greet me warmly as ${teacher.name} in 2 short sentences, then ask what I would like to learn today. Do not add a quiz yet.`, []);
+    abortRef.current = null;
+    busyRef.current = false;
+    boardBadge.current = 0;
+    setUnseenBoard(0);
+    setInput('');
+    setPendingImage('');
+    setThinking(false);
+    setStreamingText(null);
+    setTab('chat');
+    setNoteStatus('');
   };
 
   const answerQuiz = (id: number, choice: string) => {
@@ -578,7 +584,7 @@ function TeacherSession({
   };
 
   return (
-    <div className={`${frame} overflow-hidden flex flex-col bg-card text-foreground`} data-teacher-theme={lightChat ? 'light' : 'dark'} dir={textDirection(lang)}>
+    <div className={`${frame} overflow-hidden flex flex-col bg-card text-foreground`} data-teacher-chat={variant} data-teacher-theme={lightChat ? 'light' : 'dark'} dir={textDirection(lang)}>
       <AnimatePresence>
         {livePrompt && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-50 bg-black/70 grid place-items-center p-4" onClick={() => setLivePrompt(false)}>
@@ -607,14 +613,14 @@ function TeacherSession({
         )}
       </AnimatePresence>
 
-      <header className="min-h-12 px-2 py-1 flex flex-wrap items-center justify-between gap-1 border-b border-border shrink-0 bg-card">
+      <header className="teacher-chat-bar min-h-12 px-2 py-1 flex flex-wrap items-center justify-between gap-1 border-b border-border shrink-0 bg-card">
         {variant === 'dock' ? <span className="text-sm font-semibold">{teacher.name}</span> : (
-          <Link href={backHref} className="min-h-11 px-2 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring rounded-full">
+          <Link aria-label="Back to AI Teachers" href={backHref} className="min-h-11 px-2 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring rounded-full">
             <Image src={teacher.avatarUrl} alt={portraitAlt(teacher.name)} width={32} height={32} className="h-8 w-8 rounded-full object-cover" />
             <ArrowLeft className="w-4 h-4" /><span className="hidden sm:inline">AI Teachers</span>
           </Link>
         )}
-        <span className="text-[12px] font-medium truncate max-w-[40vw]">Live · {teacher.name}</span>
+        <span className="text-[12px] font-medium truncate max-w-[40vw]">{teacher.name}</span>
         <div className="flex items-center gap-1 flex-wrap justify-end">
           <div className="relative">
             <button type="button" onClick={() => setLangOpen(open => !open)} className="text-foreground/80 min-w-11 min-h-11 grid place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" aria-label="Content language" aria-expanded={langOpen} aria-haspopup="listbox"><Globe className="w-4 h-4" /></button>
@@ -652,7 +658,7 @@ function TeacherSession({
 
       <main className="flex-1 min-h-0 flex flex-col lg:flex-row">
         {variant !== 'dock' && (
-          <div className="relative shrink-0 lg:w-[34%] h-[22dvh] lg:h-auto grid place-items-center border-b lg:border-b-0 lg:border-r border-border">
+          <div className="teacher-chat-profile relative shrink-0 hidden lg:grid place-items-center border-b lg:border-b-0 lg:border-r border-border">
             <div className="text-center">
               <motion.div animate={speaking ? { scale: [1, 1.05, 1] } : { scale: 1 }} transition={{ repeat: speaking ? Infinity : 0, duration: 0.7 }}
                 className="mx-auto w-20 h-20 lg:w-36 lg:h-36">
@@ -663,7 +669,7 @@ function TeacherSession({
             </div>
           </div>
         )}
-        <div className="flex-1 flex flex-col min-h-0">
+        <div className="min-w-0 flex-1 flex flex-col min-h-0">
           <div role="tablist" aria-label="Conversation" className="flex border-b border-border text-xs font-semibold shrink-0 overflow-x-auto">
             {([
               ['chat', 'Chat', <MessageSquare key="c" className="w-3.5 h-3.5" />],
@@ -680,7 +686,18 @@ function TeacherSession({
             ))}
             {score.total > 0 && <span className="ml-auto self-center pr-3 text-success">{score.right}/{score.total}</span>}
           </div>
-          <div className="flex-1 overflow-y-auto min-h-0 px-3 py-3 space-y-3">
+          <div className="teacher-messages flex-1 overflow-y-auto min-h-0 px-3 py-3 space-y-3">
+            {tab === 'chat' && !messages.length && !thinking && (
+              <section className="teacher-start">
+                <h2>What would you like to learn?</h2>
+                <p>Ask {teacher.name} a question or start with one of these.</p>
+                {(teacher.sampleQuestions?.length ? teacher.sampleQuestions : [`Help me revise ${teacher.subjects[0] || teacher.name}.`]).slice(0,3).map(prompt => (
+                  <button key={prompt} type="button" onClick={() => send(prompt)}>
+                    {prompt}<ArrowLeft size={16} className="rotate-180 shrink-0" aria-hidden />
+                  </button>
+                ))}
+              </section>
+            )}
             {tab === 'chat' && messages.map((message, index) => (
               <div key={`${index}-${message.text.slice(0, 12)}`} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 {message.role === 'model'
@@ -715,9 +732,9 @@ function TeacherSession({
             )}
             <div ref={endRef} />
           </div>
-          <div className="border-t border-border p-2 shrink-0">
+          <div className="teacher-composer border-t border-border p-2 shrink-0">
             {noteStatus && <p role="status" className="text-xs text-[var(--ps-cyan-text)] px-2 pb-1">{noteStatus}</p>}
-            <div className="flex gap-1 overflow-x-auto pb-2">
+            <div className="flex gap-1 overflow-x-auto pb-2" hidden={!messages.length}>
               {TEACHER_QUICK_PROMPTS.map(action => (
                 <button key={action.id} type="button" disabled={thinking} onClick={() => send(action.prompt)} className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 text-[12px] text-foreground transition-colors hover:bg-muted disabled:opacity-50">
                   {quickIcons[action.id]} {action.label}
@@ -725,15 +742,27 @@ function TeacherSession({
               ))}
             </div>
             {pendingImage && <img src={pendingImage} alt="Ready to send" className="h-16 rounded-lg mb-2" data-photo-pending="1" />}
-            <div className="mb-2 flex flex-wrap items-center gap-1">
-              <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex h-8 items-center rounded-lg px-2.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" aria-label="Upload photo">Upload photo</button>
-              <button type="button" data-attach="1" onClick={() => fileRef.current?.click()} className="inline-flex h-8 items-center rounded-lg px-2.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" aria-label="Attach">Attach</button>
+            <div className="teacher-settings mb-2 flex flex-wrap items-center gap-1" data-expanded={settingsOpen}>
+              <button type="button" aria-expanded={settingsOpen} className="teacher-more" onClick={() => setSettingsOpen(open => !open)}>{settingsOpen ? 'Done' : 'Options'}</button>
               <button type="button" data-camera="1" onClick={() => cameraRef.current?.click()} className="inline-flex h-8 items-center rounded-lg px-2.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" aria-label="Camera">Camera</button>
-              <button type="button" data-file="1" onClick={() => fileRef.current?.click()} className="inline-flex h-8 items-center rounded-lg px-2.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">File</button>
               <button type="button" onClick={() => setSkillsOpen(open => !open)} className="inline-flex h-8 items-center rounded-lg px-2.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" aria-expanded={skillsOpen}>Skills</button>
-              <button type="button" aria-label="Read aloud" className="inline-flex h-8 items-center rounded-lg px-2.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" onClick={() => { const last = [...messages].reverse().find(message => message.role === 'model'); if (last) playReply(last.text); }}>Read aloud</button>
+              <button type="button" aria-label="Read aloud" disabled={!messages.some(m=>m.role === 'model')} className="inline-flex h-8 items-center rounded-lg px-2.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" onClick={() => { const last = [...messages].reverse().find(message => message.role === 'model'); if (last) playReply(last.text); }}>Read aloud</button>
+              <label htmlFor={`teacher-reply-${teacher.id}`} className="text-[11px] text-muted-foreground self-center shrink-0">
+                Reply
+                <select id={`teacher-reply-${teacher.id}`} value={replyMode} onChange={event => { const next = event.target.value === 'voice' ? 'voice' : 'text'; setReplyMode(next); localStorage.setItem('poket-teacher-reply', next); }} className="ml-1 bg-transparent min-h-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+                  <option value="text">Text</option>
+                  <option value="voice">Voice</option>
+                </select>
+              </label>
               <input value={subject} onChange={event => setSubject(event.target.value)} aria-label="Subject" placeholder="Subject" className="h-8 w-28 rounded-lg border border-border bg-transparent px-2.5 text-[12px]" />
-              <LevelMenu ariaLabel="Level" value={level} valueKind="label" allowEmpty emptyLabel="Level" onChange={setLevel} className="w-44" />
+              <select aria-label="Level" className="h-8 max-w-40 rounded-lg border border-border bg-card px-2 text-xs"
+                value={resolveLevel(level) ? levelLabel(resolveLevel(level)!) : level} onChange={e => setLevel(e.target.value)}>
+                <option value="">Level</option>
+                {level && !resolveLevel(level) && <option>{level}</option>}
+                {LEVEL_GROUPS.map(group => <optgroup key={group.id} label={group.label}>
+                  {levelsInGroup(group.id).map(item => <option key={item.id}>{item.label}</option>)}
+                </optgroup>)}
+              </select>
               <select value={modeChoice} onChange={event => setModeChoice(event.target.value)} aria-label="Mode" className="h-8 rounded-lg border border-border bg-transparent px-2 text-[12px]">
                 <option value="">Mode</option>
                 <option value="k12">School</option>
@@ -752,21 +781,14 @@ function TeacherSession({
               </div>
             ) : null}
             <div className="flex items-end gap-2">
-              <button type="button" onClick={() => fileRef.current?.click()} className="w-11 h-11 rounded-lg border border-border grid place-items-center shrink-0 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" aria-label="Attach a photo"><Camera className="w-4 h-4" /></button>
+              <button type="button" onClick={() => fileRef.current?.click()} className="w-11 h-11 rounded-lg border border-border grid place-items-center shrink-0 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" data-file="1" data-attach="1" title="Upload photo" aria-label="Upload photo"><Camera className="w-4 h-4" /></button>
               <input ref={fileRef} type="file" accept="image/*" className="hidden" aria-label="Photo upload" data-photo-file="1" onChange={event => { onPhoto(event.target.files?.[0]); event.target.value = ''; }} />
               <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" aria-label="Camera photo" data-camera-file="1" onChange={event => { onPhoto(event.target.files?.[0]); event.target.value = ''; }} />
               <button type="button" data-mic="1" onClick={() => void startRecording()} aria-pressed={recording} className={`w-11 h-11 rounded-lg grid place-items-center shrink-0 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring ${recording ? 'bg-primary text-primary-foreground' : 'border border-border text-muted-foreground hover:bg-muted hover:text-foreground'}`} aria-label={recording ? 'Stop and send voice note' : 'Record a voice note'}>
                 {recording ? <PhoneOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
               </button>
-              <label htmlFor={`teacher-reply-${teacher.id}`} className="text-[11px] text-muted-foreground self-center shrink-0">
-                Reply
-                <select id={`teacher-reply-${teacher.id}`} value={replyMode} onChange={event => { const next = event.target.value === 'voice' ? 'voice' : 'text'; setReplyMode(next); localStorage.setItem('poket-teacher-reply', next); }} className="ml-1 bg-transparent min-h-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
-                  <option value="text">Text</option>
-                  <option value="voice">Voice</option>
-                </select>
-              </label>
               <textarea value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); } }}
-                aria-label={`Message ${teacher.name}`} placeholder={`Message ${teacher.name}`} rows={1} className="flex-1 min-w-0 min-h-11 resize-none max-h-28 rounded-xl bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-ring focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" />
+                aria-label={`Message ${teacher.name}`} placeholder="Message…" rows={1} className="flex-1 min-w-0 min-h-11 resize-none max-h-28 rounded-xl bg-background border border-border px-3 py-2.5 text-sm outline-none focus:border-ring focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" />
               <button type="button" onClick={() => send()} disabled={thinking || (!input.trim() && !pendingImage)} aria-label="Send message" className="w-11 h-11 rounded-lg grid place-items-center text-white disabled:opacity-30 shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" style={{ background: accent }}>
                 {thinking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               </button>

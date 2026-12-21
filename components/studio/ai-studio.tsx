@@ -1,4 +1,5 @@
 'use client';
+import { authedFetch } from '@/lib/authed-fetch';
 
 /**
  * AI Studio — ET AI.
@@ -519,7 +520,7 @@ function StudioSession({ user, embedded, authReady }: { user: User | null; embed
 
   const readAloud = async (text: string) => {
     const { Speaker: SpeakerCtor, SentenceStream } = await import('@/lib/speech');
-    if (!speakerRef.current) speakerRef.current = new SpeakerCtor({});
+    if (!speakerRef.current) speakerRef.current = new SpeakerCtor({serverFirst:true,request:authedFetch,onUnavailable:()=>setNoteStatus("Teacher voice unavailable. Please try again.")});
     const lang = readLanguage();
     speakerRef.current.setOptions({
       voice: teacher.voice,

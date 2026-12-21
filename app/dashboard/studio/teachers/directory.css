@@ -1,0 +1,46 @@
+.teacher-directory {
+  --td-line: var(--studio-panel-line,var(--border));
+  --td-ink: var(--studio-text,var(--foreground));
+  --td-dim: var(--studio-dim,var(--muted-foreground));
+  --td-blue: var(--studio-accent-text,#0862a5);
+  color:var(--td-ink);
+  container-type:inline-size;
+  flex:none; width:100%;max-width:1280px; margin-inline:auto;
+  padding:clamp(24px,3vw,44px) clamp(17px,3vw,46px) 64px;
+}
+.teacher-directory h1 {font-size:clamp(28px,3vw,36px);line-height:1.12;letter-spacing:-.045em;font-weight:650}
+.teacher-directory > p {font-size:15px;line-height:1.55;color:var(--td-dim);margin-top:9px}
+.directory-tools {display:grid;grid-template-columns:1fr 212px;gap:12px;margin-top:26px}
+.directory-search,.directory-tools label {position:relative;display:flex;align-items:center;min-width:0;gap:10px;border:1px solid var(--td-line);border-radius:11px;background:var(--studio-main,var(--card));font-size:14px}
+.directory-tools :is(label,.directory-search):focus-within {outline:2px solid var(--td-blue);outline-offset:2px}
+.directory-search {padding-inline:14px 4px}
+.directory-search input,.directory-tools select {min-width:0;width:100%;background:transparent;height:44px;outline:none;color:inherit}
+.directory-tools select {appearance:none;padding-inline:14px 36px;cursor:pointer}
+.directory-tools option {background:var(--studio-main,var(--card))}
+.directory-tools label svg {position:absolute;inset-inline-end:14px;pointer-events:none}
+.directory-search svg,.directory-tools svg {flex:none;color:var(--td-dim)}
+.directory-search button {display:grid;place-items:center;width:40px;height:40px}
+.directory-count {margin:24px 0 12px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:550;color:var(--td-dim)}
+.directory-count button {color:var(--td-blue);text-decoration:underline;text-underline-offset:3px}
+.directory-cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.directory-cards li {min-width:0}
+.directory-cards a {display:flex;flex-direction:column;height:100%;padding:20px;border-radius:16px;border:1px solid var(--td-line);background:var(--studio-main,var(--card));transition:border-color .18s,box-shadow .18s}
+.directory-identity {display:grid;grid-template-columns:56px 1fr auto;gap:13px;align-items:center}
+.directory-identity img {display:block;width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--studio-fill)}
+.directory-identity span {display:block;font-size:12px;color:var(--td-blue);font-weight:550;margin-bottom:3px}
+.teacher-directory h2 {font-size:18px;line-height:1.23;letter-spacing:-.03em;font-weight:620;overflow-wrap:anywhere}
+.directory-identity svg {color:var(--td-dim);align-self:start;margin-top:4px}
+.directory-cards p {font-size:12.5px;line-height:1.55;margin:17px 0 7px;font-weight:550}
+.directory-description,.directory-empty p {color:var(--td-dim);font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.directory-cards a:is(:hover,:focus-visible) {border-color:var(--td-blue);box-shadow:0 4px 16px #1137600d}
+.directory-cards a:is(:hover,:focus-visible) svg {color:var(--td-blue)}
+.directory-empty {text-align:center;padding:54px 0}
+@container (max-width:935px) {.directory-cards {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:605px) {
+  .directory-tools,.directory-cards {grid-template-columns:minmax(0,1fr);gap:10px}
+  .directory-tools {margin-top:18px}
+  .directory-tools input,.directory-tools select {font-size:16px}
+  .directory-cards a {padding:16px}
+  .directory-count {margin-top:16px}
+}
+@media(prefers-reduced-motion:reduce){.directory-cards a{transition:none}}

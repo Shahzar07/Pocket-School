@@ -1,4 +1,5 @@
 'use client';
+import { PcmOutput } from './speech/pcm-output';
 import { browserVoice } from './speech/browser-voice';
 
 /**
@@ -129,10 +130,15 @@ export class SentenceStream {
   }
 }
 
-interface Clip { text: string; audio?: Promise<Blob | null> }
+type Media = Blob | Response | null;
+interface Clip { text: string; audio?: Promise<Media> }
 
 export class Speaker {
   private opts: SpeakerOptions;
+  private pcm = new PcmOutput();
+  private model = '';
+  private choosing?: Promise<Media>;
+  private clips = new Map<string, Blob>();
   private turn = 0;
   private queue: Clip[] = [];
   private playing = false;
@@ -144,11 +150,18 @@ export class Speaker {
 
   constructor(opts: SpeakerOptions = {}) { this.opts = opts; }
 
-  setOptions(opts: Partial<SpeakerOptions>) { this.opts = { ...this.opts, ...opts }; }
+  setOptions(opts: Partial<SpeakerOptions>) {
+    if ((opts.voice && opts.voice !== this.opts.voice) || (opts.lang && opts.lang !== this.opts.lang)) {
+      this.stop();
+      this.model = '';
+      this.clips.clear();
+    }
+    this.opts = { ...this.opts, ...opts };
+  }
 
   get speaking() { return this._speaking; }
   /** True once audio is actually coming out of the speakers. */
-  get audible() { return !!this.current && !this.current.paused; }
+  get audible() { return this.pcm.active || (!!this.current && !this.current.paused); }
 
   /** Start a fresh turn and return its id. */
   begin(): number {
@@ -173,6 +186,8 @@ export class Speaker {
   /** Stop speaking now and end the turn. */
   stop() {
     this.turn++;
+    this.choosing = undefined;
+    this.pcm.stop();
     this.queue = [];
     this.controllers.forEach(c => c.abort());
     this.controllers.clear();
@@ -198,25 +213,72 @@ export class Speaker {
     w.forEach(r => r());
   }
 
-  private async fetchAudio(text: string): Promise<Blob | null> {
+  private async fetchAudio(text: string): Promise<Media> {
+    const turn = this.turn;
+    if (this.choosing) await this.choosing;
+    if (turn !== this.turn) return null;
+    const cached = this.clips.get(text);
+    if (cached) return cached;
+    const request = this.requestAudio(text,turn);
+    // Don't let the lookahead choose a different model while the first
+    // request is negotiating the voice for this conversation.
+    if (!this.model) this.choosing = request;
+    const result = await request;
+    if (this.choosing === request) this.choosing = undefined;
+    return result;
+  }
+
+  private remember(text:string, blob:Blob, turn:number) {
+    if (turn !== this.turn || blob.size > 2_000_000 || !blob.size) return;
+    if (this.clips.size >= 12) this.clips.delete(this.clips.keys().next().value!);
+    this.clips.set(text,blob);
+  }
+
+  private async requestAudio(text:string, turn:number): Promise<Media> {
     const ctrl = new AbortController();
     this.controllers.add(ctrl);
+    const {voice,lang,style,request,serverFirst} = this.opts;
+    const local = async () => {
+      const blob = await browserVoice(text,voice,lang,ctrl.signal);
+      if (blob && turn === this.turn) {
+        this.model = 'local';
+        this.remember(text,blob,turn);
+      }
+      return blob;
+    };
+    let streaming = false;
     try {
-      const local = this.opts.serverFirst ? null : await browserVoice(text, this.opts.voice, this.opts.lang, ctrl.signal);
-      if (local || ctrl.signal.aborted) return local;
-      const res = await (this.opts.request ?? fetch)('/api/ai/audio', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ script: text, voice: this.opts.voice, style: this.opts.style, language: this.opts.lang }),
-        signal: ctrl.signal,
+      if (this.model === 'local') return await local();
+      if (!serverFirst && !this.model) {
+        const data = await local();
+        if (data || ctrl.signal.aborted) return data;
+      }
+      const res = await (request ?? fetch)('/api/ai/audio', {
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({script:text,voice,style,language:lang,teacherAudio:!!serverFirst,model:this.model}),
+        signal:ctrl.signal,
       });
       const type = res.headers.get('content-type') ?? '';
-      if (res.ok && type.includes('audio')) return await res.blob();
-    } catch { /* aborted or offline */ }
-    finally { this.controllers.delete(ctrl); }
-    if (this.opts.serverFirst && !ctrl.signal.aborted) {
+      if (res.ok && type.startsWith('audio/') && turn === this.turn) {
+        const selected = res.headers.get('X-Teacher-Model') || 'server';
+        if (this.model && this.model !== selected) return null;
+        this.model = selected;
+        if (type.startsWith('audio/l16') && res.body) {
+          streaming = true;
+          const copy = res.clone();
+          void copy.blob().then(blob => this.remember(text,blob,turn)).catch(()=>{})
+            .finally(()=>this.controllers.delete(ctrl));
+          return res;
+        }
+        const blob = await res.blob();
+        this.remember(text,blob,turn);
+        return blob;
+      }
+    } catch { /* closed request or offline */ }
+    finally { if (!streaming) this.controllers.delete(ctrl); }
+    if (serverFirst && !this.model && !ctrl.signal.aborted) {
       this.controllers.add(ctrl);
-      try { return await browserVoice(text,this.opts.voice,this.opts.lang,ctrl.signal); }
+      try { return await local(); }
       finally { this.controllers.delete(ctrl); }
     }
     return null;
@@ -224,7 +286,6 @@ export class Speaker {
 
   private async pump(turn: number) {
     this.playing = true;
-    this.setSpeaking(true);
     while (this.queue.length && turn === this.turn) {
       const clip = this.queue.shift()!;
       const pending = clip.audio ?? this.fetchAudio(clip.text);
@@ -232,7 +293,10 @@ export class Speaker {
       if (next && !next.audio) next.audio = this.fetchAudio(next.text);
       const blob = await pending;
       if (turn !== this.turn) return;
-      const played = blob && await this.playBlob(blob);
+      const played = blob && (blob instanceof Response || blob.type.startsWith('audio/l16')
+        ? await this.pcm.play(blob instanceof Response ? blob : new Response(blob), () => this.setSpeaking(true))
+        : await this.playBlob(blob));
+      if (turn === this.turn) this.setSpeaking(false);
       if (!played && turn === this.turn) {
         this.stop();
         this.opts.onUnavailable?.();
@@ -258,6 +322,7 @@ export class Speaker {
         resolve(played);
       };
       this.resolveCurrent = done;
+      audio.onplaying = () => { if (this.current === audio) this.setSpeaking(true); };
       audio.onended = () => done(true);
       audio.onerror = () => done();
       audio.play().catch(() => done());

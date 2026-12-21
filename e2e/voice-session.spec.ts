@@ -93,3 +93,43 @@ test('a failed AI clip stops the turn and never plays device speech', async ({ p
   await expect.poll(() => page.evaluate('window.failures')).toBe(1);
   expect(await page.evaluate('window.stopTurn()')).toEqual([]);
 });
+
+test('teacher voice streams before completion, replays locally and refuses a mid-chat model change',async ({page})=>{
+  const bundle=await build({
+    stdin:{contents:`
+      import { Speaker } from './lib/speech';
+      window.calls=[];
+      window.starts=0;
+      window.failures=0;
+      const speaker=new Speaker({voice:'Kore',serverFirst:true,
+        onSpeakingChange:on=>{ if(on) window.starts++; },
+        onUnavailable:()=>window.failures++,
+        request:async (path,opts)=>{
+          const body=JSON.parse(opts.body);
+          window.calls.push(body);
+          const stream=new ReadableStream({
+            start(c){
+              c.enqueue(new Uint8Array(4801));
+              if(body.script==='one') window.finish=()=>{ c.enqueue(new Uint8Array(4799)); c.close(); };
+              else { c.enqueue(new Uint8Array(1)); c.close(); }
+            }
+          });
+          return new Response(stream,{headers:{'content-type':'audio/l16;rate=24000','x-teacher-model':body.script==='bad'?'changed':'first'}});
+        }});
+      window.speaker=speaker;
+      speaker.enqueue('one');
+      speaker.enqueue('two');
+    `,loader:'ts',resolveDir:process.cwd()},
+    bundle:true,write:false,platform:'browser'
+  });
+  await page.addScriptTag({content:bundle.outputFiles[0].text});
+  await expect.poll(()=>page.evaluate('window.starts')).toBe(1);
+  await page.evaluate('window.finish();window.speaker.whenIdle()');
+  expect(await page.evaluate('window.calls.map(c=>[c.voice,c.model])')).toEqual([['Kore',''],['Kore','first']]);
+  await page.evaluate("speaker.begin();speaker.enqueue('one');speaker.whenIdle()");
+  expect(await page.evaluate('window.calls.length')).toBe(2);
+  expect(await page.evaluate('window.starts')).toBe(3);
+  await page.evaluate("speaker.enqueue('bad');speaker.whenIdle()");
+  expect(await page.evaluate('window.failures')).toBe(1);
+  expect(await page.evaluate('window.starts')).toBe(3);
+});

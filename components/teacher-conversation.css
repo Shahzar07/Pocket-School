@@ -1,0 +1,50 @@
+[data-teacher-chat] {container-type:inline-size;isolation:isolate}
+.teacher-chat-bar {padding:8px 16px;gap:8px}
+.teacher-chat-bar > span {font-size:15px;font-weight:600;letter-spacing:-.02em}
+.teacher-chat-bar button:hover {box-shadow:inset 0 0 0 1px var(--border)}
+.teacher-chat-bar button[aria-label="Call teacher"] {padding-inline:15px;gap:7px}
+.teacher-chat-profile {background:linear-gradient(165deg,var(--muted),var(--card));padding:16px;overflow:auto}
+.teacher-messages {padding:clamp(14px,2.2cqw,30px);overflow-wrap:anywhere;scrollbar-width:thin}
+.teacher-composer {padding:12px 16px max(12px,env(safe-area-inset-bottom));max-height:46%;overflow-y:auto}
+.teacher-composer .teacher-settings {display:flex;overflow-x:auto;align-items:center;flex-wrap:nowrap;scrollbar-width:thin;gap:6px}
+.teacher-settings > * {flex:none;white-space:nowrap}
+.teacher-composer > div {scrollbar-width:thin}
+.teacher-composer textarea {font-size:16px}
+@container (max-width:850px) {
+ .teacher-chat-profile {display:none}
+ [data-teacher-chat] main {flex-direction:column}
+ .teacher-chat-bar {padding:5px 10px;gap:4px}
+ .teacher-chat-bar > a span {display:none}
+ .teacher-chat-bar > span {flex:1;min-width:0}
+ .teacher-composer {padding:8px 10px max(8px,env(safe-area-inset-bottom))}
+}
+@container (max-width:525px) {
+ .teacher-chat-bar > div {width:100%;justify-content:space-between;flex-wrap:nowrap}
+ .teacher-chat-bar > span {max-width:none}
+ .teacher-chat-bar button[aria-label="Call teacher"] span {display:inline}
+ .teacher-chat-bar [role=listbox] {inset-inline-start:0;inset-inline-end:auto;max-width:85cqw}
+ [data-teacher-chat] [role=tablist] button {padding-inline:8px;flex:none}
+ [data-teacher-chat] [role=tablist] button svg {display:none}
+}
+@media(max-height:570px) {
+ .teacher-composer {max-height:36%;display:flex;flex-direction:column-reverse}
+ .teacher-composer > div {flex:none}
+}
+.teacher-chat-profile {width:26%;max-width:320px}
+.teacher-start {max-width:500px;margin:clamp(8px,5vh,64px) auto 12px}
+.teacher-start h2 {font-size:clamp(22px,3cqw,29px);line-height:1.16;font-weight:620;letter-spacing:-.04em;text-wrap:balance}
+.teacher-start p {margin:9px 0 21px;font-size:14px;color:var(--muted-foreground);line-height:1.5}
+.teacher-start button {display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:start;width:100%;min-height:48px;border:1px solid var(--border);padding:11px 15px;border-radius:12px;margin-bottom:9px;font-size:14px;font-weight:500}
+.teacher-start button:is(:hover,:focus-visible) {background:var(--muted);border-color:var(--ring)}
+.teacher-start button svg {color:var(--studio-accent-text,var(--primary))}
+.teacher-composer [hidden]{display:none}
+@container (max-width:525px){.teacher-start{margin-top:8px}.teacher-start p{margin-bottom:13px}}
+.teacher-more {display:none}
+.teacher-settings button:disabled {opacity:.5;cursor:default}
+@container (max-width:790px) {
+ .teacher-composer .teacher-settings {flex-wrap:wrap;gap:4px}
+ .teacher-settings .teacher-more {display:block;padding:7px 10px;background:var(--muted);border-radius:9px;font-size:12px;font-weight:550}
+ .teacher-settings label {order:-1}
+ .teacher-settings:not([data-expanded=true]) > :is(input,select,button:not(.teacher-more):not([data-camera])) {display:none}
+ .teacher-settings > :is(input,select) {max-width:100%;flex:auto}
+}

@@ -91,3 +91,12 @@
   width: 16px !important; height: 16px !important; flex: none; color: var(--studio-faint);
 }
 [data-studio-sidebar="1"] [aria-current="page"] > svg:first-of-type { color: var(--studio-accent-text) !important; }
+
+/* Preserve independent keyboard and touch scrolling without heavy native tracks. */
+[data-studio-sidebar] > .overflow-y-auto, [data-studio-main] > .overflow-y-auto {
+  scrollbar-width:thin;
+  scrollbar-color:color-mix(in srgb,var(--studio-text) 22%,transparent) transparent;
+  overscroll-behavior:contain;
+}
+[data-studio-main] > .overflow-y-auto {scrollbar-gutter:stable}
+[data-studio-sidebar] > .overflow-y-auto:not(:hover):not(:focus-within) {scrollbar-color:transparent transparent}

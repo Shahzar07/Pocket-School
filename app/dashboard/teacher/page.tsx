@@ -27,30 +27,42 @@ export default function TeacherDashboard() {
   const [questions, setQuestions] = useState<CourseQuestion[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const [loadError, setLoadError] = useState(false);
-
-  const load = () => {
-    if (!user) return;
-    setLoading(true);
-    setLoadError(false);
-    Promise.all([getTeacherCourses(user.uid), getSubmissionsForTeacher(user.uid)]).then(async ([cs, ss]) => {
-      setCourses(cs);
-      setSubmissions(ss);
-      const activity = await listInstructorActivity(cs.map(course => course.id));
-      setReviews(activity.reviews);
-      setQuestions(activity.questions);
-    }).catch(() => setLoadError(true)).finally(() => setLoading(false));
-  };
-
-  useEffect(() => { load(); }, [user]);
+  const [retry, setRetry] = useState(0);
+  const [errors, setErrors] = useState<string[]>([]);
+  const uid = user?.uid;
+  const institutionId = profile?.institutionId;
   useEffect(() => {
-    const institutionId = profile?.institutionId;
-    if (!institutionId) return;
-    listAcademyClasses(institutionId).then(setClasses).catch(() => setClasses([]));
-  }, [profile?.institutionId]);
+    let current = true;
+    setLoading(true);
+    setErrors([]);
+    setCourses([]); setSubmissions([]); setReviews([]); setQuestions([]); setClasses([]);
+    if (!uid) return;
+    const failed = (area: string) => {
+      if (current) setErrors(prev => [...prev, area]);
+    };
+    if (institutionId) {
+      listAcademyClasses(institutionId).then(rows => { if (current) setClasses(rows); }).catch(() => failed('classes'));
+    }
+    void getTeacherCourses(uid).then(async rows => {
+      if (!current) return;
+      setCourses(rows);
+      await Promise.all([
+        getSubmissionsForTeacher(uid, rows).then(items => {
+          if (current) setSubmissions(items);
+        }).catch(() => failed('marking')),
+        listInstructorActivity(rows.map(c => c.id)).then(activity => {
+          if (!current) return;
+          setReviews(activity.reviews);
+          setQuestions(activity.questions);
+        }).catch(() => failed('reviews and questions')),
+      ]);
+    }).catch(() => failed('courses')).finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
+  }, [uid, institutionId, retry]);
+  const noCourses = errors.includes('courses');
+  const noMarks = noCourses || errors.includes('marking');
 
-  const ungraded = submissions.filter(s => s.score === undefined);
-  const published = courses.filter(c => c.status === 'published');
+  const ungraded = submissions.filter(s => s.score == null);
   const insight = instructorSnapshot({ courses, reviews, questions });
   const currencies = new Set(courses.map(course => (course.currency || 'USD').toUpperCase()));
   const revenueLabel = currencies.size <= 1
@@ -77,19 +89,19 @@ export default function TeacherDashboard() {
         role="teacher"
         name={firstName}
         stats={[
-          { id: 'courses', label: 'Courses', value: String(courses.length), hint: 'You teach' },
-          { id: 'marking', label: 'To mark', value: String(ungraded.length), hint: 'Waiting on you' },
-          { id: 'returned', label: 'Marked', value: String(Math.max(submissions.length - ungraded.length, 0)), hint: 'Returned' },
+          { id: 'courses', label: 'Courses', value: noCourses ? '—' : String(courses.length), hint: 'You teach' },
+          { id: 'marking', label: 'To mark', value: noMarks ? '—' : String(ungraded.length), hint: 'Waiting on you' },
+          { id: 'returned', label: 'Marked', value: noMarks ? '—' : String(Math.max(submissions.length - ungraded.length, 0)), hint: 'Returned' },
         ]}
       />
-      {loadError ? (
+      {errors.length ? (
         <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-[13px]">
-          <span className="text-muted-foreground">Your courses and marking did not load.</span>
-          <button type="button" onClick={load} className="font-medium text-primary hover:underline">Try again</button>
+          <span className="text-muted-foreground">Could not load {errors.join(', ')}.</span>
+          <button type="button" onClick={() => setRetry(n => n+1)} className="font-medium text-primary hover:underline">Try again</button>
         </div>
       ) : null}
 
-      {profile?.institutionId ? (
+      {profile?.institutionId && !errors.includes('classes') ? (
         <Panel>
           <PanelHeader title="Class boards" meta={<span className="text-[12px] text-muted-foreground">Leaderboards and houses</span>} />
           <ClassBoardControls institutionId={profile.institutionId} classes={classes} />
@@ -99,8 +111,8 @@ export default function TeacherDashboard() {
       <Panel>
         <PanelHeader title="Today" meta={<span className="text-[12px] text-muted-foreground">{today}</span>} />
         <p className="text-sm text-muted-foreground">
-          {ungraded.length
-            ? `${ungraded.length} piece${ungraded.length === 1 ? '' : 's'} of work still need a mark. That is the one thing to do first.`
+          {noMarks ? 'Marking status is unavailable. Retry to refresh your queue.' : ungraded.length
+            ? `${ungraded.length} submission${ungraded.length === 1 ? ' needs' : 's need'} marking.`
             : 'Nothing is waiting to mark. Open the course studio when you want to add a lesson.'}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -117,7 +129,7 @@ export default function TeacherDashboard() {
         </div>
       </Panel>
 
-      <SeeMore label="Enrolments, reviews, and questions">
+      {!noCourses && !errors.includes('reviews and questions') && <SeeMore label="Enrolments, reviews, and questions">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard index={4} icon={GraduationCap} label="Enrolments" value={insight.enrollments} tone="teal" href="/dashboard/teacher/courses" hrefLabel="Courses" />
         <StatCard index={5} icon={Wallet} label="Recorded revenue" value={revenueLabel} tone="cyan" href="/dashboard/teacher/courses" hrefLabel="Pricing" />
@@ -160,14 +172,14 @@ export default function TeacherDashboard() {
           </div>
         )}
       </Panel>
-      </SeeMore>
+      </SeeMore>}
 
       {/* ── Marking queue + shortcuts ── */}
       <div className="grid lg:grid-cols-[1.6fr_1fr] gap-4 items-start">
         <Panel>
           <PanelHeader
             title="Needs marking"
-            meta={<span className="text-[11px] text-muted-foreground">{ungraded.length} waiting</span>}
+            meta={<span className="text-[11px] text-muted-foreground">{noMarks ? 'Unavailable' : ungraded.length + ' waiting'}</span>}
             action={
               <Link href="/dashboard/teacher/gradebook"
                 className="text-[12px] font-semibold text-primary hover:underline flex items-center gap-1">
@@ -175,7 +187,7 @@ export default function TeacherDashboard() {
               </Link>
             }
           />
-          {ungraded.length === 0 ? (
+          {noMarks ? <p className="text-sm text-muted-foreground">Retry above to load submissions.</p> : ungraded.length === 0 ? (
             <EmptyState
               icon={CheckCircle2}
               title="Nothing waiting"
@@ -204,13 +216,13 @@ export default function TeacherDashboard() {
         <div className="space-y-4">
           <Panel>
             <PanelHeader title="Your courses" />
-            {courses.length === 0 ? (
+            {noCourses ? <p className="text-sm text-muted-foreground">Courses unavailable.</p> : courses.length === 0 ? (
               <EmptyState
                 icon={BookOpen}
                 title="No courses yet"
                 body="Create your first course and let the AI build the study material."
                 action={
-                  <Button onClick={() => router.push('/dashboard/teacher/courses')}
+                  <Button onClick={() => router.push('/dashboard/teacher/courses/build')}
                     className="h-9 px-4 rounded-xl text-[13px] font-semibold gap-2">
                     Create a course <ArrowRight className="w-3.5 h-3.5" />
                   </Button>
@@ -221,7 +233,7 @@ export default function TeacherDashboard() {
                 {courses.slice(0, 5).map(c => (
                   <ListRow
                     key={c.id}
-                    href="/dashboard/teacher/courses"
+                    href={`/dashboard/teacher/courses/${c.id}`}
                     leading={<Initials name={c.subject || c.title} />}
                     title={c.title}
                     subtitle={c.subject ?? 'Course'}

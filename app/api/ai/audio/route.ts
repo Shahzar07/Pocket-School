@@ -1,3 +1,4 @@
+import { streamNarration, STREAM_MODEL } from '@/lib/speech/streaming-tts';
 import { synthesizeEnglish } from '@/lib/speech/kokoro';
 import { isVoice, type TeacherVoice } from '@/lib/speech/voices';
 import { enforceAiAccess } from '@/lib/api-guard';
@@ -52,6 +53,8 @@ const TTS_MODELS = ['gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tt
 export async function POST(req: NextRequest) {
   const denied = await enforceAiAccess(req);
   if (denied) return denied;
+  let teacherAudio = false;
+  let pinned = '';
   let script = '';
   let voice: TeacherVoice = 'Kore';
   let language = 'en';
@@ -61,6 +64,8 @@ export async function POST(req: NextRequest) {
   let voices: { A: string; B: string } = { A: 'Kore', B: 'Puck' };
   try {
     const body = await req.json();
+    teacherAudio = body.teacherAudio === true && !body.dialogue;
+    if (teacherAudio && typeof body.model === 'string') pinned = body.model;
     if (Array.isArray(body.dialogue) && body.dialogue.length) {
       dialogue = body.dialogue
         .slice(0, 40)
@@ -81,7 +86,7 @@ export async function POST(req: NextRequest) {
   if (!script.trim()) return NextResponse.json({ error: 'script is required' }, { status: 400 });
 
   const spoken = cleanForSpeech(script).slice(0, 6000);
-  if (!dialogue && process.env.KOKORO_SPEECH_URL) {
+  if (!teacherAudio && !dialogue && process.env.KOKORO_SPEECH_URL) {
     const audio = await synthesizeEnglish(spoken, voice, language, req.signal);
     if (audio) return audio;
     if (req.signal.aborted) return new Response(null, { status: 499 });
@@ -92,6 +97,13 @@ export async function POST(req: NextRequest) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return NextResponse.json({ fallback: true, reason: 'TTS not configured' });
+  }
+
+  if (teacherAudio && (!pinned || pinned === STREAM_MODEL)) {
+    const audio = await streamNarration(apiKey,spoken,voice,style,req.signal);
+    if (audio) return audio;
+    if (req.signal.aborted) return new Response(null,{status:499});
+    if (pinned) return NextResponse.json({error:'Voice interrupted'},{status:503});
   }
 
   // Style direction goes in as an instruction prefix, which the TTS model
@@ -119,13 +131,16 @@ export async function POST(req: NextRequest) {
     // name in turn before reporting that narration is unavailable.
     let response: Awaited<ReturnType<typeof ai.models.generateContent>> | null = null;
     let lastError: unknown = null;
+    let selected = '';
     for (const model of TTS_MODELS) {
+      if (pinned && model !== pinned) continue;
       try {
         response = await ai.models.generateContent({
           model,
           contents: [{ role: 'user', parts: [{ text }] }],
-          config: { responseModalities: ['AUDIO'], speechConfig },
+          config: { responseModalities: ['AUDIO'], speechConfig, abortSignal:req.signal },
         });
+        selected = model;
         break;
       } catch (err) {
         lastError = err;
@@ -157,6 +172,7 @@ export async function POST(req: NextRequest) {
     return new Response(stream, {
       headers: {
         'Content-Type': 'audio/wav',
+        'X-Teacher-Model': selected,
         'Content-Length': String(wav.length),
         'Cache-Control': 'no-store',
       },
