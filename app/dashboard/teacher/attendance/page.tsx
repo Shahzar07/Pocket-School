@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { useAuthSTORE } from '@/hooks/use-auth';
@@ -52,6 +53,7 @@ const STATUS_ICONS: Record<AttStatus, React.ReactNode> = {
 };
 
 export default function TeacherAttendancePage() {
+  const { t } = useTranslation();
   const { user, profile } = useAuthSTORE();
   const [courses, setCourses] = useState<Course[]>([]);
   const [selectedCourse, setSelectedCourse] = useState('');
@@ -115,7 +117,7 @@ export default function TeacherAttendancePage() {
     const lesson = lessons.find(l => l.id === selectedLesson);
     if (!course || !lesson || saving || !students.length) return;
     if (students.some(student => !statuses[student.studentId])) {
-      toast.error('Mark every student before saving.');
+      toast.error(t('launch.attendance', "Mark every student before saving."));
       return;
     }
     setSaving(true);
@@ -156,7 +158,7 @@ export default function TeacherAttendancePage() {
         <ClipboardCheck className="w-10 h-10 mx-auto text-[var(--ps-cyan-text)]" />
         <p className="font-heading text-2xl text-foreground">Couldn&apos;t load attendance</p>
         <p className="text-sm text-muted-foreground">Something went wrong while fetching your courses. Please try again.</p>
-        <Button variant="outline" className="rounded-full h-11 px-5 font-semibold" onClick={loadCourses}>Retry</Button>
+        <Button variant="outline" className="rounded-full h-11 px-5 font-semibold" onClick={loadCourses}>{t('launch.retry', "Retry")}</Button>
       </div>
     </div>
   );

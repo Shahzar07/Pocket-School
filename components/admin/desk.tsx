@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { authedFetch } from '@/lib/api-client';
@@ -55,6 +56,7 @@ const buttonClass = 'inline-flex min-h-12 items-center rounded-full bg-secondary
 const fieldClass = 'min-h-12 w-full rounded-2xl border border-border bg-card px-3 text-sm';
 
 export function AdminDesk({ view }: { view: 'home' | 'queues' | 'platform' | 'pulse' }) {
+  const { t } = useTranslation();
   const { profile } = useAuthSTORE();
   const [desk, setDesk] = useState<Snapshot | null>(null);
   const [note, setNote] = useState('');
@@ -112,7 +114,7 @@ export function AdminDesk({ view }: { view: 'home' | 'queues' | 'platform' | 'pu
       </header>
 
       {view === 'home' && (
-        <section aria-label="School management" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <section aria-label={t('launch.management', "School management")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <TileLink href="/dashboard/admin/curriculum" label="Curriculum" hint="Edit units and lessons" category="learning" />
           <TileLink href="/dashboard/admin/courses" label="Courses" hint="Review the catalogue" category="learning" />
           <TileLink href="/dashboard/admin/users" label="People" hint="Accounts and roles" category="people" />
@@ -121,8 +123,8 @@ export function AdminDesk({ view }: { view: 'home' | 'queues' | 'platform' | 'pu
       )}
       {view === 'home' ? <SafeLineBanner /> : null}
       {failed ? <div role="alert" className="ps-surface flex flex-wrap items-center justify-between gap-3 p-4">
-        Live data could not be loaded. <button type="button" className={buttonClass} onClick={load}>Retry</button>
-      </div> : !desk ? <p role="status">Loading your desk…</p> : null}
+        {t('launch.deskFailed', "Live data could not be loaded.")} <button type="button" className={buttonClass} onClick={load}>{t('launch.retry', "Retry")}</button>
+      </div> : !desk ? <p role="status">{t('launch.loadingDesk', "Loading your desk…")}</p> : null}
 
       {setup ? (
         <p className="rounded-[18px] bg-card px-4 py-3 text-sm" data-admin-setup="1">{desk?.message}</p>

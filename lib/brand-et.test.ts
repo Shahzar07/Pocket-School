@@ -30,7 +30,9 @@ test('dashboard copy uses ET AI for the brand and keeps ET subject names', () =>
 
   const studio = readFileSync(path.join(ROOT, 'app/dashboard/studio/page.tsx'), 'utf8');
   const tools = readFileSync(path.join(ROOT, 'components/studio/hub-tools.tsx'), 'utf8');
-  assert.match(studio, /What should ET AI make today/);
+  assert.match(studio, /<AiStudio embedded/);
+  const chat = readFileSync(path.join(ROOT, 'components/studio/ai-studio.tsx'), 'utf8');
+  assert.match(chat, /What should ET AI make today/);
   assert.match(tools, /name: 'ET AI'/);
   assert.match(tools, /name: 'ET Maths'/);
 });

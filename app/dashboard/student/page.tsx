@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthSTORE } from '@/hooks/use-auth';
@@ -41,6 +42,7 @@ function greeting() {
 }
 
 export default function StudentDashboard() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { user, profile } = useAuthSTORE();
   useEnsureStudentNumber();
@@ -145,7 +147,7 @@ export default function StudentDashboard() {
         )}
       />
 
-      {badgeError && <p role="status">Badges are unavailable. <button className="underline" onClick={load}>Retry</button></p>}
+      {badgeError && <p role="status">{t('launch.badgeFailed', "Badges are unavailable.")} <button className="underline" onClick={load}>{t('launch.retry', "Retry")}</button></p>}
       {error ? (
         <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-[13px]">
           <span className="text-muted-foreground">Your courses did not load. {error}</span>

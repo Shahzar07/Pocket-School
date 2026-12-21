@@ -66,6 +66,13 @@ export interface StudioLecture {
   quiz?: StudioQuizItem[];
 }
 
+/** Existing lessons keep their state unless an author explicitly releases a draft. */
+export function studioLessonStatus(row: Pick<StudioLecture, 'original' | 'publishDraft'>, intent: 'draft' | 'publish') {
+  if (!row.original) return intent === 'publish' ? 'published' : 'draft';
+  if (intent === 'publish' && row.publishDraft && row.original.status === 'draft') return 'published';
+  return row.original.status;
+}
+
 export interface StudioSection {
   id: string;
   title: string;

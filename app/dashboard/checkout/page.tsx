@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from 'react-i18next';
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { CheckoutPanel, type MethodChoice, type QuoteView } from '@/components/payments/checkout-panel';
@@ -8,6 +9,7 @@ import { ApiError, authedFetch } from '@/lib/api-client';
 import { readGeoCountry } from '@/lib/countries';
 
 function CheckoutScreen() {
+  const { t } = useTranslation();
   const params = useSearchParams();
   const kind = params.get('kind') || 'subscription';
   const sku = params.get('sku') || '';
@@ -86,7 +88,7 @@ function CheckoutScreen() {
     <DashPage>
       <DashHeader eyebrow="Poket School" title="Checkout" description="One payment for a plan, Sparks, a book, a course, or a wallet top-up." />
       {kind === 'subscription' && sku && <p className="text-sm">Billed {interval === 'year' ? 'annually' : 'monthly'} in USD.</p>}
-      {params.get('paid') && !sandboxId && <p role="status">Checkout returned. Check your account for payment confirmation and access.</p>}
+      {params.get('paid') && !sandboxId && <p role="status">{t('launch.paymentCheck', "Check your account for payment confirmation and access.")}</p>}
       {!sku && !params.get('paid') && <p className="text-sm text-muted-foreground">Choose a plan or a book first.</p>}
       {quote && (
         <CheckoutPanel

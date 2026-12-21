@@ -10,6 +10,7 @@
  * through three screens.
  */
 
+import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
@@ -362,6 +363,7 @@ function PeoplePanel({ courses }: { courses: Course[] }) {
 /* ── Coupons ─────────────────────────────────────────────────── */
 
 function CouponPanel({ courses, adminName }: { courses: Course[]; adminName: string }) {
+  const { t } = useTranslation();
   const { user } = useAuthSTORE();
   const [codes, setCodes] = useState<CouponCode[]>([]);
   const [loading, setLoading] = useState(true);
@@ -375,7 +377,7 @@ function CouponPanel({ courses, adminName }: { courses: Course[]; adminName: str
   }, []);
 
   const [form, setForm] = useState({
-    code: '', courseId: '', discountPct: 100, maxUses: 30, expiresAt: defaultExpiry,
+    code: '', courseId: '', maxUses: 30, expiresAt: defaultExpiry,
   });
 
   const load = useCallback(() => {
@@ -396,7 +398,7 @@ function CouponPanel({ courses, adminName }: { courses: Course[]; adminName: str
         code,
         courseId: form.courseId,
         courseTitle: courses.find(c => c.id === form.courseId)?.title ?? '',
-        discountPct: Math.min(100, Math.max(1, Math.round(form.discountPct))),
+        discountPct: 100,
         maxUses: Math.max(1, Math.round(form.maxUses)),
         expiresAt: form.expiresAt,
         createdBy: user.uid,
@@ -439,7 +441,7 @@ function CouponPanel({ courses, adminName }: { courses: Course[]; adminName: str
         <div>
           <p className="text-sm font-semibold text-foreground">Issue a code</p>
           <p className="text-xs text-muted-foreground mt-0.5">
-            A 100% code grants the course outright until it expires. Anything less is a checkout discount.
+            {t('launch.freeCode', "Codes give free course access until expiry. Partial discounts are unavailable.")}
           </p>
         </div>
 
@@ -475,9 +477,7 @@ function CouponPanel({ courses, adminName }: { courses: Course[]; adminName: str
           <div className="space-y-1.5">
             <Label className="text-xs">Discount %</Label>
             <Input
-              type="number" min={1} max={100}
-              value={form.discountPct}
-              onChange={e => setForm(f => ({ ...f, discountPct: Number(e.target.value) }))}
+              aria-label="Discount" readOnly value="100%"
               className="rounded-xl h-10"
             />
           </div>

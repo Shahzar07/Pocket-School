@@ -72,7 +72,8 @@ test('school and degree subjects follow the catalogue', () => {
 test('LLB lists years and qualifying subjects without a partnership claim', () => {
   const llb = pathwayBySlug('llb');
   assert.ok(llb);
-  assert.deepEqual(llb.stages.map((stage) => stage.title), ['Year 1', 'Year 2', 'Year 3']);
+  assert.deepEqual(llb.stages.map((stage) => stage.title), ['First year', 'Second year', 'Third year']);
+  assert.deepEqual(llb.stages.map(stage => stage.id), ['year-1', 'year-2', 'year-3']);
   const year1 = llb.stages[0]?.subjects.map((subject) => subject.name) ?? [];
   assert.ok(year1.includes('Contract Law'));
   assert.ok(year1.includes('Legal System and Method'));

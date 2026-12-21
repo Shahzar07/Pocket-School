@@ -115,7 +115,7 @@ export function PricingCards({
                   ? "No card required."
                   : amount == null
                     ? "Pricing will appear when available."
-                    : `Billed ${annual ? "annually" : "monthly"} · ${currency}`}
+                    : `Billed ${annual ? "annually" : "monthly"} · Checkout in USD`}
               </p>
               <a className="button" href={free ? "/signup" : `/pricing?billing=${annual ? "annual" : "monthly"}#plan-${plan.id}`}>
                 {free ? "Start free" : "Explore this plan"}

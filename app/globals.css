@@ -243,12 +243,11 @@
     --sidebar-ring: #1E6A83;
 }
 
-/* Pricing is a light canvas. Pin the light primary so dark mode does not
- * paint #6FBBCE onto white, which would drop under 4.5:1. */
+/* Pricing uses the same deep violet as the shared controls on a light canvas. */
 html:not(.dark) .pricing-page {
-    --primary: #1E6A83;
+    --primary: #4B1FA8;
     --primary-foreground: #FFFFFF;
-    --ring: #1E6A83;
+    --ring: #4B1FA8;
 }
 
 /* Dark mode keeps the same teal family, cooled into a deep slate-teal so the

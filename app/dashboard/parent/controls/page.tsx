@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from 'react-i18next';
 import { FormEvent, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { getChildrenProfiles } from '@/lib/db';
@@ -11,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
 export default function ParentControlsPage() {
+  const { t } = useTranslation();
   const { user } = useAuthSTORE();
   const [children, setChildren] = useState<{id: string; name: string}[]>([]);
   const [studentId, setStudentId] = useState('');
@@ -79,8 +81,8 @@ export default function ParentControlsPage() {
             {children.length > 0 && <select className="w-full rounded-xl border bg-card p-3" aria-label="Linked child" value={studentId} disabled={saving} onChange={event => setStudentId(event.target.value)}>
               {children.map(child => <option key={child.id} value={child.id}>{child.name}</option>)}
             </select>}
-            {error ? <p role="alert">{error} <button type="button" className="underline" onClick={() => setAttempt(n => n + 1)}>Retry</button></p>
-              : !studentId || loadedId !== studentId ? <p role="status">Loading controls…</p>
+            {error ? <p role="alert">{error} <button type="button" className="underline" onClick={() => setAttempt(n => n + 1)}>{t('launch.retry', "Retry")}</button></p>
+              : !studentId || loadedId !== studentId ? <p role="status">{t('launch.loadingControls', "Loading controls…")}</p>
               : <fieldset className="space-y-3" disabled={saving}>
             <legend className="text-sm text-muted-foreground">Quiet hours in {timeZone}</legend>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={communityEnabled} onChange={(event) => setCommunity(event.target.checked)} /> Community</label>

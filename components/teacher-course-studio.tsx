@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from 'react-i18next';
 import { useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { GripVertical, Plus, Trash2 } from 'lucide-react';
@@ -25,6 +26,8 @@ import {
   blankPolicy,
   courseWrite,
   emptyLecture,
+  studioLessonStatus,
+  omitUndefined,
   emptySection,
   moveStudioLecture,
   moveStudioSection,
@@ -160,6 +163,7 @@ export function TeacherCourseStudio({
   initialPreview?: boolean;
   initialTarget?: AllocationTarget;
 }) {
+  const { t } = useTranslation();
   const { courseLabel, currency, localMoney } = usePricing();
   const placeholders = useCoursePlaceholders();
   const [step, setStep] = useState<StudioStep>(initialStep);
@@ -210,7 +214,6 @@ export function TeacherCourseStudio({
     allocatedInstitutionIds: initial?.allocatedInstitutionIds,
   }));
   const [couponCode, setCouponCode] = useState(generateCouponCode());
-  const [discount, setDiscount] = useState('');
   const [couponNote, setCouponNote] = useState('');
   const [statusNote, setStatusNote] = useState(initialTarget === 'students'
     ? 'Allocated to student-demo. Status: published. Not listed on the marketplace.'
@@ -269,9 +272,7 @@ export function TeacherCourseStudio({
             : row.kind === 'assignment' ? 'assignment' as const
             : row.kind === 'resource' ? 'resource' as const
             : 'lesson' as const),
-          status: original
-            ? (row.publishDraft && original.status === 'draft' && intent === 'publish' ? 'published' as const : original.status)
-            : intent === 'draft' ? 'draft' as const : 'published' as const,
+          status: studioLessonStatus(row, intent),
           aiOutputs: {
             ...original?.aiOutputs,
             text: row.body,
@@ -295,16 +296,17 @@ export function TeacherCourseStudio({
           ],
         };
         const existingLecture = !row.id.startsWith('new-') && !row.id.startsWith('demo-');
-        if (existingLecture) {
-          await updateLesson(id, moduleId, row.id, payload);
-        } else {
-          const lessonId = await createLesson(id, moduleId, payload);
-          setSections(list => list.map(section => section.id === moduleId ? {
-            ...section,
-            lectures: section.lectures.map(lecture => lecture.id === row.id ? { ...lecture, id: lessonId } : lecture),
-          } : section));
-          setLectureId(active => active === row.id ? lessonId : active);
-        }
+        const lessonId = existingLecture ? row.id : await createLesson(id, moduleId, payload);
+        if (existingLecture) await updateLesson(id, moduleId, lessonId, payload);
+        // Keep each successful write even when a subsequent lesson needs a retry.
+        const saved = { ...original, ...omitUndefined(payload), id: lessonId };
+        setSections(list => list.map(section => section.id === moduleId ? {
+          ...section,
+          lectures: section.lectures.map(lecture => lecture.id === row.id
+            ? { ...lecture, id: lessonId, original: saved, publishDraft: false }
+            : lecture),
+        } : section));
+        if (!existingLecture) setLectureId(active => active === row.id ? lessonId : active);
       }
     }
   };
@@ -362,13 +364,13 @@ export function TeacherCourseStudio({
   };
 
   const addCoupon = async () => {
-    const pct = Number(discount);
+    const pct = 100;
     if (!savedId && !demo) {
       toast.error('Save the course before adding a coupon.');
       return;
     }
     if (demo) {
-      setCouponNote(`${couponCode} saves ${pct}% and is ready once this course is saved.`);
+      setCouponNote('Preview only. No code was issued.');
       setCouponCode(generateCouponCode());
       return;
     }
@@ -432,7 +434,7 @@ export function TeacherCourseStudio({
 
       {statusNote && <p className="rounded-2xl border border-border bg-card px-4 py-3 text-sm" data-studio-status>{statusNote}</p>}
 
-      <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
+      <div inert={busy} aria-busy={busy} className="grid gap-6 lg:grid-cols-[220px_1fr]">
         <nav className="space-y-2">
           {STUDIO_STEPS.map((item, index) => (
             <button
@@ -527,7 +529,7 @@ export function TeacherCourseStudio({
                     selected={item.id === section?.id}
                     onSelect={() => { setSectionId(item.id); setLectureId(item.lectures[0]?.id ?? ''); }}
                     onDropId={fromId => setSections(current => moveStudioSection(current, fromId, item.id))}
-                    trailing={<button type="button" aria-label="Remove section" onClick={() => setSections(current => current.filter(row => row.id !== item.id))}><Trash2 className="h-4 w-4" /></button>}
+                    trailing={(demo || item.id.startsWith('new-')) && <button type="button" aria-label="Remove section" onClick={() => setSections(current => current.filter(row => row.id !== item.id))}><Trash2 className="h-4 w-4" /></button>}
                   />
                 ))}
                 <Button type="button" variant="outline" className="w-full rounded-full" onClick={() => {
@@ -619,8 +621,8 @@ export function TeacherCourseStudio({
                                 const alt = String(new FormData(event.currentTarget).get('alt') || '').trim();
                                 if (alt) patchLecture({ body: appendImageMarkdown(lecture.body, { ...image, alt }) });
                               }}>
-                                <Input name="alt" required defaultValue={image.alt} aria-label="Describe the picture" />
-                                <Button type="submit" variant="outline" className="mt-2">Place in lesson</Button>
+                                <Input name="alt" required defaultValue={image.alt} aria-label={t('launch.imageDescription', "Describe the picture")} />
+                                <Button type="submit" variant="outline" className="mt-2">{t('launch.placeImage', "Place in lesson")}</Button>
                               </form>}
                             </div>
                           </div>
@@ -651,9 +653,9 @@ export function TeacherCourseStudio({
                 <p className="text-sm font-semibold">Coupon</p>
                 <div className="grid gap-2 sm:grid-cols-[1fr_120px]">
                   <Input aria-label="Coupon code" value={couponCode} onChange={event => setCouponCode(event.target.value.toUpperCase())} />
-                  <Input aria-label="Discount percent" type="number" min={1} max={100} value={discount} onChange={event => setDiscount(event.target.value)} placeholder="e.g. 10" />
+                  <Input aria-label="Discount" readOnly value="100%" />
                 </div>
-                <Button type="button" variant="outline" className="rounded-full" onClick={() => { void addCoupon(); }}>Create coupon</Button>
+                <Button type="button" variant="outline" className="rounded-full" onClick={() => { void addCoupon(); }}>{t('launch.fullCode', "Create full-access code")}</Button>
                 {couponNote && <p className="text-sm text-muted-foreground">{couponNote}</p>}
               </div>
             </div>

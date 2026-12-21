@@ -288,7 +288,7 @@ export default function MarketplacePage() {
             )}
 
             {failed && <div className="ps-surface p-6" role="alert">
-              <h2 className="font-semibold">The course catalogue could not be loaded.</h2>
+              <h2 className="font-semibold">{t('launch.catalogueFailed', "The course catalogue could not be loaded.")}</h2>
               <button type="button" className="mt-2 min-h-11 font-semibold text-primary underline" onClick={() => setAttempt(n => n + 1)}>Try again</button>
             </div>}
             {!failed && !loading && filtered.length === 0 && (

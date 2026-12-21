@@ -66,7 +66,7 @@ export const PATHWAY_SOURCES = {
     'Subject names for Primary, IGCSE, A-Level, LLB, MBBS, and Independent come from PROGRAMMES in lib/programmes.ts.',
     'Optional Primary subjects ICT and Global Citizenship come from the ET teacher list, not from the Primary programme subject array.',
     'Each subject is attached to an ET teacher id from AI_TEACHERS in lib/ai-teachers.ts. English Literature, English Language, and English First Language use ET English. English Second Language uses ET English SL. Law modules use ET Law. Medicine topics use ET Medicine.',
-    'Monthly prices match the homepage cards in lib/marketing/home.ts: Primary $49, IGCSE $79, A-Level included in IGCSE, LLB $99, MBBS included in LLB, Independent $19.',
+    'Rates are managed on the pricing page. Pathways must not promise an unconfigured rate.',
     'IGCSE and A-Level board names are the existing alignment list: Cambridge International, Pearson Edexcel, and OxfordAQA. Poket School does not award those grades.',
     'The annual 25 percent line is the price already published on the homepage.',
   ],
@@ -74,13 +74,13 @@ export const PATHWAY_SOURCES = {
     'Primary 1–6 are stage labels. The catalogue has one Primary level, so the same subjects are listed in each stage.',
     'IGCSE is treated as one level lasting about two years. Mathematics and English First Language are marked as the usual core. English Second Language is the alternative English route. Every other catalogue subject stays optional.',
     'A-Level is split into AS and A2. The catalogue does not split subjects between those halves and does not set a compulsory core, so the same optional list appears on both stages.',
-    'LLB Year 1, Year 2, and Year 3 group the catalogue modules in the usual qualifying-law order. Legal System and Method is not in PROGRAMMES. International Law is the catalogue subject. A separate EU Law module is not added.',
-    'MBBS Year 1 and Year 2 are a pre-clinical foundation outline. Later catalogue names such as Internal Medicine and Surgery stay study topics. They are not placements.',
+    'LLB First year, Second year, and Third year group the catalogue modules in the usual qualifying-law order. Legal System and Method is not in PROGRAMMES. International Law is the catalogue subject. A separate EU Law module is not added.',
+    'MBBS First year and Second year are a pre-clinical foundation outline. Later catalogue names such as Internal Medicine and Surgery stay study topics. They are not placements.',
     'Independent study uses CEFR bands A1–A2, B1–B2, and C1–C2 as lesson levels already named on the language teachers. Poket School does not issue a CEFR certificate.',
   ],
 } as const;
 
-const ANNUAL = 'Annual billing is 25 percent less, as already shown on the homepage.';
+
 
 function subject(name: string, kind: SubjectKind, teacherId: string, source: ContentSource = 'repo'): PathwaySubject {
   return { name, kind, teacherId, source };
@@ -201,8 +201,8 @@ export const PATHWAYS: readonly PathwayRecord[] = [
     audience: 'Younger learners, and a parent who wants the week, the goals, and the report cards on the same login.',
     entry: 'No exam grade is required. A family can open the free preview, then start Primary when they are ready. A school can also place the learner in a class.',
     duration: 'Six stages, Primary 1 to Primary 6. The catalogue keeps one Primary level, so the subjects stay the same while the lessons go further.',
-    priceLabel: '$49 / month',
-    priceDetail: `Primary is 49 US dollars a month. ${ANNUAL} The IGCSE and A-Level plan includes Primary.`,
+    priceLabel: 'Primary & Lower Secondary',
+    priceDetail: 'Check the Primary & Lower Secondary plan for availability and current rates.',
     included: [
       'ET AI teachers for the subjects on this page.',
       'Parent view of goals, attendance, and report cards when the accounts are linked.',
@@ -230,7 +230,7 @@ export const PATHWAYS: readonly PathwayRecord[] = [
       },
       {
         question: 'What does Primary cost?',
-        answer: 'The homepage card is 49 US dollars a month. Annual billing is 25 percent less. IGCSE and A-Level plans include Primary.',
+        answer: 'See the Primary & Lower Secondary plan on the pricing page for current availability and rates.',
       },
     ],
     ctas: [
@@ -246,8 +246,8 @@ export const PATHWAYS: readonly PathwayRecord[] = [
     audience: 'Learners working towards IGCSE-style subjects, including someone moving on from Primary, and a parent who wants published grades and goals.',
     entry: 'Poket School does not set an exam grade you must already hold. Learners often come from Primary or lower secondary. The free preview still opens the first lesson of a course.',
     duration: 'Usually two years of study. The catalogue lists IGCSE as one level, so the subjects sit in a single stage rather than a made-up split.',
-    priceLabel: '$79 / month',
-    priceDetail: `IGCSE and A-Level together are 79 US dollars a month. ${ANNUAL} Primary is included. Degree pathways are a separate plan.`,
+    priceLabel: 'IGCSE & A-Level',
+    priceDetail: 'IGCSE and A-Level share a plan. Compare monthly and annual billing on the pricing page.',
     included: [
       'ET AI teachers for the catalogue subjects.',
       'Exam Prep for practice on the topic the learner is on.',
@@ -283,7 +283,7 @@ export const PATHWAYS: readonly PathwayRecord[] = [
       },
       {
         question: 'What does the IGCSE plan cost?',
-        answer: 'The homepage card is 79 US dollars a month for IGCSE and A-Level together. Annual billing is 25 percent less. Primary is included.',
+        answer: 'The pricing page lists the monthly and annual rates for IGCSE and A-Level together.',
       },
     ],
     ctas: [
@@ -299,8 +299,8 @@ export const PATHWAYS: readonly PathwayRecord[] = [
     audience: 'Learners who want deeper subjects after IGCSE, including Further Mathematics, Law, and the essay subjects in the catalogue.',
     entry: 'Poket School does not require a published IGCSE grade. Learners usually come from IGCSE or equivalent study. A-Level is on the same plan as IGCSE.',
     duration: 'Usually two years: AS, then A2. The catalogue does not split the subject list between those halves.',
-    priceLabel: 'Included in IGCSE',
-    priceDetail: `A-Level is on the IGCSE and A-Level plan at 79 US dollars a month. ${ANNUAL} LLB and MBBS are the next plan up.`,
+    priceLabel: 'IGCSE & A-Level',
+    priceDetail: 'A-Level shares a plan with IGCSE. The pricing page lists both billing options.',
     included: [
       'The IGCSE and A-Level plan, including Primary.',
       'ET AI teachers for every A-Level subject in the catalogue.',
@@ -342,7 +342,7 @@ export const PATHWAYS: readonly PathwayRecord[] = [
       },
       {
         question: 'How is A-Level priced?',
-        answer: 'The homepage card says A-Level is included in IGCSE. That plan is 79 US dollars a month.',
+        answer: 'IGCSE and A-Level share one plan. See the pricing page for current rates.',
       },
     ],
     ctas: [
@@ -357,9 +357,9 @@ export const PATHWAYS: readonly PathwayRecord[] = [
     overview: 'LLB Law is degree-level study with ET Law. The modules follow the usual foundations of a qualifying law degree. Poket School does not enrol you at a university.',
     audience: 'Learners who want Contract, Tort, Criminal, Public Law, Land, Equity and Trusts, and the other law modules in the catalogue, after IGCSE and A-Level or alongside them.',
     entry: 'This is not a university offer and not an admissions decision. You can start from the degree plan. Comfort with long written answers helps. No A-Level grade is required by Poket School.',
-    duration: 'The study plan is set out as Year 1, Year 2, and Year 3. That is the usual shape of an LLB. It is not a university timetable.',
-    priceLabel: '$99 / month',
-    priceDetail: `LLB and MBBS are 99 US dollars a month. ${ANNUAL} The IGCSE and A-Level plan is included. This is not a university fee.`,
+    duration: 'The plan follows a three-year LLB structure. You can study at your own pace.',
+    priceLabel: 'Professional & Degrees',
+    priceDetail: 'Check Professional & Degrees for current availability and rates. This subscription covers study materials only.',
     included: [
       'ET Law for every module on this page.',
       'Essay tools in ET AI Studio, with a teacher review path when a class exists.',
@@ -377,21 +377,21 @@ export const PATHWAYS: readonly PathwayRecord[] = [
     stages: [
       {
         id: 'year-1',
-        title: 'Year 1',
+        title: 'First year',
         note: 'Legal System and Method is the usual introductory module. It is not in the programme catalogue, so it is marked as a standard addition. Contract Law, Criminal Law, and Public Law are catalogue subjects.',
         source: 'standard',
         subjects: LLB_YEAR_1.map((item) => ({ ...item })),
       },
       {
         id: 'year-2',
-        title: 'Year 2',
+        title: 'Second year',
         note: 'Tort Law, Land Law, Equity and Trusts, and International Law are catalogue subjects. They are grouped here in the usual second-year order.',
         source: 'standard',
         subjects: LLB_YEAR_2.map((item) => ({ ...item })),
       },
       {
         id: 'year-3',
-        title: 'Year 3',
+        title: 'Third year',
         note: 'Jurisprudence is the core theory module from the catalogue. Company Law, Evidence, Family Law, and Commercial Law are the catalogue electives.',
         source: 'standard',
         subjects: LLB_YEAR_3.map((item) => ({ ...item })),
@@ -403,8 +403,8 @@ export const PATHWAYS: readonly PathwayRecord[] = [
         answer: 'No. Degree pathway. Not a university enrolment. It does not confer a degree.',
       },
       {
-        question: 'What is in Year 1, Year 2, and Year 3?',
-        answer: 'Year 1 is Legal System and Method, Contract Law, Criminal Law, and Public Law. Year 2 is Tort Law, Land Law, Equity and Trusts, and International Law. Year 3 is Jurisprudence, plus Company Law, Evidence, Family Law, and Commercial Law as options.',
+        question: 'What will I study each year?',
+        answer: 'First year is Legal System and Method, Contract Law, Criminal Law, and Public Law. Second year is Tort Law, Land Law, Equity and Trusts, and International Law. Third year is Jurisprudence, plus Company Law, Evidence, Family Law, and Commercial Law as options.',
       },
       {
         question: 'Is there an EU Law module?',
@@ -423,9 +423,9 @@ export const PATHWAYS: readonly PathwayRecord[] = [
     overview: 'MBBS Medicine on Poket School is foundation and degree-level study with ET Medicine and the science teachers. It does not place a learner in a medical school.',
     audience: 'Learners who want a pre-clinical foundation in anatomy, physiology, and the other medicine subjects in the catalogue, often after IGCSE and A-Level science.',
     entry: 'Poket School does not ask for a medical-school offer. Science subjects from IGCSE or A-Level are useful preparation. No grade threshold is set here.',
-    duration: 'Year 1 and Year 2 are the pre-clinical foundation on this page. Later catalogue topics sit after that. Poket School does not state a medical-school length.',
-    priceLabel: 'Included in LLB',
-    priceDetail: `MBBS is on the same plan as LLB: 99 US dollars a month. ${ANNUAL} The homepage card says MBBS is included in LLB.`,
+    duration: 'The first two years cover pre-clinical foundations. Later catalogue topics sit after that. Poket School does not state a medical-school length.',
+    priceLabel: 'Professional & Degrees',
+    priceDetail: 'Check the Professional & Degrees plan for current availability and rates.',
     included: [
       'ET Medicine for the subjects on this page.',
       'The science teachers for Biology, Human Biology, Chemistry, and Physics on the included IGCSE plan.',
@@ -443,7 +443,7 @@ export const PATHWAYS: readonly PathwayRecord[] = [
     stages: [
       {
         id: 'year-1',
-        title: 'Year 1',
+        title: 'First year',
         note: 'A pre-clinical foundation year. Anatomy, Physiology, and Biochemistry are catalogue subjects. They are grouped here. They are not a medical-school timetable.',
         source: 'standard',
         subjects: [
@@ -454,7 +454,7 @@ export const PATHWAYS: readonly PathwayRecord[] = [
       },
       {
         id: 'year-2',
-        title: 'Year 2',
+        title: 'Second year',
         note: 'The second pre-clinical year uses Pharmacology, Pathology, and Clinical Reasoning from the catalogue. Clinical Reasoning is study on Poket School, not a ward placement.',
         source: 'standard',
         subjects: [
@@ -485,11 +485,11 @@ export const PATHWAYS: readonly PathwayRecord[] = [
       },
       {
         question: 'What is in the pre-clinical foundation?',
-        answer: 'Year 1 is Anatomy, Physiology, and Biochemistry. Year 2 is Pharmacology, Pathology, and Clinical Reasoning. Later catalogue topics are listed separately and are not placements.',
+        answer: 'First year is Anatomy, Physiology, and Biochemistry. Second year is Pharmacology, Pathology, and Clinical Reasoning. Later catalogue topics are listed separately and are not placements.',
       },
       {
         question: 'What does MBBS cost?',
-        answer: 'The homepage card says MBBS is included in LLB. That plan is 99 US dollars a month.',
+        answer: 'See Professional & Degrees on the pricing page for current availability and rates.',
       },
     ],
     ctas: [
@@ -505,8 +505,8 @@ export const PATHWAYS: readonly PathwayRecord[] = [
     audience: 'A learner studying a language or another subject without a school roll, and a teacher who invites them into a private classroom.',
     entry: 'Choose independent study at sign-up. There is no school approval step. A parent can still link if the learner adds them. Under-18s who are not members of a school are not auto-approved into that school’s classes.',
     duration: 'Self-paced. Language lessons use the CEFR bands below as levels of study. There is no fixed end date.',
-    priceLabel: '$19 / month',
-    priceDetail: `Micro and professional study is 19 US dollars a month. ${ANNUAL} School-age pathways use the Primary, IGCSE, or degree plans.`,
+    priceLabel: 'Compare plans',
+    priceDetail: 'Start with a free preview and compare the available plans for your subjects.',
     included: [
       'ET language teachers for Mandarin, French, German, Russian, and Languages.',
       'ET AI Studio and the planner.',

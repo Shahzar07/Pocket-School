@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuthSTORE } from '@/hooks/use-auth';
 import { getChildrenProfiles } from '@/lib/db';
@@ -17,6 +18,7 @@ import type { AnalyticsSnapshot } from '@/lib/insights/aggregate';
 import { Button } from '@/components/ui/button';
 
 export default function ParentAnalyticsPage() {
+  const { t } = useTranslation();
   const { user, profile } = useAuthSTORE();
   const [children, setChildren] = useState<{ id: string; name: string }[]>([]);
   const [childId, setChildId] = useState('');
@@ -98,9 +100,9 @@ export default function ParentAnalyticsPage() {
           <Button key={child.id} variant={child.id === childId ? 'default' : 'outline'} aria-pressed={child.id === childId} onClick={() => setChildId(child.id)}>{child.name}</Button>
         ))}
       </div>
-      {error ? <p role="alert">{error} <Button onClick={() => setRetry(n => n + 1)}>Retry</Button></p>
-        : busy ? <p role="status">Loading insights…</p>
-        : !childId ? <p>Link a child to see their progress.</p>
+      {error ? <p role="alert">{error} <Button onClick={() => setRetry(n => n + 1)}>{t('launch.retry', "Retry")}</Button></p>
+        : busy ? <p role="status">{t('launch.loadingInsights', "Loading insights…")}</p>
+        : !childId ? <p>{t('launch.linkChild', "Link a child to see their progress.")}</p>
         : snapshot ? (
         <>
           <ExportBar kpis={snapshotKpis(snapshot)} />

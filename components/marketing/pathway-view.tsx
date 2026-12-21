@@ -14,7 +14,7 @@ export function PathwayView({ pathway }: { pathway: PathwayRecord }) {
         <MarketingHero slug={pathway.slug}>
           <p className="text-xs font-medium text-primary">Pathways</p>
           <h1 className="mt-3 text-4xl leading-tight sm:text-5xl" style={serif}>{pathway.title}</h1>
-          <p className="mt-4 text-sm font-semibold text-foreground" data-pathway-price={pathway.priceLabel}>{pathway.priceLabel}</p>
+          <Link href="/pricing" className="inline-block underline mt-4 text-sm font-semibold text-foreground" data-pathway-price={pathway.priceLabel}>{pathway.priceLabel}</Link>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">{pathway.overview}</p>
           {pathway.disclaimer ? (
             <p className="mt-4 max-w-2xl text-sm font-semibold text-primary" data-pathway-disclaimer="1">{pathway.disclaimer}</p>
@@ -78,7 +78,7 @@ export function PathwayView({ pathway }: { pathway: PathwayRecord }) {
         </section>
         <section>
           <h2 className="text-2xl" style={serif}>What the plan includes</h2>
-          <p className="mt-3 text-sm font-semibold text-foreground" data-pathway-plan={pathway.priceLabel}>{pathway.priceLabel}</p>
+          <Link href="/pricing" className="inline-block underline mt-3 text-sm font-semibold text-foreground" data-pathway-plan={pathway.priceLabel}>{pathway.priceLabel}</Link>
           <p className="mt-2 text-sm leading-relaxed text-foreground/80">{pathway.priceDetail}</p>
           <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-foreground/85">
             {pathway.included.map((item) => <li key={item}>{item}</li>)}

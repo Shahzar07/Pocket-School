@@ -1,3 +1,4 @@
+import { launchCopy } from './launch';
 import { homeDesignEn } from './poket-home';
 /**
  * UI strings. Human catalogs: English, Bahasa Melayu, Chinese (Simplified)
@@ -1158,6 +1159,7 @@ export const catalogs = Object.fromEntries(
     if (reads) merged = mergeCatalog(merged, reads);
     merged = mergeCatalog(merged, {
       homeDesign: homeDesignEn,
+      launch: launchCopy[language.code] ?? launchCopy.en,
       footer: {
         rights: OFFICIAL_RIGHTS,
         ...(HUMAN_CATALOGS.has(language.code) ? {} : { disclaimer: OFFICIAL_DISCLAIMER }),

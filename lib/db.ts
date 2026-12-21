@@ -1868,13 +1868,15 @@ export async function createCouponCode(
   data: Omit<CouponCode, 'id' | 'usedCount' | 'redeemedBy' | 'createdAt'>,
 ): Promise<string> {
   const code = data.code.trim().toUpperCase();
-  // The code is the document id, so Firestore itself enforces uniqueness and a
-  // duplicate can never be created by two admins at once.
+  if (!code || code.includes('/')) throw new Error('Enter a valid coupon code.');
+  if (data.discountPct !== 100) throw new Error('Only full-access codes are available.');
   const ref = doc(db, 'coupon_codes', code);
-  const existing = await getDoc(ref);
-  if (existing.exists()) throw new Error(`Code "${code}" already exists.`);
-  await setDoc(ref, {
-    ...data, code, usedCount: 0, redeemedBy: [], active: true, createdAt: serverTimestamp(),
+  // Avoid replacing a code if two staff members submit the same one at once.
+  await runTransaction(db, async tx => {
+    if ((await tx.get(ref)).exists()) throw new Error(`Code "${code}" already exists.`);
+    tx.set(ref, {
+      ...data, code, usedCount: 0, redeemedBy: [], active: true, createdAt: serverTimestamp(),
+    });
   });
   return code;
 }

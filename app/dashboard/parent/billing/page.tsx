@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { useAuthSTORE } from '@/hooks/use-auth';
 import { getInvoicesForStudent, getPaymentMethod, Invoice } from '@/lib/db';
@@ -12,6 +13,7 @@ import { authedFetch } from '@/lib/api-client';
 import { FamilyBoard } from '@/components/billing/family-board';
 
 export default function ParentBillingPage() {
+  const { t } = useTranslation();
   const { user, profile } = useAuthSTORE();
   const [rows, setRows] = useState<Invoice[]>([]);
   const [payment, setPayment] = useState<PaymentMethod | null>(null);
@@ -64,8 +66,8 @@ export default function ParentBillingPage() {
           {payment.brand || 'Card'} ending {payment.last4}{payment.expiry ? ` · ${payment.expiry}` : ''} · {payment.holder}
         </p>
       )}
-      {state === 'loading' && <p role="status">Loading invoices…</p>}
-      {state === 'error' && <p role="alert">Invoices could not be loaded. <button type="button" className="underline" onClick={() => setAttempt(n => n+1)}>Retry</button></p>}
+      {state === 'loading' && <p role="status">{t('launch.loadingInvoices', "Loading invoices…")}</p>}
+      {state === 'error' && <p role="alert">{t('launch.invoiceFailed', "Invoices could not be loaded.")} <button type="button" className="underline" onClick={() => setAttempt(n => n+1)}>{t('launch.retry', "Retry")}</button></p>}
       {state === 'ready' && rows.length === 0 && <p className="text-sm text-muted-foreground rounded-2xl border border-dashed border-border p-8 text-center">No invoices yet.</p>}
       <ul className="space-y-2">
         {rows.map((inv) => (

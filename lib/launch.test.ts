@@ -68,3 +68,17 @@ test('return after login keeps the order or lesson and rejects external and staf
     assert.equal(loginReturn(path), null);
   }
 });
+
+import { studioLessonStatus } from './course-builder';
+test('only selected drafts are released and a later save preserves the release', () => {
+  const original = { id: 'x', moduleId: 'm', courseId: 'c', order: 1, title: 't', status: studioLessonStatus({}, 'draft') };
+  assert.equal(original.status, 'draft');
+  assert.equal(studioLessonStatus({ original }, 'publish'), 'draft');
+  assert.equal(studioLessonStatus({ original, publishDraft: true }, 'draft'), 'draft');
+  original.status = studioLessonStatus({ original, publishDraft: true }, 'publish');
+  assert.equal(original.status, 'published');
+  assert.equal(studioLessonStatus({ original }, 'draft'), 'published');
+  for (const status of ['in_review', 'approved', 'archived', undefined] as const) {
+    assert.equal(studioLessonStatus({ original: { ...original, status }, publishDraft: true }, 'publish'), status);
+  }
+});

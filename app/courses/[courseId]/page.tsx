@@ -132,7 +132,7 @@ export default function CourseDetailPage() {
       setCouponGranted(true);
       setCouponOpen(false);
       setCouponCode('');
-      toast.success('Free access granted until ' + r.expiresAt + '.');
+      toast.success(t('launch.accessUntil', { date: r.expiresAt }));
     } catch (e: any) {
       toast.error(e?.message || 'That code could not be redeemed.');
     } finally {
@@ -230,7 +230,7 @@ export default function CourseDetailPage() {
           itemId: course.id,
         });
       } catch {
-        toast.error('Parent approval could not be checked. Please try again.');
+        toast.error(t('launch.approvalFailed', "Parent approval could not be checked. Please try again."));
         return;
       }
       if (gate !== 'clear') {
@@ -291,7 +291,7 @@ export default function CourseDetailPage() {
           <div className="bg-card border border-border rounded-2xl p-8 text-center max-w-md w-full">
             <p className="font-semibold text-xl text-foreground mb-2">Couldn&apos;t load this page.</p>
             <p className="text-sm text-muted-foreground mb-6 break-words">{error}</p>
-            <Button onClick={load} className="rounded-full h-11 px-6 font-semibold">Retry</Button>
+            <Button onClick={load} className="rounded-full h-11 px-6 font-semibold">{t('launch.retry', "Retry")}</Button>
           </div>
         </div>
       )}

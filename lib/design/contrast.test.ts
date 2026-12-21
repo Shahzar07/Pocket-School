@@ -55,11 +55,12 @@ test('light and dark primary tokens clear WCAG 4.5:1', () => {
   assert.equal(decl(light, '--primary-foreground'), '#FFFFFF');
   assert.equal(decl(dark, '--primary'), '#6FBBCE');
   assert.equal(decl(dark, '--primary-foreground'), '#0B1417');
-  assert.equal(decl(pricing, '--primary'), '#1E6A83');
+  assert.equal(decl(pricing, '--primary'), '#4B1FA8');
   assert.equal(decl(pricing, '--primary-foreground'), '#FFFFFF');
 
   const pairs: Array<[string, string, string]> = [
     ['#1E6A83', '#FFFFFF', 'light primary on white'],
+    ['#FFFFFF', '#4B1FA8', 'white on pricing and dashboard buttons'],
     ['#FFFFFF', '#1E6A83', 'white on light primary'],
     ['#6FBBCE', '#0B1417', 'dark primary on canvas'],
     ['#6FBBCE', '#121E22', 'dark primary on cards'],

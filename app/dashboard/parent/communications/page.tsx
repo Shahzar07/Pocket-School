@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { useAuthSTORE } from '@/hooks/use-auth';
@@ -23,6 +24,7 @@ const fadeUp: Record<string, any> = {
 type Tab = 'inbox' | 'sent';
 
 export default function ParentCommunications() {
+  const { t } = useTranslation();
   const { user, profile } = useAuthSTORE();
   const [tab, setTab] = useState<Tab>('inbox');
   const [inbox, setInbox] = useState<Message[]>([]);
@@ -102,7 +104,7 @@ export default function ParentCommunications() {
 
   const currentMessages = tab === 'inbox' ? inbox : sent;
 
-  if (failed) return <p role="alert">Messages could not be loaded. <Button onClick={load}>Retry</Button></p>;
+  if (failed) return <p role="alert">{t('launch.messageFailed', "Messages could not be loaded.")} <Button onClick={load}>{t('launch.retry', "Retry")}</Button></p>;
   if (loading) return (
     <div className="max-w-5xl mx-auto px-0 sm:px-2 py-2 space-y-5">
       <div className="h-24 bg-muted animate-pulse rounded-3xl" />

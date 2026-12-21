@@ -476,6 +476,7 @@ function PlanCard({
   checkingOut: boolean;
   onCheckout: () => void;
 }) {
+  const { t } = useTranslation();
   const isFree = monthly === 0 && annual === 0;
   const price = billing === 'monthly' ? monthly : annual;
   const priceUnset = price == null;
@@ -548,7 +549,7 @@ function PlanCard({
             </p>
           )}
           {isFree && <p className="text-xs text-muted-foreground">No card required</p>}
-          {priceUnset && <p className="text-xs text-muted-foreground">Contact us for availability</p>}
+          {priceUnset && <p className="text-xs text-muted-foreground">{t('launch.availability', "Contact us for availability")}</p>}
         </div>
 
         {priceUnset ? (
