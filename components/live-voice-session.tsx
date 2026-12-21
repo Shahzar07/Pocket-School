@@ -332,7 +332,7 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
     : 'Starting…';
 
   return (
-    <div className="absolute inset-0 z-30 flex flex-col items-center justify-start overflow-y-auto overflow-x-hidden bg-[radial-gradient(ellipse_at_top,#392862,#131125_72%)] px-5 py-7 text-white">
+    <div className="absolute inset-0 z-30 flex flex-col items-center justify-start overflow-y-auto overflow-x-hidden bg-[radial-gradient(ellipse_at_top,var(--call-glow),var(--call-base)_72%)] px-5 py-7 text-white">
       {/* Orb */}
       <div className="relative mt-auto mb-8 shrink-0">
         {/* Reactive rings — expand with mic level while listening */}
@@ -376,8 +376,8 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
       </div>
 
       <h2 className="font-heading text-2xl sm:text-3xl text-white mb-1">{teacher.name}</h2>
-      <p className="text-sm mb-1 text-violet-200" role="status">{statusLabel}</p>
-      <p className="text-xs text-white/80 mb-6">{teacher.name} · Speak any time to interrupt</p>
+      <p className="text-sm mb-1 text-white/90" role="status">{statusLabel}</p>
+      <p className="text-xs text-white/80 mb-6">Speak any time to interrupt</p>
 
       {/* Live captions */}
       <div className="w-full max-w-xl min-h-[76px] mb-8">
@@ -438,7 +438,7 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
           type="button"
           aria-label="End voice call"
           onClick={() => { activeRef.current = false; releaseMeter(); abortRef.current?.abort(); speakerRef.current?.stop(); onClose(); }}
-          className="w-14 h-14 rounded-full bg-rose-600 text-white flex items-center justify-center hover:scale-105 transition-transform"
+          className="w-14 h-14 rounded-full bg-white text-slate-950 ring-2 ring-white/25 flex items-center justify-center hover:scale-105 transition-transform"
           title="End voice call"
         >
           <PhoneOff className="w-6 h-6" />

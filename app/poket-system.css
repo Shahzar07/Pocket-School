@@ -18,6 +18,8 @@
   --g-700: #393449;
   --g-900: #0a0c14;
   --ink-blue: #4b1fa8;
+  --call-glow: var(--ink-blue-strong);
+  --call-base: #10151e;
   --ink-blue-strong: #351578;
   --ink-blue-soft: #ede8ff;
 
@@ -163,6 +165,7 @@
   --g-700: #c4c7cd;
   --g-900: #ededef;
   --ink-blue: #c6b3ff;
+  --call-glow: #30204e;
   --ink-blue-strong: #ded1ff;
   --ink-blue-soft: #2a1a4e;
 

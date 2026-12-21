@@ -122,8 +122,8 @@ test('globals.css and the root layout publish the palette', () => {
   assert.doesNotMatch(css, /#C8922A/i);
 
   const layout = readFileSync(path.join(ROOT, 'app/layout.tsx'), 'utf8');
-  assert.match(layout, /DM_Sans\(/);
-  assert.match(layout, /DM_Serif_Display\(/);
+  assert.match(layout, /Geist\(\{[^}]*variable: '--font-body'/);
+  assert.match(layout, /Archivo\(\{[^}]*variable: '--font-display'/);
   const shared = readFileSync(path.join(ROOT, 'app/poket-system.css'), 'utf8');
   assert.match(shared, /--ink-blue:\s*#4b1fa8/i);
   assert.match(shared, /--font-dm-serif:\s*var\(--font-display\)/);
