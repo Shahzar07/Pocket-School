@@ -10,7 +10,7 @@ export function PathwayView({ pathway }: { pathway: PathwayRecord }) {
   return (
     <article className="bg-background text-foreground" data-pathway={pathway.slug} style={{ fontFamily: 'var(--font-sans)' }}>
       <script type="application/ld+json" data-faq-jsonld="1" dangerouslySetInnerHTML={{ __html: jsonLd }} />
-      <header className="overflow-x-clip bg-[linear-gradient(160deg,#0B1417_0%,#1E6A83_58%,#3FE0D0_140%)] px-5 py-14 text-foreground sm:px-6 sm:py-16">
+      <header className="market-intro">
         <MarketingHero slug={pathway.slug}>
           <p className="text-xs font-medium text-primary">Pathways</p>
           <h1 className="mt-3 text-4xl leading-tight sm:text-5xl" style={serif}>{pathway.title}</h1>
@@ -42,7 +42,7 @@ export function PathwayView({ pathway }: { pathway: PathwayRecord }) {
           <Info title="Duration" body={pathway.duration} />
         </section>
         {pathway.stages.map((stage) => (
-          <section key={stage.id} id={stage.id} className="scroll-mt-36" data-pathway-stage={stage.id}>
+          <section key={stage.id} id={stage.id} className="scroll-mt-48" data-pathway-stage={stage.id}>
             <h2 className="text-2xl text-foreground" style={serif}>{stage.title}</h2>
             <p className="mt-3 text-sm leading-relaxed text-foreground/80">{stage.note}</p>
             <ul className="mt-4 space-y-2">

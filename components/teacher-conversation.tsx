@@ -140,7 +140,8 @@ function TeacherSession({
   const noteChain = useRef(Promise.resolve());
   const recorderRef = useRef<MediaRecorder | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
-  const browserTranscript = useRef('');
+  const micSession = useRef(0);
+  const requestingMic = useRef(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const transcriptKey = 'ps-session-' + JSON.stringify([user?.uid, teacher.id]);
@@ -196,14 +197,22 @@ function TeacherSession({
   }, []);
 
   useEffect(() => {
+    setRecording(false);
+    setNoteStatus('');
     return () => {
+      micSession.current++;
+      requestingMic.current = false;
+      recognitionRef.current?.stop();
+      recognitionRef.current = null;
       abortRef.current?.abort();
       speakerRef.current?.stop();
       const recorder = recorderRef.current;
+      recorderRef.current = null;
+      if (recorder) recorder.onstop = null;
       if (recorder && recorder.state !== 'inactive') recorder.stop();
       recorder?.stream.getTracks().forEach(track => track.stop());
     };
-  }, []);
+  }, [transcriptKey]);
 
   useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }); }, [messages, thinking, streamingText]);
   useEffect(() => {
@@ -408,7 +417,8 @@ function TeacherSession({
 
   const stopRecording = () => {
     recognitionRef.current?.stop();
-    recorderRef.current?.stop();
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
     setRecording(false);
   };
 
@@ -417,11 +427,20 @@ function TeacherSession({
       stopRecording();
       return;
     }
+    if (requestingMic.current) return;
+    requestingMic.current = true;
+    const session = micSession.current;
+    let pending: MediaStream | undefined;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      pending = stream;
+      if (session !== micSession.current) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
       const recorder = new MediaRecorder(stream);
       const chunks: Blob[] = [];
-      browserTranscript.current = '';
+      let browserTranscript = '';
       const recognition = browserRecognition();
       if (recognition) {
         recognition.lang = RECOGNITION_LANG[langRef.current] ?? 'en-GB';
@@ -429,7 +448,7 @@ function TeacherSession({
         recognition.interimResults = false;
         recognition.onresult = (event) => {
           for (let index = event.resultIndex; index < event.results.length; index += 1) {
-            if (event.results[index].isFinal) browserTranscript.current += ` ${event.results[index][0].transcript}`;
+            if (event.results[index].isFinal) browserTranscript += ` ${event.results[index][0].transcript}`;
           }
         };
         recognition.onend = null;
@@ -439,20 +458,28 @@ function TeacherSession({
       recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
       recorder.onstop = () => {
         stream.getTracks().forEach(track => track.stop());
+        if (session !== micSession.current) return;
         const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
-        const heard = browserTranscript.current.trim();
-        noteChain.current = noteChain.current.then(() => transcribeNote(blob, heard)).catch(() => undefined);
+        const heard = browserTranscript.trim();
+        noteChain.current = noteChain.current.then(() => transcribeNote(blob, heard, session)).catch(() => undefined);
       };
       recorderRef.current = recorder;
       recorder.start();
       setRecording(true);
       setNoteStatus(recognition ? 'Recording. Stop to send, then you can record another.' : 'Recording. This browser cannot draft a transcript, so the speech key will be used.');
     } catch {
+      pending?.getTracks().forEach(track => track.stop());
+      if (session !== micSession.current) return;
+      recognitionRef.current?.stop();
+      recorderRef.current = null;
       setNoteStatus('Microphone access was blocked. Allow it to send a voice note, or type instead.');
+    } finally {
+      if (session === micSession.current) requestingMic.current = false;
     }
   };
 
-  const transcribeNote = async (blob: Blob, heard: string) => {
+  const transcribeNote = async (blob: Blob, heard: string, session: number) => {
+    if (session !== micSession.current) return;
     setNoteStatus('Transcribing your voice note…');
     let transcript = '';
     let reason = '';
@@ -462,6 +489,7 @@ function TeacherSession({
       const token = await auth.currentUser?.getIdToken();
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       if (token) headers.Authorization = `Bearer ${token}`;
+      if (session !== micSession.current) return;
       const res = await fetch('/api/ai/transcribe', {
         method: 'POST',
         headers,
@@ -475,6 +503,7 @@ function TeacherSession({
       if (heard) transcript = heard;
       else reason = 'That voice note could not be transcribed.';
     }
+    if (session !== micSession.current) return;
     if (!transcript) {
       setNoteStatus(reason || 'That voice note could not be transcribed. Type it instead.');
       return;

@@ -130,16 +130,30 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
   }, []);
 
   /* ── Mic level meter (also powers barge-in detection) ── */
-  const startMeter = useCallback(async () => {
+  const releaseMeter = useCallback(() => {
+    cancelAnimationFrame(rafRef.current);
+    streamRef.current?.getTracks().forEach(t => t.stop());
+    streamRef.current = null;
+    audioCtxRef.current?.close().catch(() => {});
+    audioCtxRef.current = null;
+  }, []);
+
+  const startMeter = useCallback(async (isCurrent: () => boolean) => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
         video: camera ? { facingMode: 'user' } : false,
       });
+      if (!isCurrent()) {
+        stream.getTracks().forEach(t => t.stop());
+        return false;
+      }
+      stream.getAudioTracks().forEach(track => { track.enabled = !mutedRef.current; });
       streamRef.current = stream;
       if (camera && cameraRef.current) {
         cameraRef.current.srcObject = stream;
         await cameraRef.current.play().catch(() => undefined);
+        if (!isCurrent()) return false;
       }
       const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       const ctx = new Ctx();
@@ -178,10 +192,12 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
       tick();
       return true;
     } catch {
+      if (!isCurrent()) return false;
+      releaseMeter();
       setError('Microphone access was blocked. Allow it in your browser to talk to your teacher.');
       return false;
     }
-  }, [camera, interrupt]);
+  }, [camera, interrupt, releaseMeter]);
 
   /* ── One conversational turn ── */
   const handleUtterance = useCallback(async (text: string) => {
@@ -221,13 +237,14 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
       return;
     }
     recognitionRef.current = rec;
+    const isCurrent = () => activeRef.current && recognitionRef.current === rec;
     rec.lang = RECOGNITION_LANG[lang] ?? 'en-GB';
     rec.continuous = true;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
 
     rec.onresult = (e) => {
-      if (mutedRef.current) return;
+      if (!isCurrent() || mutedRef.current) return;
       // While the teacher is mid-turn, what the mic hears is mostly her own
       // voice — unless the student has cut in, in which case we listen.
       if (busyRef.current && !bargedRef.current) return;
@@ -248,21 +265,24 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
     };
 
     rec.onerror = (e) => {
+      if (!isCurrent()) return;
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
         setError('Microphone permission denied. Enable it to talk to your teacher.');
         activeRef.current = false;
+        releaseMeter();
+        if (silenceTimer.current) clearTimeout(silenceTimer.current);
       }
       // 'no-speech' / 'aborted' are normal — onend restarts us.
     };
 
     rec.onend = () => {
       // Chrome ends recognition periodically; restart while the session is open.
-      if (activeRef.current) { try { rec.start(); } catch { /* already started */ } }
+      if (isCurrent() && !mutedRef.current) { try { rec.start(); } catch { /* already started */ } }
     };
 
     (async () => {
-      const ok = await startMeter();
-      if (!ok || !activeRef.current) return;
+      const ok = await startMeter(isCurrent);
+      if (!ok || !isCurrent() || mutedRef.current) return;
       try { rec.start(); setState('listening'); } catch { /* already running */ }
     })();
 
@@ -271,18 +291,25 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
       activeRef.current = false;
       if (silenceTimer.current) clearTimeout(silenceTimer.current);
       try { rec.onend = null; rec.abort(); } catch { /* noop */ }
-      cancelAnimationFrame(rafRef.current);
-      streamRef.current?.getTracks().forEach(t => t.stop());
-      audioCtxRef.current?.close().catch(() => {});
+      recognitionRef.current = null;
+      finalRef.current = '';
+      releaseMeter();
       abortRef.current?.abort();
       speaker?.stop();
     };
-  }, [lang, handleUtterance, startMeter]);
+  }, [lang, handleUtterance, startMeter, releaseMeter]);
 
   const toggleMute = () => {
     const next = !mutedRef.current;
     mutedRef.current = next;
     setMuted(next);
+    streamRef.current?.getAudioTracks().forEach(track => { track.enabled = !next; });
+    if (activeRef.current && streamRef.current) {
+      try {
+        if (next) recognitionRef.current?.abort();
+        else recognitionRef.current?.start();
+      } catch { /* recognition may already be changing state */ }
+    }
     if (next) {
       if (silenceTimer.current) clearTimeout(silenceTimer.current);
       finalRef.current = '';
@@ -301,9 +328,9 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
     : 'Starting…';
 
   return (
-    <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-card/95 backdrop-blur-md px-6">
+    <div className="absolute inset-0 z-30 flex flex-col items-center justify-start overflow-y-auto overflow-x-hidden bg-[radial-gradient(ellipse_at_top,#392862,#131125_72%)] px-5 py-7 text-white">
       {/* Orb */}
-      <div className="relative mb-8">
+      <div className="relative mt-auto mb-8 shrink-0">
         {/* Reactive rings — expand with mic level while listening */}
         {[0, 1, 2].map(i => (
           <motion.span
@@ -345,8 +372,8 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
       </div>
 
       <h2 className="font-heading text-2xl sm:text-3xl text-white mb-1">{teacher.name}</h2>
-      <p className="text-sm mb-1" style={{ color: accent }}>{statusLabel}</p>
-      <p className="text-[11px] text-white/35 mb-6">Voice: {teacher.voice} · speak any time to interrupt</p>
+      <p className="text-sm mb-1 text-violet-200" role="status">{statusLabel}</p>
+      <p className="text-xs text-white/80 mb-6">Voice: {teacher.voice} · speak any time to interrupt</p>
 
       {/* Live captions */}
       <div className="w-full max-w-xl min-h-[76px] mb-8">
@@ -380,9 +407,10 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
       </div>
 
       {/* Controls */}
-      <div className="flex items-center gap-4">
+      <div className="flex shrink-0 items-center gap-4">
         {state === 'speaking' && (
           <button
+            type="button"
             onClick={interrupt}
             className="w-14 h-14 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/15 transition-colors"
             title="Interrupt — your turn to talk"
@@ -391,6 +419,8 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
           </button>
         )}
         <button
+          type="button"
+          aria-label={muted ? 'Unmute' : 'Mute'}
           onClick={toggleMute}
           className={`w-14 h-14 rounded-full flex items-center justify-center transition-all hover:scale-105 ${
             muted ? 'bg-white/10 text-white/60' : 'text-black'
@@ -401,15 +431,17 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
           {muted ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
         </button>
         <button
-          onClick={() => { activeRef.current = false; abortRef.current?.abort(); speakerRef.current?.stop(); onClose(); }}
-          className="w-14 h-14 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:scale-105 transition-transform"
+          type="button"
+          aria-label="End voice call"
+          onClick={() => { activeRef.current = false; releaseMeter(); abortRef.current?.abort(); speakerRef.current?.stop(); onClose(); }}
+          className="w-14 h-14 rounded-full bg-rose-600 text-white flex items-center justify-center hover:scale-105 transition-transform"
           title="End voice call"
         >
           <PhoneOff className="w-6 h-6" />
         </button>
       </div>
 
-      <p className="text-[11px] text-white/25 mt-6 text-center max-w-sm">
+      <p className="text-xs text-white/75 mt-6 mb-auto text-center max-w-sm">
         Everything you both say is added to the lesson transcript.
       </p>
     </div>

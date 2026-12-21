@@ -80,3 +80,15 @@ E2E_EMULATOR=1 npx playwright test e2e/admin-recovery.spec.ts e2e/scene-recovery
 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 node --import tsx --test tests/launch-media.test.ts
 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 node --conditions=react-server --import tsx --test lib/server/module-completion.integration.test.ts
 ```
+
+## Production access and playback follow-up · 21 December 2026
+
+The production Vercel alias reached the login screen from /dashboard. Both custom hosts returned 503 from the test environment. Vercel reported external nameservers with empty A and CNAME lists for both hosts. Confirm the intended domain with the owner, check the current recommendations in Vercel and configure the missing records at the authoritative DNS service. Preserve mail and verification records. Retest HTTPS, login and return links on both hosts before sharing a school URL.
+
+This branch adds a full-size image and transcript view, progressing captions, per-scene voice retries, device speech fallback and a mobile voice selector. It also releases media tracks on dismissal, guards late voice notes across conversations and changes the live voice surface. A retry retains successful clips for the current script and voice. Choosing another voice starts a new batch.
+
+The public layout check used the actual product and pathway views rendered with the app stylesheet in Chromium. Studio, SafeLine, ID, Institutions, Demo, About, Rochfords, Primary, IGCSE, A-Level, LLB, MBBS and Independent each had one main heading and no document overflow at 320, 390 and 1280 pixels in both themes. These are component checks. The Next route suite stalled on Studio and was interrupted, so the checks do not establish hydration, header behaviour or production performance.
+
+Before recording, confirm authorized access to all four roles and use a course that can be shown without identifying learners. Keep sign-in, student names and private school records outside the capture. Confirm the recording contains tab sound before generating a complete draft. Check every saved visual after reload, compare teacher and learner playback and verify that each teacher uses the selected provider voice. A successful device fallback does not verify provider output. Generation, authenticated persistence, billing and production rollout remain open.
+
+Five focused Chromium checks passed across admin recovery, scene recovery, partial narration, call permissions and interrupted speech. Audio responses and microphone permissions were controlled by the tests. A TypeScript native preview check passed using the project paths adapted for that compiler and unchecked side-effect imports disabled for CSS. The standard typecheck was interrupted.

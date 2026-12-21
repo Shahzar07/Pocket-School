@@ -31,7 +31,7 @@ const LANG_BCP47: Record<string, string> = Object.fromEntries(
  * Prefers cloud / neural / named premium voices over the flat default.
  */
 function pickBrowserVoice(lang: string): SpeechSynthesisVoice | null {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+  if (typeof window === 'undefined' || !window.speechSynthesis) return null;
   const all = window.speechSynthesis.getVoices();
   if (!all.length) return null;
   const prefix = (LANG_BCP47[lang] ?? 'en').toLowerCase();
@@ -82,6 +82,7 @@ export function VideoPlayer({
 
   const [current, setCurrent] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [captionsOn, setCaptionsOn] = useState(true);
   const [fullscreen, setFullscreen] = useState(false);
   const [sceneProgress, setSceneProgress] = useState(0); // 0..1 within scene
@@ -114,6 +115,8 @@ export function VideoPlayer({
     : attempted || readyCount ? 'error' : 'idle';
 
   const stageRef = useRef<HTMLDivElement>(null);
+  const playbackId = useRef(0);
+  const [fallback, setFallback] = useState('');
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const hdClips = useRef<(string | null)[]>([]);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -141,7 +144,8 @@ export function VideoPlayer({
   }, [durations]);
 
   const stopNarration = useCallback(() => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    playbackId.current++;
+    if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
     if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
     if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
   }, []);
@@ -212,6 +216,12 @@ export function VideoPlayer({
 
   // When the incoming script prop changes, reset language + translation cache.
   useEffect(() => {
+    playingRef.current = false;
+    stopNarration();
+    setPlaying(false);
+    setCurrent(0);
+    currentRef.current = 0;
+    setSceneProgress(0);
     translationCache.current = { en: script };
     setActiveScript(script);
     setLang(initialLang);
@@ -219,7 +229,7 @@ export function VideoPlayer({
 
   // Preload browser voices (getVoices is async on first call in some browsers).
   useEffect(() => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    if (typeof window === 'undefined' || !window.speechSynthesis) return;
     const warm = () => window.speechSynthesis.getVoices();
     warm();
     window.speechSynthesis.onvoiceschanged = warm;
@@ -250,42 +260,63 @@ export function VideoPlayer({
     setSceneProgress(0);
 
     const narration = spokenText[index] || scenes[index].title;
-    const advance = () => { if (playingRef.current) playScene(index + 1); };
-
-    // Prefer the real AI voice clip for this scene whenever it's ready.
-    const clip = hdClips.current[index];
-    if (clip) {
-      const audio = new Audio(clip);
-      audioRef.current = audio;
-      audio.onended = advance;
-      audio.onerror = advance;
-      audio.ontimeupdate = () => {
-        if (audio.duration) setSceneProgress(audio.currentTime / audio.duration);
+    const id = playbackId.current;
+    const active = () => playingRef.current && playbackId.current === id;
+    const advance = () => { if (active()) playScene(index + 1); };
+    setFallback('');
+    let started = false;
+    const speakLocally = () => {
+      if (!active() || started) return;
+      started = true;
+      const est = estimateSeconds(narration);
+      const startAt = Date.now();
+      let silent = false;
+      const captionsOnly = () => {
+        if (!active()) return;
+        silent = true;
+        setCaptionsOn(true);
+        setFallback('Audio unavailable · captions only');
       };
-      audio.play().catch(advance);
-      return;
-    }
-
-    // Browser-voice fallback — pick the most natural available voice and warm
-    // it up slightly so it sounds less robotic while the AI clip is still baking.
-    const est = estimateSeconds(narration);
-    const startAt = Date.now();
-    timerRef.current = setInterval(() => {
-      setSceneProgress(Math.min(1, (Date.now() - startAt) / 1000 / est));
-    }, 200);
-
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      const utter = new SpeechSynthesisUtterance(narration.replace(/\s+/g, ' '));
-      const v = pickBrowserVoice(lang);
-      if (v) { utter.voice = v; utter.lang = v.lang; }
-      utter.rate = 0.97;
-      utter.pitch = 1.05;
-      utter.onend = advance;
-      utter.onerror = advance;
-      window.speechSynthesis.speak(utter);
-    } else {
-      setTimeout(advance, est * 1000);
-    }
+      timerRef.current = setInterval(() => {
+        if (!active()) return;
+        const progress = (Date.now() - startAt) / 1000 / est;
+        setSceneProgress(Math.min(1, progress));
+        if (silent && progress >= 1) advance();
+      }, 200);
+      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return captionsOnly();
+      try {
+        setFallback('Device voice');
+        const utter = new SpeechSynthesisUtterance(narration.replace(/\s+/g, ' '));
+        const v = pickBrowserVoice(lang);
+        if (v) utter.voice = v;
+        utter.lang = v?.lang || lang;
+        utter.rate = 0.97;
+        utter.pitch = 1.05;
+        utter.onend = () => { if (!silent) advance(); };
+        utter.onerror = captionsOnly;
+        window.speechSynthesis.speak(utter);
+      } catch { captionsOnly(); }
+    };
+    const clip = hdClips.current[index];
+    if (!clip) return speakLocally();
+    const audio = new Audio(clip);
+    audioRef.current = audio;
+    audio.onended = () => { if (!started) advance(); };
+    audio.ontimeupdate = () => {
+      if (active() && !started && audio.duration) setSceneProgress(audio.currentTime / audio.duration);
+    };
+    const failed = () => {
+      if (!active() || started) return;
+      audio.pause();
+      if (hdClips.current[index] === clip) {
+        URL.revokeObjectURL(clip);
+        hdClips.current[index] = null;
+        setVoiceState('unavailable');
+      }
+      speakLocally();
+    };
+    audio.onerror = failed;
+    audio.play().catch(failed);
   }, [scenes, spokenText, lang, stopNarration]);
 
   const togglePlay = () => {
@@ -317,16 +348,22 @@ export function VideoPlayer({
 
   // Generate a real human-sounding AI voice clip per scene (Gemini TTS).
   // Runs automatically so the video is voiced without any button press.
-  const generateVoices = useCallback(async (texts: string[], voice: string) => {
+  const generateVoices = useCallback(async (texts: string[], voice: string, retry = false) => {
+    playingRef.current = false;
+    setPlaying(false);
+    stopNarration();
+    setFallback('');
     const genId = ++voiceGenId.current;
-    // Free old clips
-    hdClips.current.forEach(c => { if (c) URL.revokeObjectURL(c); });
-    hdClips.current = texts.map(() => null);
+    if (!retry) {
+      hdClips.current.forEach(c => { if (c) URL.revokeObjectURL(c); });
+      hdClips.current = texts.map(() => null);
+    }
     setVoiceState('generating');
     setVoiceProgress(0);
-    let anyOk = false;
+
     for (let i = 0; i < texts.length; i++) {
       if (voiceGenId.current !== genId) return; // superseded (language changed)
+      if (hdClips.current[i]) continue;
       try {
         // Always narrate the cleaned prose — never stage directions.
         const script = cleanNarration(texts[i]);
@@ -339,8 +376,9 @@ export function VideoPlayer({
         const type = res.headers.get('content-type') ?? '';
         if (res.ok && type.includes('audio')) {
           if (voiceGenId.current !== genId) return;
-          hdClips.current[i] = URL.createObjectURL(await res.blob());
-          anyOk = true;
+          const blob = await res.blob();
+          if (voiceGenId.current !== genId) return;
+          if (blob.size) hdClips.current[i] = URL.createObjectURL(blob);
         }
       } catch {
         if (voiceGenId.current !== genId) return;
@@ -350,8 +388,8 @@ export function VideoPlayer({
       if (voiceGenId.current !== genId) return;
       setVoiceProgress((p) => Math.max(p, (i + 1) / texts.length));
     }
-    setVoiceState(anyOk ? 'on' : 'unavailable');
-  }, []);
+    setVoiceState(hdClips.current.every(Boolean) ? 'on' : 'unavailable');
+  }, [stopNarration]);
 
   const changeVoice = (voice: string) => {
     setVoiceName(voice);
@@ -363,8 +401,13 @@ export function VideoPlayer({
   const voiceNameRef = useRef(voiceName);
   voiceNameRef.current = voiceName;
   useEffect(() => {
-    if (!autoGenerate || !spokenText.length) return;
-    generateVoices(spokenText, voiceNameRef.current);
+    setVoiceState('idle');
+    if (autoGenerate && spokenText.length) generateVoices(spokenText, voiceNameRef.current);
+    return () => {
+      voiceGenId.current++;
+      hdClips.current.forEach(c => { if (c) URL.revokeObjectURL(c); });
+      hdClips.current = [];
+    };
   }, [spokenText, generateVoices, autoGenerate]);
 
   // Switch language: translate the storyboard, then re-voice + re-render.
@@ -405,10 +448,22 @@ export function VideoPlayer({
     }
   };
 
+  const voiceOptions = (
+    <>
+      <option value="Kore">Kore · warm</option>
+      <option value="Puck">Puck · upbeat</option>
+      <option value="Aoede">Aoede · breezy</option>
+      <option value="Charon">Charon · deep</option>
+      <option value="Leda">Leda · youthful</option>
+      <option value="Zephyr">Zephyr · bright</option>
+    </>
+  );
   const theme = SCENE_THEMES[current % SCENE_THEMES.length];
   const scene: Scene | undefined = scenes[current];
   // Captions mirror exactly what is spoken — cleaned prose, never directions.
-  const caption = (spokenText[current] ?? '').replace(/\s+/g, ' ').slice(0, 220);
+  const words = (spokenText[current] ?? '').trim().split(/\s+/);
+  const chunk = Math.min(Math.ceil(words.length / 10) - 1, Math.floor(sceneProgress * words.length / 10));
+  const caption = words.slice(chunk * 10, chunk * 10 + 10).join(' ');
   const elapsed = (elapsedBefore[current] ?? 0) + (durations[current] ?? 0) * sceneProgress;
 
   if (!scene) return null;
@@ -506,7 +561,7 @@ export function VideoPlayer({
 
         {/* Captions */}
         {captionsOn && playing && caption && (
-          <div className="absolute bottom-14 left-1/2 -translate-x-1/2 z-10 max-w-[85%] px-4 py-2 rounded-lg bg-black/70 backdrop-blur-sm">
+          <div className="absolute bottom-14 left-1/2 -translate-x-1/2 z-10 w-fit max-w-[85%] px-4 py-2 rounded-lg bg-black/70 backdrop-blur-sm">
             <p className="text-xs sm:text-sm text-white text-center leading-relaxed line-clamp-3">
               {caption}
             </p>
@@ -531,7 +586,7 @@ export function VideoPlayer({
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <button onClick={() => jumpTo(current - 1)} className="text-white/80 hover:text-white" aria-label="Previous scene">
               <SkipBack className="w-4 h-4" />
             </button>
@@ -556,13 +611,13 @@ export function VideoPlayer({
                 <Volume2 className="w-3.5 h-3.5" /> {Math.round(voiceProgress * 100)}%
               </span>
             )}
-            {voiceState === 'on' && (
+            {voiceState === 'on' && !(playing && fallback) && (
               <span className="hidden sm:flex items-center gap-1 text-[11px] font-semibold text-success" title="Human AI narration">
                 <Sparkles className="w-3.5 h-3.5" /> AI Voice
               </span>
             )}
             {voiceState === 'unavailable' && (
-              <button onClick={() => generateVoices(spokenText, voiceName)} className="hidden sm:flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ps-cyan)] hover:text-[var(--ps-cyan)]" title="Retry AI voice">
+              <button onClick={() => generateVoices(spokenText, voiceName, true)} className="hidden sm:flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ps-cyan)] hover:text-[var(--ps-cyan)]" title="Retry AI voice">
                 <Volume2 className="w-3.5 h-3.5" /> Retry voice
               </button>
             )}
@@ -574,12 +629,7 @@ export function VideoPlayer({
               className="hidden sm:block bg-black/40 text-white/80 text-[11px] rounded-md px-1.5 py-1 border border-white/15 outline-none cursor-pointer"
               title="Narrator voice"
             >
-              <option value="Kore">Kore · warm</option>
-              <option value="Puck">Puck · upbeat</option>
-              <option value="Aoede">Aoede · breezy</option>
-              <option value="Charon">Charon · deep</option>
-              <option value="Leda">Leda · youthful</option>
-              <option value="Zephyr">Zephyr · bright</option>
+              {voiceOptions}
             </select>
 
             {/* Language selector */}
@@ -618,7 +668,7 @@ export function VideoPlayer({
       </div>
 
       {/* Meta row */}
-      <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <Video className="w-3.5 h-3.5" />
         <span className="font-semibold">{title ?? 'Video Lesson'}</span>
         <span>·</span>
@@ -626,13 +676,17 @@ export function VideoPlayer({
         <span>·</span>
         <span>~{fmtTime(totalDuration)}</span>
         <span>·</span>
-        <span>{voiceState === 'on' ? 'Human AI voice' : voiceState === 'generating' ? `Voicing… ${Math.round(voiceProgress * 100)}%` : voiceState === 'unavailable' ? 'Voice failed' : autoGenerate ? 'Narrated' : 'Not voiced'}</span>
+        <span aria-live="polite">{playing && fallback ? fallback : voiceState === 'on' ? 'AI narration ready' : voiceState === 'generating' ? `Voicing… ${Math.round(voiceProgress * 100)}%` : voiceState === 'unavailable' ? 'AI narration incomplete' : autoGenerate ? 'Narrated' : 'Not voiced'}</span>
         {voiceState === 'unavailable' && (
-          <button type="button" className="underline" onClick={() => generateVoices(spokenText, voiceName)}>Retry voice</button>
+          <button type="button" className="underline" onClick={() => generateVoices(spokenText, voiceName, true)}>Retry voice</button>
         )}
         {voiceState === 'idle' && !autoGenerate && (
           <button type="button" className="underline" onClick={() => generateVoices(spokenText, voiceName)}>Generate voice</button>
         )}
+        <select className="min-h-11 rounded-lg border bg-background px-2 text-foreground sm:hidden"
+          aria-label="Lesson voice" value={voiceName} onChange={e => changeVoice(e.target.value)}>
+          {voiceOptions}
+        </select>
         <span role="status">{readyCount} of {scenes.length} visuals ready</span>
         {missing > 0 && !painting && (
           <button type="button" onClick={generateVisuals} className="min-h-10 font-semibold text-primary underline">
@@ -641,6 +695,18 @@ export function VideoPlayer({
         )}
         {lang !== 'en' && <><span>·</span><span>{LANGUAGES.find(l => l.code === lang)?.label}</span></>}
       </div>
+      <details onToggle={event => setDetailsOpen(event.currentTarget.open)} className="rounded-xl border bg-card text-card-foreground">
+        <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">
+          Scene {current + 1} · Full image and transcript
+        </summary>
+        <div className="space-y-3 border-t p-4">
+          {detailsOpen && images[current] && (
+            <img src={images[current]!} alt={scene.title} className="mx-auto h-auto max-w-full rounded-lg" />
+          )}
+          <h3 className="font-semibold">{scene.title}</h3>
+          <p className="text-sm leading-relaxed [overflow-wrap:anywhere]">{spokenText[current]}</p>
+        </div>
+      </details>
     </div>
   );
 }

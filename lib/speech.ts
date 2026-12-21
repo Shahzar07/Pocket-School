@@ -174,7 +174,7 @@ export class Speaker {
     this.controllers.forEach(c => c.abort());
     this.controllers.clear();
     if (this.current) { this.current.pause(); this.current = null; }
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
     // Paused audio never fires 'ended' — resolve the waiter ourselves, or the
     // conversation loop waits forever. This was the voice-call freeze.
     this.resolveCurrent?.();
@@ -220,7 +220,8 @@ export class Speaker {
       const clip = this.queue.shift()!;
       const blob = await clip.audio;
       if (turn !== this.turn) return;
-      await (blob ? this.playBlob(blob) : this.playBrowser(clip.text));
+      const played = blob && await this.playBlob(blob);
+      if (!played && turn === this.turn) await this.playBrowser(clip.text);
     }
     if (turn !== this.turn) return;
     this.playing = false;
@@ -228,34 +229,39 @@ export class Speaker {
     this.flushIdle();
   }
 
-  private playBlob(blob: Blob): Promise<void> {
+  private playBlob(blob: Blob): Promise<boolean> {
     return new Promise(resolve => {
       const url = URL.createObjectURL(blob);
       const audio = new Audio(url);
       this.current = audio;
-      const done = () => {
+      const done = (played = false) => {
+        if (this.resolveCurrent !== done) return;
         URL.revokeObjectURL(url);
         if (this.current === audio) this.current = null;
         this.resolveCurrent = null;
-        resolve();
+        resolve(played);
       };
       this.resolveCurrent = done;
-      audio.onended = done;
-      audio.onerror = done;
-      audio.play().catch(done);
+      audio.onended = () => done(true);
+      audio.onerror = () => done();
+      audio.play().catch(() => done());
     });
   }
 
   private playBrowser(text: string): Promise<void> {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return Promise.resolve();
+    if (typeof window === 'undefined' || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return Promise.resolve();
     return new Promise(resolve => {
       const u = new SpeechSynthesisUtterance(text);
       if (this.opts.lang) u.lang = this.opts.lang;
-      const done = () => { this.resolveCurrent = null; resolve(); };
+      const done = () => {
+        if (this.resolveCurrent !== done) return;
+        this.resolveCurrent = null;
+        resolve();
+      };
       this.resolveCurrent = done;
       u.onend = done;
       u.onerror = done;
-      window.speechSynthesis.speak(u);
+      try { window.speechSynthesis.speak(u); } catch { done(); }
     });
   }
 }
