@@ -163,7 +163,7 @@ export default function CalendarPage() {
   );
 
   return (
-    <div className="max-w-6xl mx-auto px-0 sm:px-2 pb-12 space-y-10">
+    <div data-dash-page className="max-w-6xl mx-auto px-0 sm:px-2 pb-12 space-y-10">
 
       {/* Header */}
       <motion.header variants={fadeUp} initial="hidden" animate="visible" custom={0}

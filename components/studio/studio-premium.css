@@ -150,3 +150,13 @@
   .iris-stage #et-teacher { height: 36px; flex: 1; }
   .iris-home > * { flex-shrink: 0; }
 }
+[data-studio-content] [data-flow-trail] ol {
+  min-width: 0;
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+[data-studio-content] [data-cms-list] button {
+  white-space: normal;
+  height: auto;
+  padding-block: 10px;
+}

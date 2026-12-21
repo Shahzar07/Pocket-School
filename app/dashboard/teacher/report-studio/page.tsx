@@ -29,6 +29,7 @@ interface Row {
 
 export default function ReportStudioPage() {
   const { user, profile } = useAuthSTORE();
+  const [courseStatus, setCourseStatus] = useState('Loading courses…');
   const [courses, setCourses] = useState<Course[]>([]);
   const [courseId, setCourseId] = useState('');
   const [grades, setGrades] = useState<Grade[]>([]);
@@ -42,14 +43,24 @@ export default function ReportStudioPage() {
   useEffect(() => {
     if (!user) return;
     getTeacherCourses(user.uid).then(list => {
+      setCourseStatus(list.length ? '' : 'No courses yet');
       setCourses(list);
       setCourseId(current => current || list[0]?.id || '');
-    }).catch(() => setCourses([]));
+    }).catch(() => {
+      setCourses([]);
+      setCourseId('');
+      setCourseStatus('Could not load courses');
+    });
   }, [user]);
 
   useEffect(() => {
+    let active = true;
+    setGrades([]);
     if (!courseId) return;
-    getGradesForCourse(courseId).then(setGrades).catch(() => setGrades([]));
+    getGradesForCourse(courseId).then(list => {
+      if (active) setGrades(list);
+    }).catch(() => { if (active) setGrades([]); });
+    return () => { active = false; };
   }, [courseId]);
 
   const template = REPORT_TEMPLATES.find(item => item.id === templateId) ?? REPORT_TEMPLATES[2];
@@ -155,14 +166,15 @@ export default function ReportStudioPage() {
         description="Pick a template and scale, draft a comment, then publish. The public card shows the grade and a verification link. Comments stay on the private card."
       />
       <div className="flex flex-wrap gap-3">
-        <select className="h-10 rounded-xl border border-border bg-card px-3" value={courseId} onChange={event => setCourseId(event.target.value)} aria-label="Course">
+        <select className="max-w-full h-10 rounded-xl border border-border bg-card px-3" value={courseId} onChange={event => setCourseId(event.target.value)} aria-label="Course" disabled={!courses.length}>
+          {!courses.length && <option value="">{courseStatus}</option>}
           {courses.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
         </select>
-        <select className="h-10 rounded-xl border border-border bg-card px-3" value={term} onChange={event => setTerm(event.target.value as TermId)} aria-label="Term">
+        <select className="max-w-full h-10 rounded-xl border border-border bg-card px-3" value={term} onChange={event => setTerm(event.target.value as TermId)} aria-label="Term">
           {TERMS.filter(item => item.id !== 'custom').map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
         </select>
         <input className="h-10 w-24 rounded-xl border border-border bg-card px-3" type="number" value={year} onChange={event => setYear(Number(event.target.value) || year)} aria-label="Year" />
-        <select className="h-10 rounded-xl border border-border bg-card px-3" value={templateId} onChange={event => setTemplateId(event.target.value)} aria-label="Template">
+        <select className="max-w-full h-10 rounded-xl border border-border bg-card px-3" value={templateId} onChange={event => setTemplateId(event.target.value)} aria-label="Template">
           {REPORT_TEMPLATES.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
         </select>
       </div>
@@ -185,7 +197,7 @@ export default function ReportStudioPage() {
           />
         </Panel>
       ))}
-      {rows.length === 0 && <p className="text-sm text-muted-foreground">No graded records in this term yet.</p>}
+      {!courseStatus && rows.length === 0 && <p className="text-sm text-muted-foreground">No graded records in this term yet.</p>}
       <div className="flex flex-wrap gap-2 items-center">
         <Button type="button" disabled={busy || rows.length === 0} onClick={publishAll}>{busy ? 'Publishing…' : 'Publish all'}</Button>
         {lastToken && (

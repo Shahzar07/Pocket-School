@@ -467,10 +467,10 @@ export default function AdminCurriculumPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8">
-      <div data-cms-list="1" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div data-dash-page className="max-w-6xl mx-auto space-y-8">
+      <div data-cms-list="1" className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold text-foreground flex items-center gap-2">
+          <h1 className="text-2xl sm:text-3xl font-semibold text-foreground flex items-center gap-2">
             <Layers className="w-7 h-7 text-blue-600" /> Curriculum CMS
           </h1>
           <p className="text-muted-foreground mt-1">
@@ -478,7 +478,7 @@ export default function AdminCurriculumPage() {
           </p>
         </div>
         <div className="sm:text-right">
-          <Button onClick={handleSeed} disabled={seeding} variant="outline" className="gap-2 rounded-xl">
+          <Button onClick={handleSeed} disabled={seeding} variant="outline" className="h-auto max-w-full gap-2 whitespace-normal rounded-xl py-2">
             <BookOpen className="w-4 h-4" />
             {seeding ? 'Loading…' : 'Load Sample Curriculum (Lower Secondary Science)'}
           </Button>

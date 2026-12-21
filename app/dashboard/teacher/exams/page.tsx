@@ -115,7 +115,7 @@ export default function TeacherExamsPage() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] space-y-8 px-4 pb-12 sm:px-6">
+    <div data-dash-page className="mx-auto w-full max-w-[1200px] space-y-8 px-4 pb-12 sm:px-6">
       {/* Header */}
       <motion.div
         variants={fadeUp}

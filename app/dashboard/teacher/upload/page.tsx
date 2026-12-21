@@ -398,7 +398,7 @@ export default function UploadPage() {
   const step3Done = totalDone > 0;
 
   return (
-    <div className="max-w-6xl mx-auto px-0 sm:px-2 pb-12 space-y-10">
+    <div data-dash-page className="max-w-6xl mx-auto px-0 sm:px-2 pb-12 space-y-10">
       {/* Page header */}
       <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0}>
         <p className="text-[12px] font-medium text-success">
@@ -424,9 +424,9 @@ export default function UploadPage() {
 
       {/* ── How it works guide ── */}
       <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={1}
-        className="bg-[var(--ps-good)] border border-success/60 rounded-3xl overflow-hidden"
+        className="bg-card border border-border rounded-3xl overflow-hidden"
       >
-        <button onClick={() => setGuideOpen(o => !o)} className="w-full flex items-center justify-between p-5 text-left">
+        <button aria-expanded={guideOpen} onClick={() => setGuideOpen(o => !o)} className="w-full flex items-center justify-between p-5 text-left">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-success flex items-center justify-center shadow-md shrink-0">
               <Lightbulb className="w-4.5 h-4.5 text-white" />

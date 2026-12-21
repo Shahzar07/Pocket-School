@@ -68,7 +68,7 @@ export function CalendarTools({
         <input
           type="file"
           accept=".ics,.csv,text/calendar,text/csv"
-          className="mt-1 block text-sm"
+          className="mt-1 block w-full min-w-0 max-w-full text-sm"
           onChange={async event => {
             const file = event.target.files?.[0];
             if (!file) return;
