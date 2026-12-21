@@ -1,5 +1,7 @@
 'use client';
 
+import { VideoEmbed } from './video-embed';
+
 /**
  * Content Builder — centre-panel block editors.
  * Each block edits one slice of the Lesson draft and calls onChange with a
@@ -243,19 +245,22 @@ export function VideoBlock({ lesson, videoConfig, onConfig, script, onScriptChan
     void ai('videoScript', prompt || undefined).finally(() => setPending(false));
   };
   const busy = generating || pending;
-  const storeScene = (index: number, dataUrl: string) => {
-    void (async () => {
-      try {
-        const blob = await dataUrlToBlob(dataUrl);
-        const url = await uploadLessonImage(lesson.courseId, lesson.id, `scene-${index}`, blob);
-        const images = [...imagesRef.current];
-        images[index] = url;
-        imagesRef.current = images;
-        onConfig({ ...configRef.current, sceneImages: images });
-      } catch (error) {
-        toast.error(error instanceof Error ? error.message : 'Could not save that scene image.');
-      }
-    })();
+  const currentLesson = useRef(lesson.id);
+  currentLesson.current = lesson.id;
+  const storeScene = async (index: number, dataUrl: string) => {
+    try {
+      const blob = await dataUrlToBlob(dataUrl);
+      const url = await uploadLessonImage(lesson.courseId, lesson.id, `scene-${index}`, blob);
+      if (currentLesson.current !== lesson.id) return;
+      // Sparse arrays cannot be written to Firestore when an earlier scene failed.
+      const images = Array.from({ length: Math.max(imagesRef.current.length, index + 1) },
+        (_, i) => i === index ? url : imagesRef.current[i] || '');
+      imagesRef.current = images;
+      onConfig({ ...configRef.current, sceneImages: images });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not save that scene image.');
+      throw error;
+    }
   };
 
   return (
@@ -302,7 +307,7 @@ export function VideoBlock({ lesson, videoConfig, onConfig, script, onScriptChan
                 script={script}
                 title={lesson.title}
                 autoGenerate={false}
-                initialImages={lesson.videoConfig?.sceneImages}
+                initialImages={videoConfig.sceneImages}
                 onSceneImage={storeScene}
               />
               <div className="flex flex-wrap items-center gap-2">
@@ -345,19 +350,6 @@ export function VideoBlock({ lesson, videoConfig, onConfig, script, onScriptChan
       )}
     </div>
   );
-}
-
-function VideoEmbed({ url }: { url: string }) {
-  const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/);
-  const vimeo = url.match(/vimeo\.com\/(\d+)/);
-  const src = yt ? `https://www.youtube.com/embed/${yt[1]}` : vimeo ? `https://player.vimeo.com/video/${vimeo[1]}` : null;
-  if (src) {
-    return <iframe src={src} className="w-full aspect-video rounded-xl border border-border" allowFullScreen title="Embedded video" />;
-  }
-  if (/\.(mp4|webm|ogg)(\?|$)/i.test(url)) {
-    return <video src={url} controls className="w-full aspect-video rounded-xl bg-black" />;
-  }
-  return <p className="text-xs text-[var(--ps-cyan-text)] flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" /> Unrecognised video URL — use YouTube, Vimeo or a direct MP4 link.</p>;
 }
 
 /* ── Lesson text ────────────────────────────────────────────── */

@@ -290,7 +290,7 @@ export const ADDONS: AddOn[] = [
     name: 'ET AI Timetabler',
     blurb: 'Builds a weekly timetable for a teacher’s private classrooms, or for a whole school on Institution and Enterprise.',
     requiresTier: 5,
-    priceNote: 'TBC by Harry',
+    priceNote: 'Contact us for pricing',
     requiresLabel: 'Teacher plans get a personal timetable. Institution and Enterprise get the school timetable. Enterprise can use more than one campus.',
   },
 ];

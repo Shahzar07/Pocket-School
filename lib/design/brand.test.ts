@@ -86,8 +86,8 @@ test('hero, radius, and brand fonts', () => {
     'linear-gradient(135deg, #0B1417 0%, #17282D 50%, #1E6A83 100%)',
   );
   assert.deepEqual(radius, { sm: 12, md: 18, lg: 24, xl: 32, pill: 999 });
-  assert.equal(font.body, 'Plus Jakarta Sans');
-  assert.equal(font.display, 'Plus Jakarta Sans');
+  assert.equal(font.body, 'DM Sans');
+  assert.equal(font.display, 'DM Serif Display');
 });
 
 test('Rochford school colours stay on the ROCHFORD constant', () => {
@@ -122,8 +122,11 @@ test('globals.css and the root layout publish the palette', () => {
   assert.doesNotMatch(css, /#C8922A/i);
 
   const layout = readFileSync(path.join(ROOT, 'app/layout.tsx'), 'utf8');
-  assert.match(layout, /Plus_Jakarta_Sans/);
-  assert.match(layout, /weight: \['400', '500', '600', '700', '800'\]/);
+  assert.match(layout, /DM_Sans\(/);
+  assert.match(layout, /DM_Serif_Display\(/);
+  const shared = readFileSync(path.join(ROOT, 'app/poket-system.css'), 'utf8');
+  assert.match(shared, /--ink-blue:\s*#4b1fa8/i);
+  assert.match(shared, /--font-dm-serif:\s*var\(--font-display\)/);
   assert.doesNotMatch(layout, /Instrument_Sans/);
   assert.doesNotMatch(layout, /Instrument_Serif/);
 });

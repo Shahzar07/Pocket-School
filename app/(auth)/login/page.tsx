@@ -19,6 +19,7 @@ import { toast } from 'sonner';
 import { motion } from 'motion/react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import { loginReturn } from '@/lib/login-return';
 import { loginBlocked, requiresAdminLogin } from '@/lib/admin-console';
 import { getInstitution } from '@/lib/db';
 import { landingPath, readActiveMode } from '@/lib/account-modes';
@@ -82,7 +83,8 @@ export default function LoginPage() {
       }));
       return;
     }
-    router.push(landingPath({ role, roles }, readActiveMode()));
+    const destination = loginReturn(new URLSearchParams(window.location.search).get('next'));
+    router.push(destination ?? landingPath({ role, roles }, readActiveMode()));
   };
 
   useEffect(() => {

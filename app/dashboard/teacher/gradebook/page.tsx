@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useAuthSTORE } from '@/hooks/use-auth';
-import { getSubmissionsForTeacher, gradeSubmission, createGrade, Submission } from '@/lib/db';
+import { getSubmissionsForTeacher, gradeSubmission, Submission } from '@/lib/db';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
@@ -83,19 +83,8 @@ Write encouraging, constructive feedback in 2-3 sentences that acknowledges what
     setSaving(true);
     try {
       const score = selected.answers.filter(a => a.correct).length;
-      await gradeSubmission(selected.id, score, feedback);
-      // Record the grade in the grades collection so report cards can pick it up
-      await createGrade({
-        studentId: selected.studentId,
-        studentName: selected.studentName,
-        courseId: selected.courseId,
-        lessonId: selected.lessonId,
-        type: 'quiz',
-        label: selected.lessonTitle,
-        score,
-        maxScore: selected.maxScore,
-        gradedBy: user?.uid,
-      });
+      if (!user) throw new Error('Sign in to save a grade.');
+      await gradeSubmission(selected, score, feedback, user.uid);
       toast.success('Grade saved!');
       setSelected(null);
       await load();

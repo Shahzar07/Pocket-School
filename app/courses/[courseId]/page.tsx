@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/dialog';
 import {
   BookOpen, Brain, CheckCircle2, FileText, Download, Loader2, ArrowLeft,
-  Star, Users, Globe, Clock, PlayCircle, Lock, ChevronDown, Award, Infinity as InfinityIcon,
+  Users, Globe, Clock, PlayCircle, Lock, ChevronDown, Award, Infinity as InfinityIcon,
   Smartphone, BarChart3, ShieldCheck,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -128,18 +128,11 @@ export default function CourseDetailPage() {
     if (!code) return;
     setRedeeming(true);
     try {
-      const r = await redeemCouponCode(user.uid, code);
-      if (r.courseId !== courseId) {
-        toast.error('That code is for a different course.');
-      } else if (r.grantedAccess) {
-        setCouponGranted(true);
-        setCouponOpen(false);
-        setCouponCode('');
-        toast.success(`Code applied — free access until ${r.expiresAt}.`);
-      } else {
-        toast.success(`${r.discountPct}% discount applied at checkout.`);
-        setCouponOpen(false);
-      }
+      const r = await redeemCouponCode(user.uid, code, courseId);
+      setCouponGranted(true);
+      setCouponOpen(false);
+      setCouponCode('');
+      toast.success('Free access granted until ' + r.expiresAt + '.');
     } catch (e: any) {
       toast.error(e?.message || 'That code could not be redeemed.');
     } finally {
@@ -237,7 +230,8 @@ export default function CourseDetailPage() {
           itemId: course.id,
         });
       } catch {
-        gate = 'clear';
+        toast.error('Parent approval could not be checked. Please try again.');
+        return;
       }
       if (gate !== 'clear') {
         toast.success(gate === 'waiting'
@@ -259,7 +253,7 @@ export default function CourseDetailPage() {
           courseId: course.id,
           description: `Course purchase: ${course.title}`,
           amount: course.price ?? 0,
-          currency: course.currency ?? 'GBP',
+          currency: course.currency ?? 'USD',
           status: 'sent',
           dueDate: Timestamp.fromDate(new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)),
           createdBy: user.uid,
@@ -280,19 +274,11 @@ export default function CourseDetailPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-40 backdrop-blur-xl bg-white/80 border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center shadow-md">
-              <Brain className="w-4 h-4 text-white" />
-            </div>
-            <span className="text-[15px] font-semibold tracking-tight">Poket School</span>
-          </Link>
-          <Link href="/courses" className="text-sm font-medium text-muted-foreground hover:text-foreground flex items-center gap-1">
-            <ArrowLeft className="w-4 h-4" /> Back to marketplace
-          </Link>
-        </div>
-      </header>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <Link href="/courses" className="inline-flex min-h-12 items-center gap-2 text-sm font-medium text-primary">
+          <ArrowLeft className="h-4 w-4" /> All courses
+        </Link>
+      </div>
 
       {loading && (
         <div className="text-center py-32">
@@ -347,10 +333,6 @@ export default function CourseDetailPage() {
                 )}
 
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm mb-4">
-                  <span className="inline-flex items-center gap-1.5 text-[var(--ps-cyan-text)] font-semibold">
-                    {[1, 2, 3, 4, 5].map(i => <Star key={i} className="w-3.5 h-3.5 fill-[var(--ps-cyan-text)]" />)}
-                    <span className="ml-1 text-white/80 font-medium">New course</span>
-                  </span>
                   <span className="inline-flex items-center gap-1.5 text-white/70">
                     <Users className="w-4 h-4" />
                     {(course.enrollmentCount ?? 0).toLocaleString()} enrolled

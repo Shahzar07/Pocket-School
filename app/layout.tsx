@@ -1,15 +1,12 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { Plus_Jakarta_Sans, Noto_Sans_Arabic, Noto_Sans_Hebrew, Noto_Sans_Tamil } from "next/font/google";
+import { DM_Sans, DM_Serif_Display, Noto_Sans_Arabic, Noto_Sans_Hebrew, Noto_Sans_Tamil } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { AppChrome } from '@/components/app-chrome';
 
-/** Body and UI. The homepage is built on this, so it stays the base face. */
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  variable: '--font-jakarta',
-  weight: ['400', '500', '600', '700', '800'],
-  display: 'swap',
+const dmSans = DM_Sans({ subsets: ['latin'], variable: '--font-body', display: 'swap' });
+const dmSerif = DM_Serif_Display({
+  subsets: ['latin'], variable: '--font-display', weight: '400', style: ['normal', 'italic'], display: 'swap',
 });
 
 const notoArabic = Noto_Sans_Arabic({
@@ -65,7 +62,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={cn("font-sans antialiased", plusJakarta.variable, notoArabic.variable, notoHebrew.variable, notoTamil.variable)} suppressHydrationWarning>
+    <html lang="en" className={cn("font-sans antialiased", dmSans.variable, dmSerif.variable, notoArabic.variable, notoHebrew.variable, notoTamil.variable)} suppressHydrationWarning>
       <body className="min-h-screen bg-background font-sans text-foreground" suppressHydrationWarning>
         <AppChrome>{children}</AppChrome>
       </body>

@@ -170,8 +170,8 @@ export const radius = {
 } as const;
 
 export const font = {
-  body: 'Plus Jakarta Sans',
-  display: 'Plus Jakarta Sans',
+  body: 'DM Sans',
+  display: 'DM Serif Display',
 } as const;
 
 /** Rochford's International School. Not the Poket School brand. */

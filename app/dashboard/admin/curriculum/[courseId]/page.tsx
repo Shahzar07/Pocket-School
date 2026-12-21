@@ -39,7 +39,7 @@ import type {
   TierId, Tier2SubjectType, LawStage, Tier3Assessment,
 } from '@/lib/curriculum-tiers';
 import { getFormatCost } from '@/lib/sparks';
-import { appendImageMarkdown, lessonBodyPatch, manuscriptToMarkdown, readLessonBody } from '@/lib/lesson-body';
+import { appendImageMarkdown, lessonBodyPatch, manuscriptToMarkdown, readLessonBody, retainPlacedImages } from '@/lib/lesson-body';
 import { problemsAreWorked } from '@/lib/generation-quality';
 import { hasCmsAddon } from '@/lib/entitlements';
 import { stripUnitPrefix } from '@/lib/unit-title';
@@ -544,7 +544,7 @@ export default function ContentBuilderPage() {
       const blocks = live.blocksOrder?.length ? [...live.blocksOrder] : [...DEFAULT_BLOCKS];
       if (!blocks.includes(blockId) && BLOCK_DEFS.some(def => def.id === blockId)) blocks.push(blockId);
       const bodySync = format === 'text' && typeof generated.result === 'string'
-        ? lessonBodyPatch({ ...live, aiOutputs }, generated.result)
+        ? lessonBodyPatch({ ...live, aiOutputs }, retainPlacedImages(readLessonBody(live), generated.result))
         : null;
       const next = {
         ...live,
@@ -677,7 +677,7 @@ export default function ContentBuilderPage() {
       yearLevel: course?.yearGroup ?? course?.level ?? '',
     }),
     (d, data) => (typeof data?.text === 'string' && data.text.trim()
-      ? lessonBodyPatch(d, data.text)
+      ? lessonBodyPatch(d, retainPlacedImages(readLessonBody(d), data.text))
       : null),
     'ET AI rewrote the lesson text',
   ), [runEt, course]);

@@ -1,5 +1,5 @@
 /* Approved homepage. Every selector is scoped to protect app tools and dialogs. */
-.poket-home { color-scheme: light; --ink:#11131b; --secondary:#626976; --muted:#7a8190; --blue:#178bee; --hairline:#e9edf3; --ease:cubic-bezier(.22,1,.36,1); }
+.poket-home { color-scheme: light; --ink:#11131b; --secondary:#626976; --muted:#7a8190; --blue:#4b1fa8; --hairline:#e9edf3; --ease:cubic-bezier(.22,1,.36,1); }
 :where(.poket-home) * { box-sizing:border-box; }
 .poket-home { scroll-behavior:smooth; scroll-padding-top:32px; }
 .poket-home { margin:0; background:#fff; color:var(--ink); font-family:var(--font-sans); font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased; }
@@ -835,7 +835,7 @@
 }
 
 .poket-home .home-header-space {height:80px}
-.poket-home {--font-sans:var(--font-jakarta);background:#fff;color:#11131b}
+.poket-home {--font-sans:var(--font-body);background:#fff;color:#11131b}
 .poket-home .home-pricing-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .poket-home .home-pricing-grid .pricing-explorer__card {padding:24px 20px}
 .poket-home .home-pricing-grid h3 {font-size:20px;min-height:52px}
@@ -846,3 +846,12 @@
 .poket-home .home-pricing-controls .pricing-explorer__billing {margin:0}
 @media(max-width:1050px){.poket-home .home-pricing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.poket-home .home-pricing-grid .pricing-explorer__description{min-height:48px}}
 @media(max-width:700px){.poket-home .home-pricing-grid{grid-template-columns:1fr}.poket-home .home-pricing-grid h3,.poket-home .home-pricing-grid .pricing-explorer__description{min-height:0}.poket-home .home-pricing-controls{flex-direction:column;gap:12px}.poket-home .home-pricing-grid .pricing-explorer__card{padding:28px}}
+
+.poket-home .hero-copy h1, .poket-home h2 {
+  font-family: var(--font-dm-serif);
+  font-weight: 400;
+  letter-spacing: -.025em;
+}
+.poket-home .hero-copy h1 span:last-child {color: #4b1fa8; font-style: italic; white-space: normal}
+.poket-home .button:not(.button-outline) {background: #4b1fa8; border-color: #4b1fa8; color: white}
+.poket-home .button:not(.button-outline):hover {background: #351578}

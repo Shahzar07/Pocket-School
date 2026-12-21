@@ -25,11 +25,15 @@ function CheckoutScreen() {
   const [quote, setQuote] = useState<QuoteView | null>(null);
   const [methods, setMethods] = useState<MethodChoice[]>([]);
   const [notice, setNotice] = useState('');
+  const [quotedFor, setQuotedFor] = useState('');
+  const requestKey = JSON.stringify([kind, sku, country, coupon, seats, interval, currency]);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!sku) return;
     let cancel = false;
+    setQuotedFor('');
+    setNotice('Updating price…');
     authedFetch('/api/payments/quote', {
       method: 'POST',
       body: JSON.stringify({ kind, sku, country, coupon, seats, interval, currency }),
@@ -38,6 +42,7 @@ function CheckoutScreen() {
       const nextQuote = data.quote as QuoteView;
       const nextMethods = (data.methods as MethodChoice[]) ?? [];
       setQuote(nextQuote);
+      setQuotedFor(requestKey);
       setMethods(nextMethods);
       setMethod((current) => nextMethods.some((item) => item.id === current) ? current : nextMethods[0]?.id ?? 'card');
       setNotice('');
@@ -45,7 +50,7 @@ function CheckoutScreen() {
       if (!cancel) setNotice(error instanceof ApiError ? error.message : 'The price could not be loaded.');
     });
     return () => { cancel = true; };
-  }, [kind, sku, country, coupon, seats, interval, currency]);
+  }, [kind, sku, country, coupon, seats, interval, currency, requestKey]);
 
   useEffect(() => {
     if (!sandboxId) return;
@@ -53,11 +58,12 @@ function CheckoutScreen() {
   }, [sandboxId]);
 
   const pay = async () => {
+    if (busy || !quote || quotedFor !== requestKey) return;
     setBusy(true);
     try {
       const data = await authedFetch('/api/payments/checkout', {
         method: 'POST',
-        body: JSON.stringify({ kind, sku, country, coupon, seats, interval, currency, method, idempotencyKey: `${kind}:${sku}:${method}:${country}` }),
+        body: JSON.stringify({ kind, sku, country, coupon, seats, interval, currency, method, idempotencyKey: JSON.stringify([requestKey, method, quote.currency, quote.total]) }),
       });
       if (data.available === false) {
         setNotice(typeof data.message === 'string' ? data.message : 'Payments are coming soon.');
@@ -67,7 +73,7 @@ function CheckoutScreen() {
         window.location.assign(data.url);
         return;
       }
-      if (data.alreadyPaid === true) setNotice('Paid from your wallet.');
+      if (data.alreadyPaid === true) setNotice('This order is already paid.');
       else setNotice('The provider did not return a payment page.');
     } catch (error) {
       setNotice(error instanceof ApiError ? error.message : 'Checkout failed.');
@@ -79,11 +85,13 @@ function CheckoutScreen() {
   return (
     <DashPage>
       <DashHeader eyebrow="Poket School" title="Checkout" description="One payment for a plan, Sparks, a book, a course, or a wallet top-up." />
-      {!sku && <p className="text-sm text-muted-foreground">Choose a plan or a book first.</p>}
+      {kind === 'subscription' && sku && <p className="text-sm">Billed {interval === 'year' ? 'annually' : 'monthly'} in USD.</p>}
+      {params.get('paid') && !sandboxId && <p role="status">Checkout returned. Check your account for payment confirmation and access.</p>}
+      {!sku && !params.get('paid') && <p className="text-sm text-muted-foreground">Choose a plan or a book first.</p>}
       {quote && (
         <CheckoutPanel
           quote={quote}
-          methods={methods}
+          methods={quotedFor === requestKey ? methods : []}
           method={method}
           onMethod={setMethod}
           country={country}

@@ -52,3 +52,17 @@ export function appendImageMarkdown(
   const line = imageMarkdown(image.alt, image.src, image.caption, Boolean(image.fullBleed));
   return body.trim() ? `${body.trim()}\n\n${line}` : line;
 }
+
+/** AI rewrites may omit placed pictures. Keep author-supplied captions and sizing. */
+export function retainPlacedImages(source: string, rewrite?: string): string {
+  if (!rewrite?.trim() || rewrite === source) return source;
+  const placed = /^!((?:full)?)\[[^\]\n]*\]\((\S+?)(?:\s+"[^"\n]*")?\)\s*$/gm;
+  const seen = new Set(Array.from(rewrite.matchAll(placed), m => m[2]));
+  const lines = [rewrite.trim()];
+  for (const match of source.matchAll(placed)) {
+    if (seen.has(match[2])) continue;
+    lines.push(match[0].trim());
+    seen.add(match[2]);
+  }
+  return lines.join('\n\n');
+}

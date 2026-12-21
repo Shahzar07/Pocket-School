@@ -74,7 +74,7 @@ export function VideoPlayer({
   /** Builder passes false so opening a lesson never starts a new job. */
   autoGenerate?: boolean;
   initialImages?: (string | null)[];
-  onSceneImage?: (index: number, dataUrl: string) => void;
+  onSceneImage?: (index: number, dataUrl: string) => void | Promise<void>;
 }) {
   // The script actually played — starts as the prop, swapped when translated.
   const [activeScript, setActiveScript] = useState(script);
@@ -100,12 +100,18 @@ export function VideoPlayer({
   const translationCache = useRef<Record<string, string>>({ en: script });
 
   // AI-generated scene visuals
-  const [images, setImages] = useState<(string | null)[]>(() => scenes.map((_, i) => initialImages?.[i] ?? null));
-  const [visualsState, setVisualsState] = useState<'idle' | 'generating' | 'done' | 'unavailable' | 'error'>(
-    () => (initialImages?.some(Boolean) ? 'done' : 'idle'),
-  );
-  const [visualsProgress, setVisualsProgress] = useState(() => (initialImages?.some(Boolean) ? 1 : 0));
-  const [visualsError, setVisualsError] = useState<string | null>(null);
+  const [images, setImages] = useState<(string | null)[]>([]);
+  const frameCache = useRef<(string | null)[]>([]);
+  const savedFrames = useRef(initialImages);
+  const visualJob = useRef(0);
+  const running = useRef(false);
+  const [painting, setPainting] = useState(false);
+  const [attempted, setAttempted] = useState(false);
+  const readyCount = images.filter(Boolean).length;
+  const missing = scenes.length - readyCount;
+  const visualsProgress = scenes.length ? readyCount / scenes.length : 0;
+  const visualsState = painting ? 'generating' : !missing ? 'done'
+    : attempted || readyCount ? 'error' : 'idle';
 
   const stageRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -140,67 +146,69 @@ export function VideoPlayer({
     if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
   }, []);
 
-  // Generate a real illustration for every scene, in order. Runs once per
-  // script; each image pops in as it arrives. If the provider can't produce
-  // images we quietly fall back to the animated gradient stage.
+  // Keep uploaded URLs in sync without restarting a running batch on each autosave.
   const onSceneImageRef = useRef(onSceneImage);
-  onSceneImageRef.current = onSceneImage;
+  useEffect(() => { onSceneImageRef.current = onSceneImage; }, [onSceneImage]);
+  useEffect(() => {
+    const previous = savedFrames.current;
+    savedFrames.current = initialImages;
+    const next = frameCache.current.map((frame, i) =>
+      previous?.[i] === initialImages?.[i] ? frame : initialImages?.[i]?.trim() || null);
+    frameCache.current = next;
+    setImages(next);
+  }, [initialImages]);
 
   const generateVisuals = useCallback(async () => {
-    setVisualsState('generating');
-    setVisualsError(null);
-    setVisualsProgress(0);
-    let anyOk = false;
-    let lastError = '';
-    for (let i = 0; i < scenes.length; i++) {
-      if (initialImages?.[i]) {
-        setVisualsProgress((p) => Math.max(p, (i + 1) / scenes.length));
-        anyOk = true;
-        continue;
-      }
-      try {
-        const res = await fetchWithBackoff('/api/ai/scene-image', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ visual: scenes[i].visual || scenes[i].narration.slice(0, 200), title: scenes[i].title }),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (data.image) {
-          anyOk = true;
-          setImages(prev => { const next = [...prev]; next[i] = data.image; return next; });
-          onSceneImageRef.current?.(i, data.image);
-        } else if (data.reason) {
-          lastError = String(data.reason);
+    if (running.current) return;
+    const job = ++visualJob.current;
+    running.current = true;
+    setPainting(true);
+    setAttempted(true);
+    try {
+      for (const [index, scene] of scenes.entries()) {
+        if (job !== visualJob.current) return;
+        if (frameCache.current[index]) continue;
+        try {
+          const response = await fetchWithBackoff('/api/ai/scene-image', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ visual: scene.visual || scene.narration.slice(0, 200), title: scene.title }),
+          });
+          if (!response.ok) continue;
+          const data = await response.json();
+          if (job !== visualJob.current || frameCache.current[index] || !data.image) continue;
+          await onSceneImageRef.current?.(index, data.image);
+          if (job !== visualJob.current || frameCache.current[index]) continue;
+          const next = [...frameCache.current];
+          next[index] = data.image;
+          frameCache.current = next;
+          setImages(next);
+        } catch {
+          // Keep the slot empty for a targeted retry, including failed uploads.
         }
-      } catch (error) {
-        lastError = error instanceof Error ? error.message : 'Connection closed while painting a scene.';
       }
-      setVisualsProgress((p) => Math.max(p, (i + 1) / scenes.length));
+    } finally {
+      if (job === visualJob.current) {
+        running.current = false;
+        setPainting(false);
+      }
     }
-    if (anyOk) setVisualsState('done');
-    else {
-      setVisualsError(lastError || 'Scene images could not be created.');
-      setVisualsState('error');
-    }
-  }, [scenes, initialImages]);
+  }, [scenes]);
 
-  // Opening a lesson must not start a job. Students still auto-generate
-  // unless saved pictures already cover the scenes.
   useEffect(() => {
-    const saved = scenes.map((_, i) => initialImages?.[i] ?? null);
+    const saved = scenes.map((_, i) => savedFrames.current?.[i]?.trim() || null);
+    frameCache.current = saved;
     setImages(saved);
-    if (saved.some(Boolean)) {
-      setVisualsState('done');
-      setVisualsProgress(1);
-    } else {
-      setVisualsState('idle');
-      setVisualsProgress(0);
-    }
-    if (!autoGenerate || saved.filter(Boolean).length >= scenes.length) return;
-    let cancelled = false;
-    const t = setTimeout(() => { if (!cancelled) generateVisuals(); }, 400);
-    return () => { cancelled = true; clearTimeout(t); };
-  }, [scenes, generateVisuals, autoGenerate, initialImages]);
+    setAttempted(false);
+    setPainting(false);
+    const timer = autoGenerate && saved.some(frame => !frame)
+      ? setTimeout(() => { void generateVisuals(); }, 400) : undefined;
+    return () => {
+      clearTimeout(timer);
+      visualJob.current++;
+      running.current = false;
+    };
+  }, [scenes, generateVisuals, autoGenerate]);
 
   // When the incoming script prop changes, reset language + translation cache.
   useEffect(() => {
@@ -426,6 +434,14 @@ export function VideoPlayer({
                 {/* AI-generated scene visual with a slow Ken Burns zoom/pan */}
                 <motion.img
                   src={images[current]!}
+                  onError={() => {
+                    if (frameCache.current[current] !== images[current]) return;
+                    const next = [...frameCache.current];
+                    next[current] = null;
+                    frameCache.current = next;
+                    setImages(next);
+                    setAttempted(true);
+                  }}
                   alt={scene.title}
                   className="absolute inset-0 w-full h-full object-cover"
                   initial={{ scale: 1.04, x: 0, y: 0 }}
@@ -464,9 +480,6 @@ export function VideoPlayer({
                   <h3 className="font-heading text-xl sm:text-3xl lg:text-4xl text-white leading-tight max-w-3xl">
                     {scene.title}
                   </h3>
-                  {scene.visual && (
-                    <p className="mt-4 text-xs sm:text-sm italic text-[var(--ps-cyan)] max-w-xl">{scene.visual}</p>
-                  )}
                   {visualsState === 'generating' && (
                     <span className="mt-5 inline-flex items-center gap-1.5 text-[11px] text-white/60">
                       <Loader2 className="w-3.5 h-3.5 animate-spin" /> Painting this scene…
@@ -537,21 +550,6 @@ export function VideoPlayer({
                 <ImageIcon className="w-3.5 h-3.5" /> {Math.round(visualsProgress * 100)}%
               </span>
             )}
-            {(visualsState === 'unavailable' || visualsState === 'error') && (
-              <button
-                onClick={generateVisuals}
-                className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ps-cyan)] hover:text-[var(--ps-cyan)]"
-                title={visualsError || 'Retry generating scene visuals'}
-              >
-                <ImageIcon className="w-3.5 h-3.5" /> Retry visuals
-              </button>
-            )}
-            {visualsState === 'idle' && !autoGenerate && (
-              <button onClick={generateVisuals} className="flex items-center gap-1.5 text-[11px] font-semibold text-white/80 hover:text-white">
-                <ImageIcon className="w-3.5 h-3.5" /> Paint scenes
-              </button>
-            )}
-
             {/* Voice status */}
             {voiceState === 'generating' && (
               <span className="hidden sm:flex items-center gap-1.5 text-[11px] text-white/70" title="Generating human AI voice">
@@ -635,7 +633,12 @@ export function VideoPlayer({
         {voiceState === 'idle' && !autoGenerate && (
           <button type="button" className="underline" onClick={() => generateVoices(spokenText, voiceName)}>Generate voice</button>
         )}
-        {visualsError && <span className="text-[var(--ps-cyan-text)]">{visualsError}</span>}
+        <span role="status">{readyCount} of {scenes.length} visuals ready</span>
+        {missing > 0 && !painting && (
+          <button type="button" onClick={generateVisuals} className="min-h-10 font-semibold text-primary underline">
+            {visualsState === 'error' ? 'Retry missing visuals' : 'Paint scenes'}
+          </button>
+        )}
         {lang !== 'en' && <><span>·</span><span>{LANGUAGES.find(l => l.code === lang)?.label}</span></>}
       </div>
     </div>

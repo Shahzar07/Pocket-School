@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Menu, Plus } from 'lucide-react';
 import { roleHome, type DashRole } from '@/lib/dashboard/home';
 import { CategoryIcon } from '@/components/dashboard/icons';
@@ -13,6 +14,7 @@ function dashRole(role: Exclude<ShellRole, 'partner_merchant'>): DashRole {
 }
 
 export function MobileNav({ role, onMore }: { role: ShellRole; onMore: () => void }) {
+  const path = usePathname();
   if (role === 'partner_merchant') {
     return (
       <nav
@@ -22,25 +24,25 @@ export function MobileNav({ role, onMore }: { role: ShellRole; onMore: () => voi
       >
         <ul className="grid grid-cols-5">
           <li>
-            <Link href="/dashboard/partner" className="flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-foreground">
+            <Link href="/dashboard/partner" aria-current={path === '/dashboard/partner' ? 'page' : undefined} className="flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-foreground">
               <CategoryIcon category="payments" className="h-6 w-6" />
               Portal
             </Link>
           </li>
           <li>
-            <Link href="/dashboard/card" className="flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-foreground">
+            <Link href="/dashboard/card" aria-current={path === '/dashboard/card' ? 'page' : undefined} className="flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-foreground">
               <CategoryIcon category="settings" className="h-6 w-6" />
               Card
             </Link>
           </li>
           <li>
-            <Link href="/partner" className="flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-foreground">
+            <Link href="/partner" aria-current={path === '/partner' ? 'page' : undefined} className="flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-foreground">
               <CategoryIcon category="people" className="h-6 w-6" />
               Setup
             </Link>
           </li>
           <li>
-            <Link href="/dashboard/profile" className="flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-foreground">
+            <Link href="/dashboard/profile" aria-current={path === '/dashboard/profile' ? 'page' : undefined} className="flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-foreground">
               <CategoryIcon category="settings" className="h-6 w-6" />
               Profile
             </Link>
@@ -71,6 +73,7 @@ export function MobileNav({ role, onMore }: { role: ShellRole; onMore: () => voi
           <li key={tab.id}>
             <Link
               href={tab.href}
+              aria-current={path === tab.href || (tab.id !== 'home' && path.startsWith(tab.href + '/')) ? 'page' : undefined}
               className="flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-foreground"
             >
               <CategoryIcon category={tab.category} className="h-6 w-6" />

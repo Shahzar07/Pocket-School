@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAuthSTORE } from '@/hooks/use-auth';
 import {
-  saveAiOutputsToLesson, createCourse, createModule, createLesson, updateCourse,
+  createCourse, createModule, createLesson, updateCourse, nextLessonOrder,
   getTeacherCourses, getModules, createSupportTicket, Course, Module, AiOutputs,
 } from '@/lib/db';
 import { Button } from '@/components/ui/button';
@@ -21,7 +21,8 @@ import { ref as storageRef, uploadBytesResumable, getDownloadURL } from 'firebas
 import { storage } from '@/lib/firebase';
 import { LessonManuscript } from '@/components/lesson-manuscript';
 import { filesToAssets, LessonIllustrationBlock, LessonImageBlock } from '@/components/lesson-pictures';
-import { appendImageMarkdown } from '@/lib/lesson-body';
+import { withBloomTags } from '@/lib/insights/analytics';
+import { appendImageMarkdown, retainPlacedImages } from '@/lib/lesson-body';
 import { problemsAreWorked } from '@/lib/generation-quality';
 import { hasCmsAddon } from '@/lib/entitlements';
 import type { LessonMediaAsset } from '@/lib/db';
@@ -31,7 +32,7 @@ import { CopyrightSign } from '@/components/courses/copyright-sign';
 import { SIGN } from '@/lib/courses/sign-copy';
 import { useCoursePlaceholders } from '@/hooks/use-example-course';
 
-const FORMATS = [
+const STANDARD_FORMATS = [
   { id: 'text', label: 'Lesson Text' },
   { id: 'flashcards', label: 'Flashcards' },
   { id: 'quiz', label: 'Quiz' },
@@ -107,7 +108,13 @@ export default function UploadPage() {
     getTeacherCourses(user.uid).then(setCourses).catch(() => toast.error('Failed to load your courses.'));
   }, [user]);
 
-  const draftDirty = lessonTitle.trim().length > 0 || content.trim().length > 0 || Object.keys(generatedOutputs).length > 0;
+  const [includeMedia, setIncludeMedia] = useState(false);
+  const formats = includeMedia ? [
+    ...STANDARD_FORMATS,
+    { id: 'videoScript', label: 'Video script' },
+    { id: 'audioScript', label: 'Audio script' },
+  ] : STANDARD_FORMATS;
+  const draftDirty = pictures.length > 0 || lessonTitle.trim().length > 0 || content.trim().length > 0 || Object.keys(generatedOutputs).length > 0;
   useEffect(() => {
     if (!draftDirty) return;
     const warn = (event: BeforeUnloadEvent) => {
@@ -120,16 +127,22 @@ export default function UploadPage() {
 
   useEffect(() => {
     if (selectedCourseId === 'new') {
+      setModulesLoading(false);
       setModules([]);
       setSelectedModuleId('new');
       return;
     }
+    let active = true;
     setModulesLoading(true);
+    setModules([]);
+    setSelectedModuleId("new");
     getModules(selectedCourseId).then(mods => {
+      if (!active) return;
       setModules(mods);
       setSelectedModuleId(mods.length > 0 ? mods[0].id! : 'new');
-    }).catch(() => toast.error('Failed to load subjects for this course.'))
-      .finally(() => setModulesLoading(false));
+    }).catch(() => { if (active) toast.error('Failed to load subjects for this course.'); })
+      .finally(() => { if (active) setModulesLoading(false); });
+    return () => { active = false; };
   }, [selectedCourseId]);
 
   const generateFormat = async (format: string): Promise<unknown> => {
@@ -161,7 +174,7 @@ export default function UploadPage() {
 
     const outputs: AiOutputs = {};
     let failed = 0;
-    for (const { id } of FORMATS) {
+    for (const { id } of formats) {
       try {
         const result = await generateFormat(id);
         (outputs as Record<string, unknown>)[id] = result;
@@ -174,7 +187,7 @@ export default function UploadPage() {
     setGenerating(false);
     if (failed === 0) {
       toast.success('All formats generated! Review and publish.');
-    } else if (failed === FORMATS.length) {
+    } else if (failed === formats.length) {
       toast.error('All formats failed to generate. Please try again.');
     } else {
       toast.warning(`${failed} format${failed !== 1 ? 's' : ''} failed — you can regenerate them later.`);
@@ -184,6 +197,8 @@ export default function UploadPage() {
   const placeLesson = async (status: 'draft' | 'published') => {
     if (!user) return null;
     if (!lessonTitle.trim()) { toast.error('Enter a lesson title.'); return null; }
+    const resolvedCourseTitle = courses.find(c => c.id === selectedCourseId)?.title ?? courseTitle.trim();
+    const resolvedModuleTitle = modules.find(m => m.id === selectedModuleId)?.title || moduleTitle.trim() || `Subject ${modules.length + 1}`;
     let courseId = selectedCourseId;
     if (selectedCourseId === 'new') {
       if (!courseTitle.trim()) { toast.error('Enter a course title.'); return null; }
@@ -216,18 +231,18 @@ export default function UploadPage() {
       setSelectedModuleId(moduleId);
       setModuleTitle('');
     }
+    const text = retainPlacedImages(content, generatedOutputs.text);
     const lessonId = await createLesson(courseId, moduleId, {
       title: lessonTitle.trim(),
       moduleId,
       courseId,
-      order: 1,
+      order: await nextLessonOrder(courseId, moduleId),
       contentSources: content.trim() ? [{ type: 'text', value: content }] : [],
+      aiOutputs: withBloomTags({ ...generatedOutputs, text }),
+      mediaLibrary: pictures,
       status,
     });
-    if (Object.keys(generatedOutputs).length > 0) {
-      await saveAiOutputsToLesson(courseId, moduleId, lessonId, generatedOutputs);
-    }
-    return { courseId, lessonId };
+    return { courseId, lessonId, resolvedCourseTitle, resolvedModuleTitle };
   };
 
   const handleSaveDraft = async () => {
@@ -238,6 +253,7 @@ export default function UploadPage() {
       toast.success('Draft saved. You can come back to it from your courses.');
       setLessonTitle('');
       setContent('');
+      setPictures([]);
       setGeneratedOutputs({});
       setProgress({});
     } catch (err) {
@@ -254,69 +270,9 @@ export default function UploadPage() {
 
     setPublishing(true);
     try {
-      let courseId = selectedCourseId;
-      let resolvedCourseTitle = courses.find(c => c.id === courseId)?.title ?? courseTitle;
-
-      if (selectedCourseId === 'new') {
-        if (!courseTitle.trim()) { toast.error('Enter a course title.'); setPublishing(false); return; }
-        if (!signatureId) { toast.error(SIGN.need); setPublishing(false); return; }
-        courseId = await createCourse({
-          title: courseTitle.trim(),
-          description: `${courseSubject || 'General'} course`,
-          subject: courseSubject || 'General',
-          ownerId: user.uid,
-          ownerName: profile?.name,
-          status: 'published',
-          thumbnailUrl: '',
-          copyrightSignatureId: signatureId,
-        });
-        setSignatureId('');
-        resolvedCourseTitle = courseTitle.trim();
-        const updated = await getTeacherCourses(user.uid);
-        setCourses(updated);
-        setSelectedCourseId(courseId);
-        setCourseTitle('');
-      }
-
-      let moduleId = selectedModuleId;
-      let resolvedModuleTitle = modules.find(m => m.id === moduleId)?.title ?? moduleTitle;
-
-      if (selectedModuleId === 'new') {
-        const mTitle = moduleTitle.trim() || `Subject ${modules.length + 1}`;
-        moduleId = await createModule(courseId, {
-          title: mTitle,
-          description: '',
-          courseId,
-          order: modules.length + 1,
-        });
-        resolvedModuleTitle = mTitle;
-        const updatedMods = await getModules(courseId);
-        setModules(updatedMods);
-        setSelectedModuleId(moduleId);
-        setModuleTitle('');
-      }
-
-      const lessonId = await createLesson(courseId, moduleId, {
-        title: lessonTitle.trim(),
-        moduleId,
-        courseId,
-        order: 1,
-        contentSources: [{ type: 'text', value: content }],
-        aiOutputs: { text: content },
-        mediaLibrary: pictures,
-        status: 'published',
-      });
-
-      const placed = content
-        .split(/\n{2,}/)
-        .map(block => block.trim())
-        .filter(block => /^(!full|!)\[/.test(block))
-        .join('\n\n');
-      const generatedText = typeof generatedOutputs.text === 'string' ? generatedOutputs.text : content;
-      const text = placed && !generatedText.includes(placed)
-        ? `${generatedText.trim()}\n\n${placed}`
-        : generatedText;
-      await saveAiOutputsToLesson(courseId, moduleId, lessonId, { ...generatedOutputs, text });
+      const saved = await placeLesson('published');
+      if (!saved) return;
+      const { courseId, lessonId, resolvedCourseTitle, resolvedModuleTitle } = saved;
 
       setSessionLessons(prev => [{
         title: lessonTitle.trim(),
@@ -418,7 +374,7 @@ export default function UploadPage() {
   };
 
   const totalDone = Object.values(progress).filter(v => v === 'done').length;
-  const totalFormats = FORMATS.length;
+  const totalFormats = formats.length;
   const canPublish = totalDone > 0 && !generating;
 
   // ── Live lesson-quality checklist ──
@@ -705,11 +661,16 @@ export default function UploadPage() {
           </span>
           <div className="flex-1">
             <p className="font-semibold text-foreground text-sm">Generate the study formats</p>
+            <label className="my-2 flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={includeMedia} disabled={generating}
+                onChange={event => setIncludeMedia(event.target.checked)} />
+              Include video and audio scripts in the next generation
+            </label>
             <p className="text-xs text-muted-foreground">{requiredMet ? 'Ready — this takes about a minute.' : 'Complete the required items above to enable generation.'}</p>
           </div>
           <Button
             onClick={handleGenerate}
-            disabled={generating || !requiredMet}
+            disabled={generating || publishing || savingDraft || !requiredMet}
             className="rounded-full h-11 px-6 font-semibold bg-[var(--ps-good)] text-white hover:shadow-lg hover:shadow-emerald-600/25 transition-all gap-2 w-full sm:w-auto"
           >
             <Sparkles className="w-4 h-4" />
@@ -729,7 +690,7 @@ export default function UploadPage() {
         >
           <h3 className="font-semibold text-foreground mb-4">Generation Progress</h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {FORMATS.map(f => {
+            {formats.map(f => {
               const status = progress[f.id];
               return (
                 <div key={f.id} className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium ${
@@ -755,7 +716,7 @@ export default function UploadPage() {
             <h3 className="font-semibold text-foreground">Keep this as a draft</h3>
             <p className="text-sm text-muted-foreground mt-0.5">Leaving this page asks you to confirm if the lesson is unsaved.</p>
           </div>
-          <Button variant="outline" onClick={handleSaveDraft} disabled={savingDraft} className="rounded-full h-11 px-5 font-semibold">
+          <Button variant="outline" onClick={handleSaveDraft} disabled={savingDraft || publishing || generating || modulesLoading} className="rounded-full h-11 px-5 font-semibold">
             {savingDraft ? 'Saving...' : 'Save draft'}
           </Button>
         </div>
@@ -781,14 +742,14 @@ export default function UploadPage() {
             <Button
               variant="outline"
               onClick={handleSaveDraft}
-              disabled={publishing || savingDraft}
+              disabled={publishing || savingDraft || generating || modulesLoading}
               className="rounded-full h-11 px-5 font-semibold"
             >
               {savingDraft ? 'Saving...' : 'Save draft'}
             </Button>
             <Button
               onClick={handlePublish}
-              disabled={publishing || savingDraft}
+              disabled={publishing || savingDraft || generating || modulesLoading}
               className="rounded-full h-11 px-5 font-semibold bg-[var(--ps-good)] text-white hover:shadow-lg hover:shadow-emerald-600/25 transition-all shrink-0 gap-2"
             >
               <BookOpen className="w-4 h-4" />

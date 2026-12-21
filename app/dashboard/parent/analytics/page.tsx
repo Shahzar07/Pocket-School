@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuthSTORE } from '@/hooks/use-auth';
 import { getChildrenProfiles } from '@/lib/db';
 import { authedFetch } from '@/lib/api-client';
@@ -20,20 +20,52 @@ export default function ParentAnalyticsPage() {
   const { user, profile } = useAuthSTORE();
   const [children, setChildren] = useState<{ id: string; name: string }[]>([]);
   const [childId, setChildId] = useState('');
-  const [snapshot, setSnapshot] = useState<AnalyticsSnapshot | null>(null);
+  const [result, setResult] = useState<{ id: string; data: AnalyticsSnapshot | null }>();
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(true);
+  const [retry, setRetry] = useState(0);
+  const request = useRef(0);
+  const snapshot = result?.id === childId ? result.data : null;
 
   useEffect(() => {
+    let current = true;
+    setBusy(true);
+    setError('');
+    setChildren([]);
+    setChildId('');
     if (!user) return;
     getChildrenProfiles(user.uid).then(rows => {
+      if (!current) return;
       const list = rows.map(row => ({ id: row.id, name: row.data.name || 'Student' }));
       setChildren(list);
       setChildId(list[0]?.id ?? '');
-    }).catch(() => {});
-  }, [user]);
+      if (!list.length) setBusy(false);
+    }).catch(() => {
+      if (current) { setBusy(false); setError('Linked children could not be loaded.'); }
+    });
+    return () => { current = false; };
+  }, [user, retry]);
+
+  const load = async (id: string, refresh: boolean) => {
+    const token = ++request.current;
+    setBusy(true);
+    setError('');
+    setResult(undefined);
+    try {
+      const data = refresh
+        ? (await authedFetch('/api/insights/refresh-snapshot', { method: 'POST', body: JSON.stringify({ studentId: id }) })).snapshot
+        : await readSnapshot(id);
+      if (token === request.current) setResult({ id, data: (data as AnalyticsSnapshot) ?? null });
+    } catch {
+      if (token === request.current) setError('Insights could not be loaded.');
+    } finally {
+      if (token === request.current) setBusy(false);
+    }
+  };
 
   useEffect(() => {
-    if (!childId) return;
-    readSnapshot(childId).then(data => setSnapshot((data as AnalyticsSnapshot) ?? null)).catch(() => setSnapshot(null));
+    if (childId) void load(childId, false);
+    return () => { request.current++; };
   }, [childId]);
 
   const name = useMemo(() => children.find(c => c.id === childId)?.name, [children, childId]);
@@ -45,16 +77,10 @@ export default function ParentAnalyticsPage() {
         title="Insights for"
         accent={name}
         description="The same totals your child sees: study, quizzes, mastery, goals, and Sparks."
-        actions={<Button variant="outline" onClick={async () => {
-          if (!childId) return;
-          try {
-            const res = await authedFetch('/api/insights/refresh-snapshot', { method: 'POST', body: JSON.stringify({ studentId: childId }) });
-            if (res.snapshot) setSnapshot(res.snapshot as AnalyticsSnapshot);
-          } catch { /* the scheduled job will fill this in */ }
-        }}>Refresh</Button>}
+        actions={<Button variant="outline" disabled={!childId || busy} onClick={() => void load(childId, true)}>Refresh</Button>}
       />
-      {childId && (
-        <DocumentDelivery
+      {snapshot && (
+        <DocumentDelivery key={childId}
           documents={[textDocument({
             id: `analytics-${childId}`,
             title: `Analytics · ${name || 'Child'}`,
@@ -69,10 +95,13 @@ export default function ParentAnalyticsPage() {
       )}
       <div className="flex gap-2">
         {children.map(child => (
-          <Button key={child.id} variant={child.id === childId ? 'default' : 'outline'} onClick={() => setChildId(child.id)}>{child.name}</Button>
+          <Button key={child.id} variant={child.id === childId ? 'default' : 'outline'} aria-pressed={child.id === childId} onClick={() => setChildId(child.id)}>{child.name}</Button>
         ))}
       </div>
-      {snapshot ? (
+      {error ? <p role="alert">{error} <Button onClick={() => setRetry(n => n + 1)}>Retry</Button></p>
+        : busy ? <p role="status">Loading insights…</p>
+        : !childId ? <p>Link a child to see their progress.</p>
+        : snapshot ? (
         <>
           <ExportBar kpis={snapshotKpis(snapshot)} />
           <LearningCharts

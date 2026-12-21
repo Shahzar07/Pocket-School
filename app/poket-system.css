@@ -1,31 +1,25 @@
 /* Poket's shared visual language. Layouts retain their own density and controls. */
-/*
- * Poket palette. An exercise book on a desk in daylight: paper white,
- * pencil graphite, one ink blue. Surfaces, borders and text are neutral.
- * Blue marks the primary action, the selection and the one figure that
- * matters. Semantic colours only carry meaning.
- */
 :root:root {
-  --font-sans: var(--font-jakarta), system-ui, sans-serif;
-  --font-heading: var(--font-jakarta), system-ui, sans-serif;
-  --font-dm-sans: var(--font-jakarta);
-  --font-dm-serif: var(--font-jakarta);
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-jakarta: var(--font-body);
+  --font-dm-sans: var(--font-body);
+  --font-dm-serif: var(--font-display), Georgia, serif;
 
-  /* Graphite ramp */
   --g-0: #ffffff;
-  --g-25: #fafafa;
-  --g-50: #f6f6f7;
-  --g-100: #f0f1f3;
-  --g-150: #e9eaed;
-  --g-200: #e2e4e8;
-  --g-300: #d3d6dc;
-  --g-500: #8a8f9a;
-  --g-600: #626874;
-  --g-700: #454a55;
-  --g-900: #15171b;
-  --ink-blue: #0a64b0;
-  --ink-blue-strong: #08528f;
-  --ink-blue-soft: #edf3fa;
+  --g-25: #fcfbf8;
+  --g-50: #f7f6f2;
+  --g-100: #f1eef9;
+  --g-150: #e4e0ec;
+  --g-200: #d6d0e3;
+  --g-300: #c1bbd2;
+  --g-500: #696477;
+  --g-600: #565267;
+  --g-700: #393449;
+  --g-900: #0a0c14;
+  --ink-blue: #4b1fa8;
+  --ink-blue-strong: #351578;
+  --ink-blue-soft: #ede8ff;
 
   --background: var(--g-50);
   --foreground: var(--g-900);
@@ -47,11 +41,11 @@
   --input: var(--g-200);
   --ring: var(--ink-blue);
   --chart-1: var(--ink-blue);
-  --chart-2: #9aa0ab;
+  --chart-2: #157a77;
   --chart-3: #c4533f;
-  --chart-4: #5c6270;
+  --chart-4: #b86e14;
   --chart-5: #2f7d57;
-  --chart-6: #cdd1d8;
+  --chart-6: #4579bb;
   --ink: var(--g-900);
   --blue-deep: var(--ink-blue);
   --blue-bright: var(--ink-blue);
@@ -85,40 +79,40 @@
   --ps-blue-deep: var(--ink-blue);
   --ps-blue-bright: var(--ink-blue);
   --ps-on-primary: #fff;
-  --ps-cyan: var(--g-150);
-  --ps-cyan-strong: var(--ink-blue);
-  --ps-cyan-text: var(--ink-blue);
+  --ps-cyan: #6de2da;
+  --ps-cyan-strong: #08756e;
+  --ps-cyan-text: #086761;
   --ps-cyan-ink: var(--g-900);
-  --ps-cyan-border: var(--g-300);
-  --ps-cyan-soft: var(--g-100);
-  --ps-amber: var(--g-150);
+  --ps-cyan-border: #a3dcd4;
+  --ps-cyan-soft: #ddf8f3;
+  --ps-amber: #ffcf70;
   --ps-on-amber: var(--g-900);
-  --ps-amber-fill: var(--g-150);
-  --ps-amber-soft: var(--g-100);
-  --ps-tile-wash: var(--g-100);
-  --ps-tile-ink: var(--g-700);
+  --ps-amber-fill: #ffcf70;
+  --ps-amber-soft: #fff1d2;
+  --ps-tile-wash: var(--ink-blue-soft);
+  --ps-tile-ink: var(--primary);
   --ps-urgent-wash: #fdeeec;
   --ps-urgent-ink: #a3261a;
-  --ps-teal: var(--ink-blue);
+  --ps-teal: #08756e;
   --ps-on-teal: #fff;
   --ps-on-cyan: var(--g-900);
   --ps-coral: #b4432f;
   --ps-on-coral: #fff;
   --ps-coral-fill: #b4432f;
   --ps-coral-soft: #fbefec;
-  --ps-violet: var(--g-700);
+  --ps-violet: var(--primary);
   --ps-on-violet: #fff;
   --ps-emerald: #2f7d57;
   --ps-on-emerald: #fff;
-  --ps-sky: var(--ink-blue);
+  --ps-sky: #175b9b;
   --ps-on-sky: #fff;
   --ps-good: #2f7d57;
   --ps-mint: #eef6f1;
   --ps-mint-ink: #2a6f4d;
-  --ps-role-student: var(--g-100);
-  --ps-role-teacher: var(--g-100);
-  --ps-role-parent: var(--g-100);
-  --ps-role-admin: var(--g-100);
+  --ps-role-student: #e1efff;
+  --ps-role-teacher: #dcf5ec;
+  --ps-role-parent: #ffefd2;
+  --ps-role-admin: #ede8ff;
   --ps-glass: var(--g-0);
   --ps-card-edge: var(--g-150);
   --ps-glow: transparent;
@@ -144,6 +138,19 @@
 }
 .dark.dark {
   color-scheme: dark;
+  --ps-cyan-text: #78e6dc;
+  --ps-cyan-soft: #133635;
+  --ps-cyan-border: #28635d;
+  --ps-cyan-strong: #6de2da;
+  --ps-amber-soft: #422e14;
+  --ps-on-amber: #1e1605;
+  --ps-on-cyan: #032323;
+  --ps-teal: #6de2da;
+  --ps-sky: #96c8ff;
+  --ps-role-teacher: #133635;
+  --ps-role-parent: #422e14;
+  --ps-role-student: #152946;
+  --ps-role-admin: #2a1a4e;
   --g-0: #16171a;
   --g-25: #121315;
   --g-50: #0e0f11;
@@ -155,9 +162,9 @@
   --g-600: #a1a5ae;
   --g-700: #c4c7cd;
   --g-900: #ededef;
-  --ink-blue: #6aaef0;
-  --ink-blue-strong: #8cc1f4;
-  --ink-blue-soft: #18222e;
+  --ink-blue: #c6b3ff;
+  --ink-blue-strong: #ded1ff;
+  --ink-blue-soft: #2a1a4e;
 
   --primary-foreground: #0e0f11;
   --destructive: #f0857a;
@@ -218,7 +225,7 @@ html .ps-surface {
 }
 html .ps-hero-panel {
   color: var(--foreground);
-  background: var(--secondary);
+  background: linear-gradient(112deg, var(--ink-blue-soft), var(--card) 75%);
   border: 1px solid var(--border);
   border-radius: 24px;
 }
@@ -404,3 +411,20 @@ html .ps-hero-panel [class*="text-primary-foreground"] {
   color: var(--foreground);
 }
 .pricing-page [data-price-card] {scroll-margin-top:108px}
+
+html h1.font-heading, html .ps-hero-panel h1, html .pricing-page h1 {
+  font-family: var(--font-dm-serif);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+[data-dashboard-role] nav[aria-label="Primary"] a[aria-current="page"] {
+  color: var(--primary);
+  background: var(--ink-blue-soft);
+  box-shadow: inset 0 3px var(--primary);
+}
+.admin-intro {
+  background: radial-gradient(ellipse at 96% 0%, #6940bd, transparent 65%), #22104c;
+  color: #fff;
+}
+.admin-intro h1 {overflow-wrap: anywhere}

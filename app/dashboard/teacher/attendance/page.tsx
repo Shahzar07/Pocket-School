@@ -80,6 +80,14 @@ export default function TeacherAttendancePage() {
   useEffect(() => { loadCourses(); }, [user]);
 
   useEffect(() => {
+    let active = true;
+    setSelectedLesson('');
+    setLessons([]);
+    setStudents([]);
+    setStatuses({});
+    setNotes({});
+    setRecords([]);
+    setExpanded(null);
     if (!selectedCourse) return;
     Promise.all([
       getModulesWithLessons(selectedCourse),
@@ -87,30 +95,36 @@ export default function TeacherAttendancePage() {
       getAttendanceForCourse(selectedCourse),
     ]).then(async ([mods, enrs, recs]) => {
       const allLessons = mods.flatMap(m => m.lessons.map(l => ({ id: l.id!, title: l.title })));
-      setLessons(allLessons);
-      setSelectedLesson('');
+
       const roster = await Promise.all(enrs.map(async e => {
         const profile = await getUser(e.studentId);
         return { studentId: e.studentId, name: profile?.name ?? 'Student' };
       }));
+      if (!active) return;
+      setLessons(allLessons);
       setStudents(roster.sort((a, b) => a.name.localeCompare(b.name)));
       setStatuses({});
       setRecords(recs);
-    }).catch(() => toast.error('Failed to load course data.'));
+    }).catch(() => { if (active) setLoadError(true); });
+    return () => { active = false; };
   }, [selectedCourse, courses]);
 
   const handleSave = async () => {
     if (!user || !selectedCourse || !selectedLesson) return;
     const course = courses.find(c => c.id === selectedCourse);
     const lesson = lessons.find(l => l.id === selectedLesson);
-    if (!course || !lesson) return;
+    if (!course || !lesson || saving || !students.length) return;
+    if (students.some(student => !statuses[student.studentId])) {
+      toast.error('Mark every student before saving.');
+      return;
+    }
     setSaving(true);
     try {
       const entries: AttendanceEntry[] = students.map(s => ({
         studentId: s.studentId,
         studentName: s.name,
-        status: statuses[s.studentId] ?? 'present',
-        note: notes[s.studentId]?.trim() || undefined,
+        status: statuses[s.studentId],
+        note: ['absent', 'excused'].includes(statuses[s.studentId]) ? notes[s.studentId]?.trim() || undefined : undefined,
         source: 'manual',
       }));
       await createAttendanceRecord({
@@ -120,11 +134,12 @@ export default function TeacherAttendancePage() {
         lessonTitle: lesson.title,
         teacherId: user.uid,
         date: Timestamp.now(),
+        dateKey: isoDateKey(),
         records: entries,
       });
       toast.success('Attendance saved!');
-      const updated = await getAttendanceForCourse(selectedCourse);
-      setRecords(updated);
+      try { setRecords(await getAttendanceForCourse(selectedCourse)); }
+      catch { toast.warning('Saved. Refresh to see the latest attendance history.'); }
     } catch { toast.error('Failed to save attendance.'); }
     finally { setSaving(false); }
   };
@@ -180,7 +195,7 @@ export default function TeacherAttendancePage() {
         <div className="grid sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-muted-foreground">Course</label>
-            <Select value={selectedCourse} onValueChange={v => setSelectedCourse(v ?? '')}>
+            <Select disabled={saving} value={selectedCourse} onValueChange={v => setSelectedCourse(v ?? '')}>
               <SelectTrigger className="rounded-xl"><SelectValue placeholder="Select course..." /></SelectTrigger>
               <SelectContent>
                 {courses.map(c => <SelectItem key={c.id} value={c.id!}>{c.title}</SelectItem>)}
@@ -189,7 +204,7 @@ export default function TeacherAttendancePage() {
           </div>
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-muted-foreground">Lesson</label>
-            <Select value={selectedLesson} onValueChange={v => setSelectedLesson(v ?? '')} disabled={!lessons.length}>
+            <Select value={selectedLesson} onValueChange={v => { setStatuses({}); setNotes({}); setSelectedLesson(v ?? ''); }} disabled={!lessons.length || saving}>
               <SelectTrigger className="rounded-xl"><SelectValue placeholder="Select lesson..." /></SelectTrigger>
               <SelectContent>
                 {lessons.map(l => <SelectItem key={l.id} value={l.id}>{l.title}</SelectItem>)}
@@ -216,9 +231,9 @@ export default function TeacherAttendancePage() {
                     </div>
                     <div className="flex gap-1.5 shrink-0">
                       {(['present', 'absent', 'late', 'excused'] as AttStatus[]).map(st => (
-                        <button key={st}
+                        <button key={st} disabled={saving} aria-label={s.name + ', ' + st} aria-pressed={statuses[s.studentId] === st}
                           onClick={() => setStatuses(prev => ({ ...prev, [s.studentId]: st }))}
-                          className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border transition-all ${statuses[s.studentId] === st ? STATUS_STYLES_SELECTED[st] : 'border-border text-muted-foreground hover:bg-muted'}`}
+                          className={`flex min-h-10 min-w-10 items-center justify-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border transition-all ${statuses[s.studentId] === st ? STATUS_STYLES_SELECTED[st] : 'border-border text-muted-foreground hover:bg-muted'}`}
                         >
                           {STATUS_ICONS[st]}
                           <span className="hidden sm:inline capitalize">{st}</span>
@@ -229,13 +244,18 @@ export default function TeacherAttendancePage() {
                       <input
                         value={notes[s.studentId] ?? ''}
                         onChange={e => setNotes(prev => ({ ...prev, [s.studentId]: e.target.value }))}
+                        disabled={saving}
+                        aria-label={'Absence note for ' + s.name}
                         placeholder="Absence note"
                         className="mt-2 w-full rounded-xl border border-border bg-background px-3 h-9 text-sm"
                       />
                     )}
                   </motion.div>
                 ))}
-                <Button onClick={handleSave} disabled={saving}
+                <p role="status" className="text-sm text-muted-foreground">
+                  {Object.keys(statuses).length} of {students.length} marked. Saving again updates this lesson’s attendance for today.
+                </p>
+                <Button onClick={handleSave} disabled={saving || students.some(student => !statuses[student.studentId])}
                   className="w-full rounded-full h-11 font-semibold bg-[var(--ps-good)] text-white hover:shadow-lg hover:shadow-emerald-600/25 transition-all gap-2 mt-2"
                 >
                   {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <ClipboardCheck className="w-4 h-4" />}

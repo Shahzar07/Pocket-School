@@ -39,7 +39,8 @@ export default function ParentCommunications() {
 
   const teacherName = (uid: string) => teachers.find(t => t.id === uid)?.name ?? 'Teacher';
 
-  const load = async () => {
+  const [failed, setFailed] = useState(false);
+  const fetchMailbox = async () => {
     if (!user) return;
     const [msgs, sentMsgs, childProfiles] = await Promise.all([
       getMessages(user.uid),
@@ -59,7 +60,14 @@ export default function ParentCommunications() {
     setLoading(false);
   };
 
-  useEffect(() => { load(); }, [user]);
+  const load = async () => {
+    setFailed(false);
+    setLoading(true);
+    try { await fetchMailbox(); }
+    catch { setFailed(true); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { void load(); }, [user]);
 
   const handleSend = async () => {
     if (!user || !compose.toId || !compose.subject.trim() || !compose.body.trim()) {
@@ -94,6 +102,7 @@ export default function ParentCommunications() {
 
   const currentMessages = tab === 'inbox' ? inbox : sent;
 
+  if (failed) return <p role="alert">Messages could not be loaded. <Button onClick={load}>Retry</Button></p>;
   if (loading) return (
     <div className="max-w-5xl mx-auto px-0 sm:px-2 py-2 space-y-5">
       <div className="h-24 bg-muted animate-pulse rounded-3xl" />

@@ -137,6 +137,10 @@ export function visualPublishErrors(lesson: {
       errors.push(`${label} needs alt text before it can be published.`);
       continue;
     }
+    const media = block.kind === 'comic' ? block.panels : block.kind === 'gallery' ? block.items : [block];
+    if (!media.length || media.some(item => !item.src?.trim())) {
+      errors.push(`${label} needs a media file for every item before it can be published.`);
+    }
     const top = missing(label, block.alt);
     if (top) errors.push(top);
     if (block.kind === 'comic') {

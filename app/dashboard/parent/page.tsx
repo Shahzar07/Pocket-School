@@ -90,7 +90,7 @@ const GOAL_STATUS_META: Record<string, { label: string; pill: string }> = {
 function goalDeadlineMs(goal: DailyGoal): number {
   const [y, mo, d] = (goal.dateKey || goalDateKey()).split('-').map(Number);
   const [h, mi] = (goal.deadline || '23:59').split(':').map(Number);
-  return new Date(y, (mo || 1) - 1, d || 1, h || 23, mi || 59, 0, 0).getTime();
+  return new Date(y, (mo || 1) - 1, d || 1, Number.isFinite(h) ? h : 23, Number.isFinite(mi) ? mi : 59, 0, 0).getTime();
 }
 
 function goalDisplayStatus(goal: DailyGoal, nowMs: number): string {

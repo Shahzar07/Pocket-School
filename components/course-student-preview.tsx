@@ -1,5 +1,8 @@
 'use client';
 
+import { LessonBody } from './lesson-body';
+import { VideoPlayer } from './video-player';
+import { VideoEmbed } from './video-embed';
 import type { StudioSection } from '@/lib/course-builder';
 
 const KIND_LABEL = {
@@ -71,9 +74,19 @@ export function CourseStudentPreview({
             <h4 className="font-semibold text-foreground">Section {index + 1}. {section.title}</h4>
             <ol className="mt-2 space-y-1">
               {section.lectures.map(lecture => (
-                <li key={lecture.id} className="flex items-center justify-between gap-3 text-sm">
-                  <span>{lecture.title}</span>
-                  <span className="text-[12px] font-medium text-muted-foreground">{KIND_LABEL[lecture.kind]}</span>
+                <li key={lecture.id} className="border-b border-border py-2 text-sm last:border-0">
+                  <details>
+                    <summary className="cursor-pointer py-2 font-semibold">
+                      {lecture.title} <span className="ms-2 font-normal text-muted-foreground">{KIND_LABEL[lecture.kind]}</span>
+                    </summary>
+                    {lecture.body && <LessonBody markdown={lecture.body} />}
+                    {lecture.original?.videoConfig?.type === 'embed' && lecture.original.videoConfig.embedUrl
+                      ? <VideoEmbed url={lecture.original.videoConfig.embedUrl} />
+                      : lecture.original?.aiOutputs?.videoScript && (
+                        <VideoPlayer title={lecture.title} script={lecture.original.aiOutputs.videoScript}
+                          initialImages={lecture.original.videoConfig?.sceneImages} autoGenerate={false} />
+                      )}
+                  </details>
                 </li>
               ))}
             </ol>

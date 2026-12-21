@@ -852,6 +852,12 @@ export async function createModule(courseId: string, data: Omit<Module, 'id'>): 
   return ref.id;
 }
 
+export async function nextLessonOrder(courseId: string, moduleId: string): Promise<number> {
+  const lessons = collection(db, 'courses', courseId, 'modules', moduleId, 'lessons');
+  const last = await getDocs(query(lessons, orderBy('order', 'desc'), limit(1)));
+  return (Number(last.docs[0]?.data().order) || 0) + 1;
+}
+
 export async function createLesson(courseId: string, moduleId: string, data: Omit<Lesson, 'id'>): Promise<string> {
   const ref = await addDoc(collection(db, 'courses', courseId, 'modules', moduleId, 'lessons'), {
     ...omitUndefined(data), createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
@@ -1909,7 +1915,7 @@ export interface CouponRedemption {
  * or discount does not match it. getCouponPermissions() turns these records
  * back into permission strings at read time.
  */
-export async function redeemCouponCode(userId: string, rawCode: string): Promise<CouponRedemption> {
+export async function redeemCouponCode(userId: string, rawCode: string, expectedCourseId: string): Promise<CouponRedemption> {
   const code = rawCode.trim().toUpperCase();
   if (!code) throw new Error('Enter a code.');
 
@@ -1919,6 +1925,8 @@ export async function redeemCouponCode(userId: string, rawCode: string): Promise
     if (!snap.exists()) throw new Error('That code was not recognised.');
     const c = snap.data() as CouponCode;
 
+    if (c.courseId !== expectedCourseId) throw new Error('That code is for a different course.');
+    if (c.discountPct !== 100) throw new Error('Only full-access codes can be used here. Your code has not been used.');
     if (c.active === false) throw new Error('That code is no longer active.');
     const today = new Date().toISOString().slice(0, 10);
     if (c.expiresAt && c.expiresAt < today) throw new Error('That code has expired.');
@@ -2119,8 +2127,22 @@ export async function saveSubmission(data: Omit<Submission, 'id'>): Promise<stri
   return ref.id;
 }
 
-export async function gradeSubmission(submissionId: string, score: number, feedback: string) {
-  await updateDoc(doc(db, 'submissions', submissionId), { score, gradedFeedback: feedback });
+export async function gradeSubmission(submission: Submission, score: number, feedback: string, gradedBy: string) {
+  if (!Number.isFinite(score) || score < 0 || !Number.isFinite(submission.maxScore) || score > submission.maxScore) {
+    throw new Error('Check the score and maximum marks before saving.');
+  }
+  const batch = writeBatch(db);
+  batch.update(doc(db, 'submissions', submission.id), { score, gradedFeedback: feedback });
+  batch.set(doc(db, 'grades', 'submission_' + submission.id), omitUndefined({
+    studentId: submission.studentId,
+    studentName: submission.studentName,
+    courseId: submission.courseId,
+    lessonId: submission.lessonId,
+    type: submission.type,
+    label: submission.lessonTitle,
+    score, maxScore: submission.maxScore, gradedBy, gradedAt: serverTimestamp(),
+  }));
+  await batch.commit();
 }
 
 // ─── Admin Stats ──────────────────────────────────────────────
@@ -3593,13 +3615,13 @@ export async function createAttendanceRecord(data: Omit<AttendanceRecord, 'id'>)
     parents?.docs.forEach(parent => parentIds.add(parent.id));
   }
   const dateKey = data.dateKey || (data.date?.toDate ? data.date.toDate().toISOString().slice(0, 10) : undefined);
-  const ref = await addDoc(collection(db, 'attendance_records'), {
-    ...data,
-    studentIds,
-    parentIds: [...parentIds],
-    ...(dateKey ? { dateKey } : {}),
+  if (!dateKey) throw new Error('Attendance needs a date.');
+  const recordId = [data.courseId, data.lessonId, dateKey].map(part => encodeURIComponent(part)).join(':');
+  const ref = doc(db, 'attendance_records', recordId);
+  await setDoc(ref, omitUndefined({
+    ...data, studentIds, parentIds: [...parentIds], dateKey,
     createdAt: serverTimestamp(),
-  });
+  }));
   await notifyAttendance(data).catch(() => {});
   return ref.id;
 }
@@ -3862,13 +3884,9 @@ export async function getPublicCourses(filters?: {
   if (filters?.type) constraints.push(where('type', '==', filters.type));
   if (filters?.category) constraints.push(where('category', '==', filters.category));
   if (filters?.level) constraints.push(where('level', '==', filters.level));
-  try {
-    const q = query(collection(db, 'courses'), ...constraints);
-    const snap = await getDocs(q);
-    return snap.docs.map(d => ({ id: d.id, ...d.data() } as Course));
-  } catch {
-    return [];
-  }
+  const q = query(collection(db, 'courses'), ...constraints);
+  const snap = await getDocs(q);
+  return snap.docs.map(d => ({ id: d.id, ...d.data() } as Course));
 }
 
 export async function getPublicCourseById(courseId: string): Promise<Course | null> {

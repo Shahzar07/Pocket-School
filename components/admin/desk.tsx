@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { authedFetch } from '@/lib/api-client';
 import { BROADCAST_CATEGORIES, DESK_QUEUES } from '@/lib/admin/desk';
@@ -62,10 +62,13 @@ export function AdminDesk({ view }: { view: 'home' | 'queues' | 'platform' | 'pu
   const [hits, setHits] = useState<{ users: Row[]; institutions: Row[]; tickets: Row[] } | null>(null);
   const [reason, setReason] = useState('');
 
+  const [failed, setFailed] = useState(false);
+  const searchId = useRef(0);
   const load = () => {
+    setFailed(false);
     authedFetch('/api/admin/desk')
       .then(data => setDesk(data as Snapshot))
-      .catch(error => setNote(error instanceof Error ? error.message : 'The admin desk could not be loaded.'));
+      .catch(() => { setDesk(null); setFailed(true); });
   };
 
   useEffect(() => { load(); }, []);
@@ -81,13 +84,16 @@ export function AdminDesk({ view }: { view: 'home' | 'queues' | 'platform' | 'pu
   };
 
   const search = () => {
+    const request = ++searchId.current;
+    setHits(null);
+    setNote('');
     authedFetch(`/api/admin/desk?q=${encodeURIComponent(query)}`)
-      .then(data => setHits({
+      .then(data => request === searchId.current && setHits({
         users: Array.isArray(data.users) ? data.users as Row[] : [],
         institutions: Array.isArray(data.institutions) ? data.institutions as Row[] : [],
         tickets: Array.isArray(data.tickets) ? data.tickets as Row[] : [],
       }))
-      .catch(error => setNote(error instanceof Error ? error.message : 'Search did not finish.'));
+      .catch(() => { if (request === searchId.current) setNote('Search did not finish. Try again.'); });
   };
 
   const name = profile?.name?.split(' ')[0] || 'Admin';
@@ -96,16 +102,27 @@ export function AdminDesk({ view }: { view: 'home' | 'queues' | 'platform' | 'pu
 
   return (
     <div className="space-y-5 pb-24">
-      <header className="ps-hero-panel rounded-[24px] px-5 py-6 text-foreground">
-        <p className="text-sm font-medium">Admin desk</p>
-        <h1 className="font-heading text-4xl tracking-tight">{name}</h1>
-        <p className="mt-1 max-w-xl text-sm">
+      <header className="admin-intro rounded-[24px] px-6 py-7 sm:px-8">
+        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-white/80">Admin desk</p>
+        <h1 className="font-heading text-4xl tracking-tight">{view === 'home' ? `Welcome, ${name}` : { queues: 'Decision queues', platform: 'Platform settings', pulse: 'Platform activity' }[view]}</h1>
+        {desk && <p className="mt-2 max-w-xl text-sm text-white/90">
           {desk?.staffRole === 'super_admin' ? 'Super admin. The whole platform.' : `Admin. Scoped to ${desk?.scope || 'your institution or region'}.`}
-        </p>
+        </p>}
         {desk?.identityHidden ? <p className="mt-2 text-sm">Safeguarding names stay hidden unless you are the safeguarding lead.</p> : null}
       </header>
 
+      {view === 'home' && (
+        <section aria-label="School management" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <TileLink href="/dashboard/admin/curriculum" label="Curriculum" hint="Edit units and lessons" category="learning" />
+          <TileLink href="/dashboard/admin/courses" label="Courses" hint="Review the catalogue" category="learning" />
+          <TileLink href="/dashboard/admin/users" label="People" hint="Accounts and roles" category="people" />
+          <TileLink href="/dashboard/admin/institutions" label="Institutions" hint="Schools and approvals" category="people" />
+        </section>
+      )}
       {view === 'home' ? <SafeLineBanner /> : null}
+      {failed ? <div role="alert" className="ps-surface flex flex-wrap items-center justify-between gap-3 p-4">
+        Live data could not be loaded. <button type="button" className={buttonClass} onClick={load}>Retry</button>
+      </div> : !desk ? <p role="status">Loading your desk…</p> : null}
 
       {setup ? (
         <p className="rounded-[18px] bg-card px-4 py-3 text-sm" data-admin-setup="1">{desk?.message}</p>
@@ -119,36 +136,42 @@ export function AdminDesk({ view }: { view: 'home' | 'queues' | 'platform' | 'pu
         <>
           <form className="flex flex-col gap-2 sm:flex-row" onSubmit={event => { event.preventDefault(); search(); }}>
             <label className="sr-only" htmlFor="desk-search">Search users, institutions, and tickets</label>
-            <input id="desk-search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search users, institutions, tickets" className={fieldClass} />
-            <button type="submit" className={buttonClass} disabled={setup}>Search</button>
+            <input id="desk-search" value={query} onChange={event => { searchId.current++; setHits(null); setQuery(event.target.value); }} placeholder="Search users, institutions, tickets" className={fieldClass} />
+            <button type="submit" className={buttonClass} disabled={setup || !desk || !query.trim()}>Search</button>
           </form>
           {hits ? <SearchHits hits={hits} reason={reason} onReason={setReason} onAct={act} /> : null}
           <ActionCentreWidget />
           <section aria-label="Top tasks" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <TileLink href="/dashboard/admin/tasks" label="Action Centre" hint="Waiting tasks" category="safety" />
-            <TileLink href="/dashboard/admin/queues" label="Open queues" hint="Decisions waiting" category="safety" badge={queueTotal(desk?.counts)} />
+            <TileLink href="/dashboard/admin/queues" label="Open queues" hint="Decisions waiting" category="safety" badge={desk?.counts ? queueTotal(desk.counts) : undefined} />
             <TileLink href="/dashboard/admin/safety-desk" label="Safety Desk" hint="SLA timers" category="safety" badge={desk?.counts?.safety} />
-            <TileLink href="/dashboard/admin/users" label="Review accounts" hint="Role and tier" category="people" />
+            <TileLink href="/dashboard/admin/emergency" label="Amber" hint="Publish approvals" category="safety" />
           </section>
           <section aria-label="At a glance" className="grid gap-3 sm:grid-cols-3">
-            <StatCard label="Signups" value={setup ? '—' : String(kpis?.signups ?? 0)} hint="Last 30 days" series={desk?.series?.signups} />
-            <StatCard label="Active users" value={setup ? '—' : String(kpis?.active ?? 0)} hint="Last 7 days" />
-            <StatCard label="SLA breaches" value={setup ? '—' : String(kpis?.slaBreaches ?? 0)} hint="Open safety tickets" />
+            <StatCard label="Signups" value={String(kpis?.signups ?? '—')} hint="Last 30 days" series={desk?.series?.signups} />
+            <StatCard label="Active users" value={String(kpis?.active ?? '—')} hint="Last 7 days" />
+            <StatCard label="SLA breaches" value={String(kpis?.slaBreaches ?? '—')} hint="Open safety tickets" />
           </section>
-          <section aria-label="Tools">
-            <h2 className="mb-3 font-heading text-xl">Tools</h2>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {TILES.map(tile => (
-                <TileLink key={tile.id} href={tile.href} label={tile.label} hint={tile.hint} category={tile.category} badge={desk?.counts?.[tile.id]} />
-              ))}
-            </div>
-          </section>
+          {[
+            { heading: 'Learning and community', ids: ['books', 'funnels', 'network', 'founders', 'alumni'] },
+            { heading: 'Payments and partners', ids: ['payments', 'finance', 'partners'] },
+            { heading: 'Reporting and settings', ids: ['progress', 'pulse', 'activity', 'platform'] },
+          ].map(group => (
+            <section key={group.heading} aria-label={group.heading}>
+              <h2 className="mb-3 font-heading text-xl">{group.heading}</h2>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {TILES.filter(tile => group.ids.includes(tile.id)).map(tile => (
+                  <TileLink key={tile.id} href={tile.href} label={tile.label} hint={tile.hint} category={tile.category} badge={desk?.counts?.[tile.id]} />
+                ))}
+              </div>
+            </section>
+          ))}
         </>
       ) : null}
 
-      {view === 'queues' ? <Queues desk={desk} reason={reason} onReason={setReason} onAct={act} /> : null}
-      {view === 'platform' ? <Platform desk={desk} onAct={act} superAdmin={desk?.staffRole === 'super_admin'} /> : null}
-      {view === 'pulse' ? <Pulse desk={desk} /> : null}
+      {desk && !setup && view === 'queues' ? <Queues desk={desk} reason={reason} onReason={setReason} onAct={act} /> : null}
+      {desk && !setup && view === 'platform' ? <Platform desk={desk} onAct={act} superAdmin={desk?.staffRole === 'super_admin'} /> : null}
+      {desk && !setup && view === 'pulse' ? <Pulse desk={desk} /> : null}
     </div>
   );
 }

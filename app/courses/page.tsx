@@ -78,6 +78,8 @@ export default function MarketplacePage() {
   const account = useAuthSTORE((state) => state.profile);
   const [memberCourseIds, setMemberCourseIds] = useState<string[]>([]);
   const { courseLabel, courseConversion } = usePricing();
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
@@ -90,16 +92,18 @@ export default function MarketplacePage() {
     let cancelled = false;
     (async () => {
       try {
+        setFailed(false);
+        setLoading(true);
         const list = await getPublicCourses();
         if (!cancelled) setCourses(list);
       } catch {
-        if (!cancelled) setCourses([]);
+        if (!cancelled) setFailed(true);
       } finally {
         if (!cancelled) setLoading(false);
       }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [attempt]);
 
   useEffect(() => {
     if (!institution || account?.institutionId !== institution.id) {
@@ -176,7 +180,7 @@ export default function MarketplacePage() {
     setSubjectFilter('All');
   };
 
-  const catalogueEmpty = !loading && visible.length === 0;
+  const catalogueEmpty = !failed && !loading && visible.length === 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -249,7 +253,7 @@ export default function MarketplacePage() {
 
             <div className="mt-4 flex items-center justify-between gap-3 border-b border-border pb-3 lg:mt-0">
               <p className="text-[14px] text-muted-foreground tabular-nums" aria-live="polite">
-                {loading ? ' ' : t(filtered.length === 1 ? 'market.resultOne' : 'market.resultMany', { count: filtered.length })}
+                {loading || failed ? ' ' : t(filtered.length === 1 ? 'market.resultOne' : 'market.resultMany', { count: filtered.length })}
                 {narrowed && !loading && (
                   <button type="button" onClick={clear} className="ml-3 font-medium text-foreground underline-offset-4 hover:underline">
                     {t('market.clear')}
@@ -283,7 +287,11 @@ export default function MarketplacePage() {
               </div>
             )}
 
-            {!loading && filtered.length === 0 && (
+            {failed && <div className="ps-surface p-6" role="alert">
+              <h2 className="font-semibold">The course catalogue could not be loaded.</h2>
+              <button type="button" className="mt-2 min-h-11 font-semibold text-primary underline" onClick={() => setAttempt(n => n + 1)}>Try again</button>
+            </div>}
+            {!failed && !loading && filtered.length === 0 && (
               <div className="mt-6 flex flex-col items-center rounded-xl border border-dashed border-border px-6 py-16 text-center">
                 <BookOpen className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} aria-hidden />
                 <p className="mt-3 text-[15px] text-foreground">{t('market.noMatch')}</p>

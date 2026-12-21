@@ -4,7 +4,7 @@ import { TIMETABLER_PRICE_NOTE, canEditPersonal, canEditSchool, canUseMultipleCa
 
 describe('timetabler packaging', () => {
   it('gates personal, school, and enterprise without inventing a price', () => {
-    assert.equal(TIMETABLER_PRICE_NOTE, 'TBC by Harry');
+    assert.equal(TIMETABLER_PRICE_NOTE, 'Contact us for pricing');
     assert.equal(timetableEdition({ role: 'teacher', permissions: ['addon:et_ai_timetabler'] }), 'personal');
     assert.equal(canEditPersonal({ role: 'teacher', permissions: ['addon:et_ai_timetabler'] }), true);
     assert.equal(timetableEdition({ role: 'teacher' }), 'view');

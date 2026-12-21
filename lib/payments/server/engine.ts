@@ -383,7 +383,7 @@ export async function startCheckout(input: CheckoutInput) {
 
   const buyerName = str(payer.name) || 'Learner';
   const done = safeReturn(input.origin, input.successPath, `/dashboard/checkout?paid=${id}`);
-  const cancel = safeReturn(input.origin, input.cancelPath, `/dashboard/checkout?kind=${quote.kind}&sku=${encodeURIComponent(quote.sku)}`);
+  const cancel = safeReturn(input.origin, input.cancelPath, `/dashboard/checkout?kind=${quote.kind}&sku=${encodeURIComponent(quote.sku)}&interval=${quote.interval ?? 'month'}&currency=${quote.currency}`);
   const secrets = await gatewaySecrets();
   const stripeSecret = await secretValue('stripe_secret');
   let mode: ProviderMode = 'mock';

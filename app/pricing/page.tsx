@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { motion, type Variants } from 'motion/react';
-import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
 import { ADDONS, TIERS, planProgrammes } from '@/lib/entitlements';
 import { LANGUAGES } from '@/lib/languages';
 import { SIGNUP_GRANT } from '@/lib/sparks';
@@ -69,7 +69,7 @@ const INSTITUTION_FEATURES = [
   { icon: <LayoutDashboard className="w-4 h-4" />, label: 'Admin console', desc: 'Cohort analytics, usage and oversight.' },
   { icon: <Users className="w-4 h-4" />, label: 'Bulk seats', desc: 'Volume licensing from 25 learners up.' },
   { icon: <BookOpen className="w-4 h-4" />, label: 'Custom curriculum', desc: 'We ingest your schemes of work.' },
-  { icon: <LayoutDashboard className="w-4 h-4" />, label: 'ET AI Timetabler', desc: 'Whole-school week, cover, and option blocks. Price TBC by Harry.' },
+  { icon: <LayoutDashboard className="w-4 h-4" />, label: 'ET AI Timetabler', desc: 'Whole-school week, cover, and option blocks. Ask about pricing.' },
 ];
 
 const SPARK_USES = [
@@ -92,25 +92,12 @@ export default function PricingPage() {
   const [checkingOut, setCheckingOut] = useState<string | null>(null);
   const { config, currency, ready, localMoney } = usePricing();
 
-  const checkout = async (kind: 'plan' | 'addon', id: string) => {
-    setCheckingOut(`${kind}:${id}`);
-    try {
-      const res = await fetch('/api/stripe/create-checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind, id, interval: billing, currency }),
-      });
-      const data = await res.json() as { url?: string; error?: string };
-      if (!res.ok || !data.url) {
-        toast.error(data.error ?? 'Checkout is unavailable.');
-        return;
-      }
-      window.location.href = data.url;
-    } catch {
-      toast.error('Checkout is unavailable.');
-    } finally {
-      setCheckingOut(null);
-    }
+  const router = useRouter();
+  const checkout = (id: string) => {
+    const interval = billing === 'annual' ? 'year' : 'month';
+    const params = new URLSearchParams({ kind: 'subscription', sku: id, interval, currency: 'USD' });
+    setCheckingOut('plan:' + id);
+    router.push('/dashboard/checkout?' + params.toString());
   };
 
   return (
@@ -134,7 +121,7 @@ export default function PricingPage() {
             </h1>
             <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto">
               One price, everything included — ET AI for tutoring and study materials, and every
-              format in between. No per-subject fees, no surprise add-ons.
+              format in between. Optional add-ons are listed separately. Checkout is in USD.
             </p>
           </motion.div>
 
@@ -150,7 +137,7 @@ export default function PricingPage() {
             <div
               role="group"
               aria-label="Billing period"
-              className="inline-flex items-center p-1 rounded-full bg-card border border-slate-200 shadow-sm"
+              className="inline-flex items-center p-1 rounded-full bg-card border border-border shadow-sm"
             >
               {(['monthly', 'annual'] as const).map((b) => {
                 const active = billing === b;
@@ -210,7 +197,7 @@ export default function PricingPage() {
                 sparks={planById(config, plan.id)?.sparks ?? 0}
                 rollover={TIERS.find(tier => tier.id === plan.id)?.sparksRollover ?? 0}
                 checkingOut={checkingOut === `plan:${plan.id}`}
-                onCheckout={() => checkout('plan', plan.id)}
+                onCheckout={() => checkout(plan.id)}
               />
               );
             })}
@@ -228,7 +215,7 @@ export default function PricingPage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-8">
             <p className="text-[12px] font-medium text-primary">Add-ons</p>
-            <h2 className="font-heading text-3xl sm:text-4xl text-slate-900 tracking-tight mt-2">
+            <h2 className="font-heading text-3xl sm:text-4xl text-foreground tracking-tight mt-2">
               Bought on top of a plan
             </h2>
             <p className="text-muted-foreground mt-2 text-sm sm:text-base">
@@ -238,17 +225,17 @@ export default function PricingPage() {
 
           {ADDONS.map(a => {
             const quoted = a.priceNote ? null : quoteAddon(config, a.id, currency);
-            const addonQuoteAmount = quoted ? formatMoney(quoted.amount, quoted.currency) : formatMoney(0, currency);
+            const addonQuoteAmount = quoted ? formatMoney(quoted.amount, quoted.currency) : 'Contact us for pricing';
             return (
             <div
               key={a.id}
-              className="rounded-2xl border-2 border-slate-200 bg-card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-6 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.4)]"
+              className="rounded-2xl border-2 border-border bg-card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-6 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.4)]"
             >
               <div className="w-14 h-14 rounded-2xl bg-primary grid place-items-center shrink-0">
                 <Video className="w-7 h-7 text-primary-foreground" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-lg text-slate-900">{a.name}</h3>
+                <h3 className="font-semibold text-lg text-foreground">{a.name}</h3>
                 <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{a.blurb}</p>
                 {a.requiresLabel ? <p className="text-xs text-muted-foreground mt-2">{a.requiresLabel}</p> : (
                 <p className="text-xs text-muted-foreground mt-2">
@@ -257,17 +244,12 @@ export default function PricingPage() {
                 )}
               </div>
               <div className="text-center sm:text-right shrink-0">
-                <p className="text-2xl font-semibold text-slate-900">
-                  {a.priceNote ? a.priceNote : <>{addonQuoteAmount}<span className="text-sm font-medium text-muted-foreground">/mo</span></>}
+                <p className="text-2xl font-semibold text-foreground">
+                  {a.priceNote || !quoted ? a.priceNote || addonQuoteAmount : <>{addonQuoteAmount}<span className="text-sm font-medium text-muted-foreground">/mo</span></>}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => checkout('addon', a.id)}
-                  disabled={Boolean(a.priceNote) || checkingOut === `addon:${a.id}`}
-                  className="mt-3 inline-flex items-center justify-center h-10 px-5 rounded-full bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors disabled:opacity-60"
-                >
-                  {checkingOut === `addon:${a.id}` ? 'Starting checkout…' : (a.priceNote ? a.priceNote : 'Subscribe')}
-                </button>
+                <Link href="/help" className="mt-3 inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
+                  Ask about access
+                </Link>
               </div>
             </div>
             );
@@ -314,7 +296,7 @@ export default function PricingPage() {
                 }).map((s) => (
                   <div
                     key={s.plan}
-                    className="rounded-2xl bg-card border border-slate-200 p-4 text-center shadow-sm"
+                    className="rounded-2xl bg-card border border-border p-4 text-center shadow-sm"
                   >
                     <p className="text-[11px] font-medium uppercase text-slate-400 mb-1.5">
                       {s.plan}
@@ -341,7 +323,7 @@ export default function PricingPage() {
               {SPARK_USES.map((u) => (
                 <div
                   key={u.title}
-                  className="flex gap-4 rounded-2xl bg-card border border-slate-200 p-5 hover:border-primary/40 hover:shadow-[0_20px_50px_-20px_rgba(30,106,131,0.25)] transition-all"
+                  className="flex gap-4 rounded-2xl bg-card border border-border p-5 hover:border-primary/40 hover:shadow-[0_20px_50px_-20px_rgba(30,106,131,0.25)] transition-all"
                 >
                   <div className="w-10 h-10 shrink-0 rounded-xl bg-[var(--ps-cyan-soft)] flex items-center justify-center">
                     <Zap className="w-4 h-4 text-[var(--ps-cyan-text)] fill-[var(--ps-cyan-text)]" />
@@ -497,7 +479,7 @@ function PlanCard({
   const isFree = monthly === 0 && annual === 0;
   const price = billing === 'monthly' ? monthly : annual;
   const priceUnset = price == null;
-  const shown = priceUnset ? 'Not set' : formatMoney(price, currency);
+  const shown = priceUnset ? 'On request' : formatMoney(price, currency);
   const suffix = isFree ? 'forever' : priceUnset ? '' : billing === 'monthly' ? '/month' : '/year';
   const annualLabel = annual == null ? 'Not set' : formatMoney(annual, currency);
   const saving = monthly != null && annual != null ? monthly * 12 - annual : 0;
@@ -566,10 +548,14 @@ function PlanCard({
             </p>
           )}
           {isFree && <p className="text-xs text-muted-foreground">No card required</p>}
-          {priceUnset && <p className="text-xs text-muted-foreground">A super admin has not set this price</p>}
+          {priceUnset && <p className="text-xs text-muted-foreground">Contact us for availability</p>}
         </div>
 
-        {isFree ? (
+        {priceUnset ? (
+          <Link href="/help" className="mt-6 inline-flex h-12 w-full items-center justify-center rounded-full border border-primary font-semibold text-primary">
+            Ask about pricing
+          </Link>
+        ) : isFree ? (
           <Link
             href="/signup"
             className="mt-6 w-full inline-flex items-center justify-center gap-2 h-12 rounded-full text-sm font-semibold transition-all bg-foreground hover:bg-primary text-background"
@@ -588,7 +574,7 @@ function PlanCard({
                 : 'bg-[#11131b] hover:bg-primary text-white'
             }`}
           >
-            {priceUnset ? 'Price not set' : checkingOut ? 'Starting checkout…' : plan.cta}
+            {checkingOut ? 'Starting checkout…' : plan.cta}
             <ArrowRight className="w-4 h-4" />
           </button>
         )}

@@ -462,7 +462,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     // moment. Wait, then redirect only if the session is still gone.
     const timer = window.setTimeout(() => {
       if (!useAuthSTORE.getState().user) {
-        router.push(pathname.startsWith('/dashboard/admin') ? '/admin/login' : '/login');
+        router.replace(pathname.startsWith('/dashboard/admin') ? '/admin/login' : '/login?next=' + encodeURIComponent(pathname + window.location.search));
       }
     }, 2500);
     return () => window.clearTimeout(timer);

@@ -44,8 +44,6 @@ import {
   createCourse,
   createLesson,
   createModule,
-  deleteLesson,
-  deleteUnit,
   generateCouponCode,
   saveAccessGrants,
   updateCourse,
@@ -56,6 +54,7 @@ import {
   type Institution,
   type Lesson,
 } from '@/lib/db';
+import { appendImageMarkdown, readLessonBody } from '@/lib/lesson-body';
 import { tagBloom } from '@/lib/insights/analytics';
 
 const ContentEditor = dynamic(
@@ -73,11 +72,13 @@ function lectureFromLesson(lesson: Lesson): StudioLecture {
         : 'lecture';
   return {
     id: lesson.id,
+    original: lesson,
     title: lesson.title,
     kind,
-    body: lesson.aiOutputs?.text || lesson.assignmentConfig?.brief || '',
+    body: readLessonBody(lesson) || lesson.assignmentConfig?.brief || '',
     resourceUrl: lesson.contentSources?.find(source => source.type === 'url')?.value,
     quiz: lesson.aiOutputs?.quiz?.map(item => ({
+      ...item,
       question: item.question,
       options: item.options?.length ? item.options : ['', '', '', ''],
       answer: item.answer,
@@ -245,61 +246,65 @@ export function TeacherCourseStudio({
       : item));
   };
 
-  const persistCurriculum = async (id: string, previous: StudioSection[]) => {
-    const keptSections = new Set<string>();
+  const persistCurriculum = async (id: string, intent: 'draft' | 'publish') => {
     for (const [index, item] of sections.entries()) {
       const existingSection = !item.id.startsWith('new-') && !item.id.startsWith('demo-');
       const moduleId = existingSection
         ? item.id
         : await createModule(id, { title: item.title, courseId: id, order: index + 1 });
       if (existingSection) await updateUnit(id, item.id, { title: item.title, order: index + 1 });
-      keptSections.add(moduleId);
-      const keptLectures = new Set<string>();
+      else {
+        setSections(list => list.map(section => section.id === item.id ? { ...section, id: moduleId } : section));
+        setSectionId(active => active === item.id ? moduleId : active);
+      }
       for (const [lectureIndex, row] of item.lectures.entries()) {
+        const original = row.original;
+        const urls = (original?.contentSources ?? []).filter(source => source.type === 'url');
         const payload = {
           title: row.title.trim() || 'Untitled',
           moduleId,
           courseId: id,
           order: lectureIndex + 1,
-          lessonType: row.kind === 'quiz' ? 'assessment' as const
+          lessonType: original?.lessonType ?? (row.kind === 'quiz' ? 'assessment' as const
             : row.kind === 'assignment' ? 'assignment' as const
             : row.kind === 'resource' ? 'resource' as const
-            : 'lesson' as const,
-          status: 'published' as const,
+            : 'lesson' as const),
+          status: original
+            ? (row.publishDraft && original.status === 'draft' && intent === 'publish' ? 'published' as const : original.status)
+            : intent === 'draft' ? 'draft' as const : 'published' as const,
           aiOutputs: {
+            ...original?.aiOutputs,
             text: row.body,
             quiz: row.kind === 'quiz'
               ? (row.quiz ?? []).filter(question => question.question.trim()).map(question => ({
+                ...question,
                 question: question.question,
                 options: question.options,
                 answer: question.answer,
                 bloom: tagBloom(question.question),
               }))
-              : undefined,
+              : original?.aiOutputs?.quiz,
           },
           assignmentConfig: row.kind === 'assignment'
-            ? { title: row.title, brief: row.body, bloom: tagBloom(`${row.title} ${row.body}`) }
+            ? { ...original?.assignmentConfig, title: row.title, brief: row.body, bloom: tagBloom(`${row.title} ${row.body}`) }
             : undefined,
-          contentSources: row.resourceUrl ? [{ type: 'url' as const, value: row.resourceUrl }] : undefined,
+          contentSources: [
+            { type: 'text' as const, value: row.body },
+            ...(row.resourceUrl ? [{ type: 'url' as const, value: row.resourceUrl }] : []),
+            ...urls.slice(1),
+          ],
         };
         const existingLecture = !row.id.startsWith('new-') && !row.id.startsWith('demo-');
         if (existingLecture) {
           await updateLesson(id, moduleId, row.id, payload);
-          keptLectures.add(row.id);
         } else {
-          keptLectures.add(await createLesson(id, moduleId, payload));
+          const lessonId = await createLesson(id, moduleId, payload);
+          setSections(list => list.map(section => section.id === moduleId ? {
+            ...section,
+            lectures: section.lectures.map(lecture => lecture.id === row.id ? { ...lecture, id: lessonId } : lecture),
+          } : section));
+          setLectureId(active => active === row.id ? lessonId : active);
         }
-      }
-      const previousSection = previous.find(entry => entry.id === item.id);
-      for (const old of previousSection?.lectures ?? []) {
-        if (!old.id.startsWith('new-') && !old.id.startsWith('demo-') && !keptLectures.has(old.id)) {
-          await deleteLesson(id, moduleId, old.id);
-        }
-      }
-    }
-    for (const old of previous) {
-      if (!old.id.startsWith('new-') && !old.id.startsWith('demo-') && !keptSections.has(old.id)) {
-        await deleteUnit(id, old.id);
       }
     }
   };
@@ -323,7 +328,6 @@ export function TeacherCourseStudio({
     }
     setBusy(true);
     try {
-      const previous = sections;
       if (!savedId && !signatureId) {
         toast.error(SIGN.need);
         setBusy(false);
@@ -335,7 +339,7 @@ export function TeacherCourseStudio({
       if (!savedId) setSignatureId('');
       if (savedId) await updateCourse(savedId, payload as Partial<Course>);
       setSavedId(id);
-      await persistCurriculum(id, previous);
+      await persistCurriculum(id, intent);
       const userIds = policy.userIds ?? [];
       if (userIds.length) await saveAccessGrants(id, userIds.map(userId => ({ id: userId, active: true })));
       await writeAccessAudit(id, {
@@ -564,6 +568,13 @@ export function TeacherCourseStudio({
                   {lecture && (
                     <div className="space-y-3 rounded-2xl border border-border p-3">
                       <Input aria-label="Lecture title" value={lecture.title} onChange={event => patchLecture({ title: event.target.value })} />
+                      {lecture.original?.status === 'draft' && (
+                        <label className="flex items-center gap-2 text-sm">
+                          <input type="checkbox" checked={!!lecture.publishDraft}
+                            onChange={event => patchLecture({ publishDraft: event.target.checked })} />
+                          Include this draft when publishing the course
+                        </label>
+                      )}
                       {lecture.kind === 'resource' ? (
                         <Input aria-label="Resource link" placeholder="https://" value={lecture.resourceUrl ?? ''} onChange={event => patchLecture({ resourceUrl: event.target.value })} />
                       ) : lecture.kind === 'quiz' ? (
@@ -593,8 +604,28 @@ export function TeacherCourseStudio({
                           ))}
                         </div>
                       ) : (
-                        <ContentEditor value={lecture.body} onChange={body => patchLecture({ body })} placeholder={lecture.kind === 'assignment' ? 'Assignment brief' : 'Lecture notes'} />
+                        <ContentEditor key={lecture.id} value={lecture.body} onChange={body => patchLecture({ body })} placeholder={lecture.kind === 'assignment' ? 'Assignment brief' : 'Lecture notes'} />
                       )}
+                      {lecture.kind === 'lecture' && lecture.original?.mediaLibrary?.map(image => {
+                        const placed = lecture.body.includes('](' + image.src);
+                        return (
+                          <div key={image.id} className="flex items-center gap-3 rounded-xl border border-border p-2">
+                            <img src={image.src} alt={image.alt || ''} className="h-16 w-20 rounded-lg object-contain" />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs text-muted-foreground">{placed ? 'Placed in lesson' : 'In library only'}</p>
+                              <p className="break-words text-sm">{image.alt || image.caption}</p>
+                              {!placed && <form onSubmit={event => {
+                                event.preventDefault();
+                                const alt = String(new FormData(event.currentTarget).get('alt') || '').trim();
+                                if (alt) patchLecture({ body: appendImageMarkdown(lecture.body, { ...image, alt }) });
+                              }}>
+                                <Input name="alt" required defaultValue={image.alt} aria-label="Describe the picture" />
+                                <Button type="submit" variant="outline" className="mt-2">Place in lesson</Button>
+                              </form>}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>

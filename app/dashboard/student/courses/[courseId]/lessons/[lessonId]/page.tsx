@@ -38,6 +38,7 @@ import { useFlowKeys } from '@/components/flow/use-flow-keys';
 import { flowCopy } from '@/lib/flow/copy';
 import { CertificateCelebration } from '@/components/certificate-celebration';
 import { SmartAudioPlayer } from '@/components/smart-audio-player';
+import { VideoEmbed } from '@/components/video-embed';
 import { VideoPlayer } from '@/components/video-player';
 import { VideoStoryboard } from '@/components/video-storyboard';
 import { MindmapRenderer } from '@/components/mindmap-renderer';
@@ -1008,7 +1009,8 @@ export default function LessonPage() {
     }
   };
 
-  const aiOutputs = lesson?.aiOutputs;
+  const embedUrl = lesson?.videoConfig?.type === 'embed' ? lesson.videoConfig.embedUrl : undefined;
+  const aiOutputs = lesson?.aiOutputs ?? (embedUrl ? {} : undefined);
 
   // Legacy Firestore docs can contain poisoned strings where arrays are
   // expected — treat any non-array value as absent.
@@ -1018,8 +1020,8 @@ export default function LessonPage() {
   const glossary = Array.isArray(aiOutputs?.glossary) ? aiOutputs.glossary : [];
 
   const TABS: { id: string; label: string; icon: React.ReactNode; available: boolean; format?: string }[] = [
-    { id: 'text', label: 'Lesson', icon: <FileText className="w-3.5 h-3.5" />, available: !!readLessonBody(lesson).trim(), format: 'text' },
-    { id: 'video', label: 'Video', icon: <Video className="w-3.5 h-3.5" />, available: !!aiOutputs?.videoScript, format: 'videoScript' },
+    { id: 'text', label: 'Lesson', icon: <FileText className="w-3.5 h-3.5" />, available: !!readLessonBody(lesson).trim() || !!aiOutputs?.image?.url || !!aiOutputs?.illustration?.url, format: 'text' },
+    { id: 'video', label: 'Video', icon: <Video className="w-3.5 h-3.5" />, available: !!embedUrl || !!aiOutputs?.videoScript, format: 'videoScript' },
     { id: 'flashcards', label: 'Flashcards', icon: <FlipHorizontal className="w-3.5 h-3.5" />, available: flashcards.length > 0, format: 'flashcards' },
     { id: 'quiz', label: 'Quiz', icon: <ClipboardList className="w-3.5 h-3.5" />, available: quiz.length > 0, format: 'quiz' },
     { id: 'problems', label: 'Practice', icon: <Calculator className="w-3.5 h-3.5" />, available: !!aiOutputs?.problems, format: 'problems' },
@@ -1245,7 +1247,7 @@ export default function LessonPage() {
           />
         </div>
       ) : (
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <Tabs value={TABS.some(tab => tab.id === activeTab) ? activeTab : TABS[0]?.id} onValueChange={setActiveTab}>
           <TabsList className="flex-wrap h-auto gap-1.5 bg-muted/50 p-1.5 rounded-2xl mb-6">
             {TABS.map(t => (
               <TabsTrigger key={t.id} value={t.id} className="rounded-full h-8 px-3.5 text-xs font-semibold gap-1.5 text-muted-foreground hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm">
@@ -1274,15 +1276,6 @@ export default function LessonPage() {
                 />
                 {aiOutputs.image?.placement !== 'before' && <LessonFigure visual={aiOutputs.image} />}
                 {aiOutputs.illustration?.placement !== 'before' && <LessonFigure visual={aiOutputs.illustration} />}
-                {(lesson.mediaLibrary ?? []).length > 0 && downloadsOn && !isFormatLocked('text') && (
-                  <div className="not-prose mt-6 space-y-3">
-                    {(lesson.mediaLibrary ?? []).map(image => (
-                      <div key={image.id}>
-                        <DownloadMenu asset="image" title={image.alt || image.caption || 'Illustration'} content={{ url: image.src }} viewer={downloadViewer} courseId={courseId} />
-                      </div>
-                    ))}
-                  </div>
-                )}
               </motion.div>
             )}
           </TabsContent>
@@ -1291,7 +1284,9 @@ export default function LessonPage() {
           <TabsContent value="video">
             {gate('videoScript',
               <motion.div initial="hidden" animate="visible" variants={fadeUp} className="space-y-4">
-                <VideoPlayer script={aiOutputs.videoScript ?? ''} title={lesson.title} />
+                {embedUrl ? <VideoEmbed url={embedUrl} /> : <>
+                <VideoPlayer key={lesson.id} script={aiOutputs.videoScript ?? ''} title={lesson.title}
+                  initialImages={lesson.videoConfig?.sceneImages} />
                 <details className="bg-card border border-border rounded-3xl overflow-hidden">
                   <summary className="cursor-pointer select-none px-6 py-4 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors">
                     View storyboard &amp; script
@@ -1300,6 +1295,7 @@ export default function LessonPage() {
                     <VideoStoryboard script={aiOutputs.videoScript ?? ''} />
                   </div>
                 </details>
+                </>}
               </motion.div>
             )}
           </TabsContent>

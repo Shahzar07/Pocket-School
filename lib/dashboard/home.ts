@@ -210,12 +210,12 @@ const institution: RoleHome = {
     { id: 'home', label: 'Home', href: '/dashboard/institution', category: 'people' },
     { id: 'people', label: 'People', href: '/dashboard/institution/approvals', category: 'people' },
     { id: 'billing', label: 'Billing', href: '/dashboard/institution/billing', category: 'payments' },
-    { id: 'insights', label: 'Insights', href: '/dashboard/institution/progress', category: 'insights' },
+    { id: 'insights', label: 'Insights', href: '/dashboard/institution/insights', category: 'insights' },
   ],
   tasks: [
     { id: 'seats', label: 'Seats and billing', href: '/dashboard/institution/billing', category: 'payments', hint: 'Licences in use' },
     { id: 'joins', label: 'Joins queue', href: '/dashboard/institution/approvals', category: 'people', hint: 'People waiting' },
-    { id: 'insights', label: 'Insights', href: '/dashboard/institution/progress', category: 'insights', hint: 'At-risk learners' },
+    { id: 'insights', label: 'Insights', href: '/dashboard/institution/insights', category: 'insights', hint: 'At-risk learners' },
   ],
   tiles: [
     { id: 'timetable', label: 'ET AI Timetabler', href: '/dashboard/institution/timetable', category: 'learning' },

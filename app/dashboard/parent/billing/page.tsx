@@ -15,22 +15,29 @@ export default function ParentBillingPage() {
   const { user, profile } = useAuthSTORE();
   const [rows, setRows] = useState<Invoice[]>([]);
   const [payment, setPayment] = useState<PaymentMethod | null>(null);
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    let active = true;
+    setPayment(null);
+    setRows([]);
+    setState('loading');
     if (!user) return;
-    getPaymentMethod(user.uid).then(setPayment).catch(() => setPayment(null));
-    const own = getInvoicesForStudent(user.uid).catch(() => [] as Invoice[]);
+    getPaymentMethod(user.uid).then(value => { if (active) setPayment(value); }).catch(() => { if (active) setPayment(null); });
+    const own = getInvoicesForStudent(user.uid);
     const children = Promise.all((profile?.childIds ?? []).map(async (id) => {
       try {
         return await getInvoicesForStudent(id);
       } catch {
-        const overview = await authedFetch(`/api/platform/parent-overview?childId=${encodeURIComponent(id)}`).catch(() => ({ invoices: [] }));
+        const overview = await authedFetch(`/api/platform/parent-overview?childId=${encodeURIComponent(id)}`);
         return Array.isArray(overview.invoices) ? overview.invoices as Invoice[] : [];
       }
     }));
     Promise.all([own, children])
-      .then(([mine, groups]) => setRows([...mine, ...groups.flat()]))
-      .catch(() => setRows([]));
-  }, [user, profile]);
+      .then(([mine, groups]) => { if (active) { setRows([...mine, ...groups.flat()]); setState('ready'); } })
+      .catch(() => { if (active) setState('error'); });
+    return () => { active = false; };
+  }, [user, profile, attempt]);
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 pb-12">
@@ -57,7 +64,9 @@ export default function ParentBillingPage() {
           {payment.brand || 'Card'} ending {payment.last4}{payment.expiry ? ` · ${payment.expiry}` : ''} · {payment.holder}
         </p>
       )}
-      {rows.length === 0 && <p className="text-sm text-muted-foreground rounded-2xl border border-dashed border-border p-8 text-center">No invoices yet.</p>}
+      {state === 'loading' && <p role="status">Loading invoices…</p>}
+      {state === 'error' && <p role="alert">Invoices could not be loaded. <button type="button" className="underline" onClick={() => setAttempt(n => n+1)}>Retry</button></p>}
+      {state === 'ready' && rows.length === 0 && <p className="text-sm text-muted-foreground rounded-2xl border border-dashed border-border p-8 text-center">No invoices yet.</p>}
       <ul className="space-y-2">
         {rows.map((inv) => (
           <li key={inv.id} className="rounded-2xl border border-border px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm">

@@ -260,7 +260,7 @@ export default function SignupPage() {
       method: 'POST',
       body: JSON.stringify({
         gender,
-        demographicConsent: true,
+        demographicConsent,
         country,
         region: joinState,
         level: role === 'teacher' ? teachingLevel : yearGroup,

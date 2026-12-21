@@ -267,11 +267,14 @@ function PocoWorking({ creating }: { creating: boolean }) {
 }
 
 export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
+  const [user, setUser] = useState<User | null | undefined>();
+  useEffect(() => onAuthStateChanged(auth, setUser), []);
+  return <StudioSession key={user?.uid || 'guest'} user={user ?? null} embedded={embedded} authReady={user !== undefined} />;
+}
+
+function StudioSession({ user, embedded, authReady }: { user: User | null; embedded: boolean; authReady: boolean }) {
   const frame = embedded ? 'min-h-0 flex-1' : 'h-dvh';
-  const [user, setUser] = useState<User | null>(null);
-  /** Undefined until Firebase reports the first auth state — prevents a
-   * sign-in flash for users who are already logged in. */
-  const [authReady, setAuthReady] = useState(false);
+  const storageKey = user ? CHAT_STORE + ':' + user.uid : null;
   const [view, setView] = useState<'chat' | 'library' | 'essays' | 'tools' | DeskToolId>('chat');
   const profile = useAuthSTORE(state => state.profile);
   const timetableGate = studioTimetableGate({
@@ -337,10 +340,13 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
   const light = resolvedTheme === 'light';
   const shellVars = studioCssVars(light);
 
-  useEffect(() => onAuthStateChanged(auth, u => { setUser(u); setAuthReady(true); }), []);
+  useEffect(() => () => {
+    speakerRef.current?.stop();
+    recorderRef.current?.stream.getTracks().forEach(track => track.stop());
+  }, []);
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(CHAT_STORE);
+      const raw = storageKey && localStorage.getItem(storageKey);
       if (raw) {
         const parsed = JSON.parse(raw) as { chats?: Chat[]; active?: number };
         if (parsed.chats?.length) {
@@ -350,17 +356,17 @@ export function AiStudio({ embedded = false }: { embedded?: boolean } = {}) {
       }
     } catch { /* private mode */ }
     setStoreReady(true);
-  }, []);
+  }, [storageKey]);
   useEffect(() => {
-    if (!storeReady) return;
+    if (!storeReady || !storageKey) return;
     try {
       const slim = chats.map(item => ({
         ...item,
         turns: item.turns.map(turn => turn.kind === 'user' ? { kind: 'user' as const, text: turn.text, skill: turn.skill } : turn),
       })).slice(-20);
-      localStorage.setItem(CHAT_STORE, JSON.stringify({ chats: slim, active: activeChatId }));
+      localStorage.setItem(storageKey, JSON.stringify({ chats: slim, active: activeChatId }));
     } catch { /* full */ }
-  }, [activeChatId, chats, storeReady]);
+  }, [activeChatId, chats, storeReady, storageKey]);
   useEffect(() => { if (view === 'library' && user) loadLibrary(); }, [view, user]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [chat.turns.length, busy, streamText]);
 

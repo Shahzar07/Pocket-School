@@ -220,7 +220,8 @@ export function planById(config: PricingConfig, id: string): PlanPrice | undefin
 }
 
 export function addonById(config: PricingConfig, id: string): AddonPrice | undefined {
-  return config.addons.find(addon => addon.id === id);
+  return config.addons.find(addon => addon.id === id)
+    ?? (id === 'et_ai_live' ? config.addons.find(addon => addon.id === 'lyra_live') : undefined);
 }
 
 export function enabledCurrencies(config: PricingConfig): CurrencyPrice[] {

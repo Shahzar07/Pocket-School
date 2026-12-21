@@ -56,6 +56,8 @@ export interface StudioQuizItem {
 }
 
 export interface StudioLecture {
+  original?: import('./db').Lesson;
+  publishDraft?: boolean;
   id: string;
   title: string;
   kind: LectureKind;

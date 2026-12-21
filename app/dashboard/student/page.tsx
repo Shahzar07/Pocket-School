@@ -45,6 +45,7 @@ export default function StudentDashboard() {
   const { user, profile } = useAuthSTORE();
   useEnsureStudentNumber();
   const [enrolled, setEnrolled] = useState<CourseWithEnrollment[]>([]);
+  const [badgeError, setBadgeError] = useState(false);
   const [badges, setBadges] = useState<Badge[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -71,7 +72,7 @@ export default function StudentDashboard() {
     try {
       const [courses, bs] = await Promise.all([
         getEnrolledCourses(user.uid),
-        getUserBadges(user.uid),
+        getUserBadges(user.uid).catch(() => null),
       ]);
       setEnrolled(forLearnerView(courses.map(row => ({
         ...row,
@@ -79,7 +80,8 @@ export default function StudentDashboard() {
         ownerId: row.course.ownerId,
         studentId: row.enrollment.studentId,
       })), user.uid));
-      setBadges(bs);
+      setBadgeError(bs === null);
+      setBadges(bs ?? []);
     } catch (e: any) {
       setError(friendlyError(e));
     } finally {
@@ -143,6 +145,7 @@ export default function StudentDashboard() {
         )}
       />
 
+      {badgeError && <p role="status">Badges are unavailable. <button className="underline" onClick={load}>Retry</button></p>}
       {error ? (
         <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-[13px]">
           <span className="text-muted-foreground">Your courses did not load. {error}</span>
@@ -173,11 +176,11 @@ export default function StudentDashboard() {
               <div className="space-y-2" aria-busy="true">
                 {[0, 1, 2].map(i => <div key={i} className="ps-skeleton h-12 rounded-lg" />)}
               </div>
-            ) : openCourses.length === 0 ? (
+            ) : error ? null : openCourses.length === 0 ? (
               <EmptyState
                 icon={BookOpen}
-                title="No courses yet"
-                body="Enrol in a course from the marketplace and it will wait for you here."
+                title={completed.length ? 'All courses completed' : 'No courses yet'}
+                body={completed.length ? 'Revisit your finished lessons in All courses or choose a new course.' : 'Enrol in a course from the marketplace and it will wait for you here.'}
                 action={<Button onClick={() => router.push('/courses')} className="h-9 px-3 text-[13px]">Explore courses</Button>}
               />
             ) : (

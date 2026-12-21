@@ -69,7 +69,12 @@ async function fileToDataUrl(file: Blob): Promise<string> {
   });
 }
 
-export function TeacherConversation({
+export function TeacherConversation(props: Parameters<typeof TeacherSession>[0]) {
+  const uid = useAuthSTORE(state => state.user?.uid);
+  return <TeacherSession key={JSON.stringify([uid, props.teacher.id])} {...props} />;
+}
+
+function TeacherSession({
   teacher,
   variant = 'session',
   lessonContext,
@@ -138,7 +143,9 @@ export function TeacherConversation({
   const browserTranscript = useRef('');
   const fileRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
-  const transcriptKey = `ps-session-${teacher.id}`;
+  const transcriptKey = 'ps-session-' + JSON.stringify([user?.uid, teacher.id]);
+  const notesKey = 'ps-notes-' + JSON.stringify([user?.uid, teacher.id]);
+  const [historyReady, setHistoryReady] = useState(false);
   const mode = tutorMode || tutorModeFor(profile?.level);
 
   useEffect(() => { langRef.current = lang; }, [lang]);
@@ -162,9 +169,10 @@ export function TeacherConversation({
     if (savedReply === 'voice' || savedReply === 'text') setReplyMode(savedReply);
     const savedPlay = localStorage.getItem('poket-teacher-autoplay');
     if (savedPlay === '0') setAutoPlay(false);
-    const savedNotes = localStorage.getItem(`ps-notes-${teacher.id}`);
-    if (savedNotes) setNotes(savedNotes);
     try {
+      if (!user?.uid) return;
+      const savedNotes = localStorage.getItem(notesKey);
+      if (savedNotes) setNotes(savedNotes);
       const saved = JSON.parse(localStorage.getItem(transcriptKey) ?? 'null') as { messages?: ChatMessage[]; board?: BoardItem[] } | null;
       if (saved?.messages?.length) {
         setMessages(saved.messages);
@@ -175,10 +183,11 @@ export function TeacherConversation({
         greeted.current = true;
       }
     } catch { /* start fresh */ }
+    setHistoryReady(true);
     const onLang = () => setLang(readLanguage());
     window.addEventListener('pocket-school-lang-change', onLang);
     return () => window.removeEventListener('pocket-school-lang-change', onLang);
-  }, [teacher.id, transcriptKey]);
+  }, [teacher.id, transcriptKey, notesKey, user?.uid]);
 
   useEffect(() => {
     fetch('/api/ai/capabilities').then(res => res.json()).then(data => {
@@ -187,16 +196,24 @@ export function TeacherConversation({
   }, []);
 
   useEffect(() => {
-    const speaker = speakerRef.current;
-    return () => { abortRef.current?.abort(); speaker?.stop(); recorderRef.current?.stop(); };
+    return () => {
+      abortRef.current?.abort();
+      speakerRef.current?.stop();
+      const recorder = recorderRef.current;
+      if (recorder && recorder.state !== 'inactive') recorder.stop();
+      recorder?.stream.getTracks().forEach(track => track.stop());
+    };
   }, []);
 
   useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }); }, [messages, thinking, streamingText]);
   useEffect(() => {
-    if (!messages.length) return;
+    if (!historyReady || !messages.length) return;
     try { localStorage.setItem(transcriptKey, JSON.stringify({ messages: messages.slice(-60), board: board.slice(-30) })); } catch { /* full */ }
-  }, [board, messages, transcriptKey]);
-  useEffect(() => { localStorage.setItem(`ps-notes-${teacher.id}`, notes); }, [notes, teacher.id]);
+  }, [board, messages, transcriptKey, historyReady]);
+  useEffect(() => {
+    if (!historyReady) return;
+    try { localStorage.setItem(notesKey, notes); } catch { /* unavailable on private devices */ }
+  }, [historyReady, notes, notesKey]);
 
   const nextId = () => ++idCounter.current;
 
