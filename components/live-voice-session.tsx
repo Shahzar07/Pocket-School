@@ -1,14 +1,6 @@
 'use client';
 
-/**
- * Live voice conversation with an AI teacher.
- *
- * Continuous loop: listen (Web Speech API) → transcribe → send to the tutor →
- * speak the reply in that teacher's own voice → listen again. The student can
- * interrupt at any time (barge-in): speaking over the teacher stops playback
- * and starts a new turn immediately, like a real conversation.
- */
-
+import { connectCall } from '@/lib/speech/live-call';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Mic, MicOff, PhoneOff, Loader2, Volume2, AlertCircle, Hand } from 'lucide-react';
@@ -65,6 +57,9 @@ export interface LiveVoiceSessionProps {
   onClose: () => void;
   /** Show the student's camera beside the teacher during a video session. */
   camera?: boolean;
+  lesson?: string;
+  request?: (url:string,init:RequestInit)=>Promise<Response>;
+  onTranscript?: (student: string, reply: string) => void;
 }
 
 /** Loudness that counts as the student speaking, and for how long. Tuned so
@@ -73,7 +68,7 @@ const BARGE_RMS = 0.16;
 const BARGE_FRAMES = 14; // ~230ms of sustained speech at 60fps
 const BARGE_GRACE_MS = 450; // ignore the first moment of each clip
 
-export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false }: LiveVoiceSessionProps) {
+export function LiveVoiceSession({ teacher, lang, onAsk, onClose, onTranscript, lesson, request = fetch, camera = false }: LiveVoiceSessionProps) {
   const [state, setState] = useState<VoiceState>('idle');
   const [interim, setInterim] = useState('');
   const [lastReply, setLastReply] = useState('');
@@ -81,6 +76,10 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
   const [error, setError] = useState<string | null>(null);
   const [level, setLevel] = useState(0); // 0..1 mic loudness, drives the orb
 
+  const call = useRef<ReturnType<typeof connectCall> | null>(null);
+  const save = useRef(onTranscript);
+  save.current = onTranscript;
+  const [quality,setQuality] = useState<'connecting'|'live'|'standard'>('connecting');
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const cameraRef = useRef<HTMLVideoElement | null>(null);
@@ -107,6 +106,8 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
   const speakerRef = useRef<Speaker | null>(null);
   if (!speakerRef.current) {
     speakerRef.current = new Speaker({
+      serverFirst: true,
+      request,
       voice: teacher.voice,
       style: teacher.voiceStyle,
       lang: RECOGNITION_LANG[lang] ?? 'en-GB',
@@ -126,6 +127,7 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
 
   /** Cut the teacher off: stop audio, cancel the stream, hand the floor back. */
   const interrupt = useCallback(() => {
+    if (call.current) return call.current.interrupt();
     bargedRef.current = true;
     abortRef.current?.abort();
     speakerRef.current?.stop();
@@ -134,6 +136,8 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
 
   /* ── Mic level meter (also powers barge-in detection) ── */
   const releaseMeter = useCallback(() => {
+    call.current?.close();
+    call.current = null;
     cancelAnimationFrame(rafRef.current);
     streamRef.current?.getTracks().forEach(t => t.stop());
     streamRef.current = null;
@@ -159,7 +163,8 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
         if (!isCurrent()) return false;
       }
       const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      const ctx = new Ctx();
+      const ctx = new Ctx({sampleRate:16000});
+      void ctx.resume().catch(() => {});
       audioCtxRef.current = ctx;
       const source = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
@@ -235,78 +240,123 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
   /* ── Continuous recognition loop — lives for the whole call ── */
   useEffect(() => {
     activeRef.current = true;
-    const rec = getRecognition();
-    if (!rec) {
-      setError('Live voice needs the Web Speech API — try Chrome, Edge or Safari.');
-      return;
-    }
-    recognitionRef.current = rec;
-    const isCurrent = () => activeRef.current && recognitionRef.current === rec;
-    rec.lang = RECOGNITION_LANG[lang] ?? 'en-GB';
-    rec.continuous = true;
-    rec.interimResults = true;
-    rec.maxAlternatives = 1;
-
-    rec.onresult = (e) => {
-      if (!isCurrent() || mutedRef.current) return;
-      // While the teacher is mid-turn, what the mic hears is mostly her own
-      // voice — unless the student has cut in, in which case we listen.
-      if (busyRef.current && !bargedRef.current) return;
-      let interimText = '';
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const r = e.results[i];
-        if (r.isFinal) finalRef.current += ' ' + r[0].transcript;
-        else interimText += r[0].transcript;
-      }
-      setInterim(interimText || finalRef.current.trim());
-
-      // Send once the student pauses — an end-of-utterance heuristic.
-      if (silenceTimer.current) clearTimeout(silenceTimer.current);
-      silenceTimer.current = setTimeout(() => {
-        const said = (finalRef.current + ' ' + interimText).trim();
-        if (said.length > 1 && !busyRef.current) handleUtterance(said);
-      }, 850);
-    };
-
-    rec.onerror = (e) => {
-      if (!isCurrent()) return;
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-        setError('Microphone permission denied. Enable it to talk to your teacher.');
-        activeRef.current = false;
+    let disposed = false;
+    const isCurrent = () => !disposed && activeRef.current;
+    const ctrl = new AbortController();
+    setQuality('connecting');
+    const standard = () => {
+      if (!isCurrent() || recognitionRef.current) return;
+      call.current = null;
+      setQuality('standard');
+      const rec = getRecognition();
+      if (!rec) {
         releaseMeter();
-        if (silenceTimer.current) clearTimeout(silenceTimer.current);
+        setError('Live audio could not connect. Retry or use a browser with voice recognition.');
+        return;
       }
-      // 'no-speech' / 'aborted' are normal — onend restarts us.
+      recognitionRef.current = rec;
+      rec.lang = RECOGNITION_LANG[lang] ?? 'en-GB';
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+
+      rec.onresult = (e) => {
+        if (!isCurrent() || mutedRef.current) return;
+        // While the teacher is mid-turn, what the mic hears is mostly her own
+        // voice — unless the student has cut in, in which case we listen.
+        if (busyRef.current && !bargedRef.current) return;
+        let interimText = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const r = e.results[i];
+          if (r.isFinal) finalRef.current += ' ' + r[0].transcript;
+          else interimText += r[0].transcript;
+        }
+        setInterim(interimText || finalRef.current.trim());
+
+        // Send once the student pauses — an end-of-utterance heuristic.
+        if (silenceTimer.current) clearTimeout(silenceTimer.current);
+        silenceTimer.current = setTimeout(() => {
+          const said = (finalRef.current + ' ' + interimText).trim();
+          if (said.length > 1 && !busyRef.current) handleUtterance(said);
+        }, 400);
+      };
+
+      rec.onerror = (e) => {
+        if (!isCurrent()) return;
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          setError('Microphone permission denied. Enable it to talk to your teacher.');
+          activeRef.current = false;
+          releaseMeter();
+          if (silenceTimer.current) clearTimeout(silenceTimer.current);
+        }
+        // 'no-speech' / 'aborted' are normal — onend restarts us.
+      };
+
+      rec.onend = () => {
+        // Chrome ends recognition periodically; restart while the session is open.
+        if (isCurrent() && !mutedRef.current) { try { rec.start(); } catch { /* already started */ } }
+      };
+
+      if (!mutedRef.current) {
+        try { rec.start(); setState('listening'); }
+        catch { setError('Could not start voice recognition. Please try again.'); }
+      }
     };
 
-    rec.onend = () => {
-      // Chrome ends recognition periodically; restart while the session is open.
-      if (isCurrent() && !mutedRef.current) { try { rec.start(); } catch { /* already started */ } }
-    };
+    const ticket = save.current && window.AudioWorkletNode ? request('/api/ai/live-session',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({teacherId:teacher.id,lang,lesson}),signal:ctrl.signal,
+    }).then(async res => {
+      if (res.status === 401 || res.status === 403) return {denied:true};
+      return res.ok ? res.json() : null;
+    }).catch(()=>null) : Promise.resolve(null);
 
-    (async () => {
+    void (async () => {
       const ok = await startMeter(isCurrent);
-      if (!ok || !isCurrent() || mutedRef.current) return;
-      try { rec.start(); setState('listening'); } catch { /* already running */ }
+      if (!ok || !isCurrent()) return;
+      const ctx = audioCtxRef.current!;
+      const stream = streamRef.current!;
+      const session = await ticket;
+      if (!isCurrent()) return;
+      if (session?.denied) {
+        releaseMeter();
+        setError('Sign in with an account that has ET AI Live to make this call.');
+        return;
+      }
+      if (!session?.token || !ctx.audioWorklet) return standard();
+      try {
+        await ctx.audioWorklet.addModule('/teacher-mic.js');
+        if (!isCurrent()) return;
+        call.current = connectCall(stream,ctx,session,{
+          state: value => { setState(value); setQuality('live'); },
+          caption: (user,reply) => { setInterim(user); setLastReply(reply); },
+          transcript: (user,reply) => save.current?.(user,reply),
+          disconnected: standard,
+        });
+        if (mutedRef.current) call.current.mute(true);
+      } catch { standard(); }
     })();
-
     const speaker = speakerRef.current;
     return () => {
+      disposed = true;
+      ctrl.abort();
       activeRef.current = false;
       if (silenceTimer.current) clearTimeout(silenceTimer.current);
-      try { rec.onend = null; rec.abort(); } catch { /* noop */ }
+      const rec = recognitionRef.current;
+      try { if (rec) { rec.onend = null; rec.abort(); } } catch { /* noop */ }
       recognitionRef.current = null;
       finalRef.current = '';
       releaseMeter();
       abortRef.current?.abort();
       speaker?.stop();
     };
-  }, [lang, handleUtterance, startMeter, releaseMeter]);
+  }, [lang, teacher.id, lesson, request, handleUtterance, startMeter, releaseMeter]);
 
   const toggleMute = () => {
     const next = !mutedRef.current;
     mutedRef.current = next;
     setMuted(next);
+    call.current?.mute(next);
     streamRef.current?.getAudioTracks().forEach(track => { track.enabled = !next; });
     if (activeRef.current && streamRef.current) {
       try {
@@ -377,7 +427,7 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
 
       <h2 className="font-heading text-2xl sm:text-3xl text-white mb-1">{teacher.name}</h2>
       <p className="text-sm mb-1 text-white/90" role="status">{statusLabel}</p>
-      <p className="text-xs text-white/80 mb-6">Speak any time to interrupt</p>
+      <p className="text-xs text-white/80 mb-6">{quality === 'live' ? 'Live audio · Speak to interrupt' : quality === 'standard' ? 'Standard voice · Live stream unavailable' : 'Connecting to teacher…'}</p>
 
       {/* Live captions */}
       <div className="w-full max-w-xl min-h-[76px] mb-8">
@@ -446,7 +496,7 @@ export function LiveVoiceSession({ teacher, lang, onAsk, onClose, camera = false
       </div>
 
       <p className="text-xs text-white/75 mt-6 mb-auto text-center max-w-sm">
-        Everything you both say is added to the lesson transcript.
+        Live audio is processed by Google. Captions are saved to your lesson transcript.
       </p>
     </div>
   );

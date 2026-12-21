@@ -16,6 +16,7 @@ import { MathMarkdown } from '@/components/math-markdown';
 import { ProblemCard, QuizCard } from '@/components/teacher-board';
 import { useAuthSTORE } from '@/hooks/use-auth';
 import { usePricing } from '@/hooks/use-pricing';
+import { authedFetch } from '@/lib/authed-fetch';
 import { auth } from '@/lib/firebase';
 import type { AiTeacher } from '@/lib/ai-teachers';
 import { portraitAlt } from '@/lib/teacher-portrait';
@@ -230,6 +231,8 @@ function TeacherSession({
     const { Speaker: SpeakerCtor } = await import('@/lib/speech');
     if (!speakerRef.current) {
       speakerRef.current = new SpeakerCtor({
+        request: authedFetch,
+        serverFirst: true,
         onSpeakingChange: setSpeaking,
         onUnavailable: () => setNoteStatus('Teacher audio is unavailable. Press Play on the reply to try again.'),
       });
@@ -592,7 +595,14 @@ function TeacherSession({
         )}
         {liveVoice && LiveSession && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-40">
-            <LiveSession teacher={teacher} lang={lang} camera={videoOn} onAsk={askByVoice} onClose={() => { liveRequest.current += 1; setLiveVoice(false); setVideoOn(false); }} />
+            <LiveSession teacher={teacher} lang={lang} camera={videoOn} onAsk={askByVoice} request={authedFetch} lesson={lessonContext}
+              onTranscript={(student,reply) => {
+                const next = [...messagesRef.current];
+                if (student) next.push({role:'user',text:student,voice:true});
+                if (reply) next.push({role:'model',text:reply});
+                messagesRef.current = next;
+                setMessages(next);
+              }} onClose={() => { liveRequest.current += 1; setLiveVoice(false); setVideoOn(false); }} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -619,8 +629,8 @@ function TeacherSession({
               </div>
             )}
           </div>
-          <button type="button" onClick={() => openLive(false)} className="min-h-11 min-w-11 text-xs font-semibold px-2 rounded-full text-white inline-flex items-center justify-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" style={{ background: accent }} aria-label="Live voice">
-            <Phone className="w-4 h-4" />{!liveUnlocked && <Lock className="w-3 h-3" aria-hidden />}
+          <button type="button" onClick={() => openLive(false)} className="min-h-11 min-w-11 text-xs font-semibold px-2 rounded-full text-white inline-flex items-center justify-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" style={{ background: accent }} aria-label="Call teacher" title="Call teacher · live audio processed by Google">
+            <Phone className="w-4 h-4" /><span className="hidden sm:inline">Call</span>{!liveUnlocked && <Lock className="w-3 h-3" aria-hidden />}
           </button>
           <button type="button" onClick={() => openLive(true)} className="min-h-11 min-w-11 text-xs font-semibold px-2 rounded-full border border-border inline-flex items-center justify-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" aria-label="Video session">
             <Video className="w-4 h-4" />{!liveUnlocked && <Lock className="w-3 h-3" aria-hidden />}

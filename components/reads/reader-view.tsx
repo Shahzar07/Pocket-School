@@ -1,4 +1,5 @@
 'use client';
+import openingClips from '@/lib/reads/opening-clips.json';
 import { browserVoice } from '@/lib/speech/browser-voice';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -315,34 +316,39 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
     const turn = new AbortController();
     spoken.current = turn;
     setListening(true);
-    setNotice('Preparing voice… First use downloads about 112 MB.');
+    const standardVoice = !isVoice(prefs.voiceURI) || prefs.voiceURI === 'Kore';
+    const opening = standardVoice && pageIndex === 0 ? openingClips.filter(clip =>
+      clip.key.startsWith(bookId+'-'+chapterIndex+'-')) : [];
+    setNotice(opening.length ? 'Starting narration…' : 'Preparing voice… First use downloads about 112 MB.');
     const audio = new Audio();
     try {
-      // Prepare short runs before playback. On slow CPUs show progress
-      // between groups instead of breaking off after every sentence.
+      // Serve the exact Kokoro opening from the site and prepare the next
+      // sentence while the current one plays. Never send private text out.
+      const resolveClip = async (i: number) => {
+        const clip = opening[i];
+        if (clip?.text === parts[i]) {
+          try {
+            const res = await fetch('/reads-audio/'+clip.key+'.mp3', {signal:turn.signal});
+            if (res.ok && res.headers.get('content-type')?.startsWith('audio/')) return await res.blob();
+          } catch { if (turn.signal.aborted) return null; }
+        }
+        return browserVoice(parts[i], prefs.voiceURI, lang, turn.signal);
+      };
       const clips: Promise<Blob | null>[] = [];
       const cache = replay.current;
       const prepare = (i: number) => {
         if (i >= parts.length || i in clips) return;
         const key = JSON.stringify([prefs.voiceURI, parts[i]]);
         const hit = cache.get(key);
-        clips[i] = hit ? Promise.resolve(hit) : browserVoice(parts[i], prefs.voiceURI, lang, turn.signal).then(blob => {
+        clips[i] = hit ? Promise.resolve(hit) : resolveClip(i).then(blob => {
           if (blob && !turn.signal.aborted && cache.size < 32) cache.set(key, blob);
           return blob;
         });
       };
-      const group = 3;
+      for (let i = 0; i < Math.max(1,opening.length); i++) prepare(i);
       for (let i = 0; i < parts.length; i++) {
-        if (i % group === 0) {
-          for (let n = i; n < Math.min(parts.length,i+group); n++) {
-            prepare(n);
-            if (n) setNotice('Preparing voice · ' + n + ' of ' + parts.length + ' ready');
-            const ready = await clips[n];
-            if (turn.signal.aborted) return;
-            if (!ready) throw Error();
-          }
-        }
-        prepare(i + group);
+        prepare(i+1);
+        if (i === 0 && opening.length) prepare(opening.length);
         const blob = await clips[i];
         if (turn.signal.aborted) return;
         if (!blob) throw Error();
@@ -359,7 +365,7 @@ export function Reader({ bookId, initialLang, preview = false }: { bookId: strin
             audio.onended = () => {
               if (!turn.signal.aborted && i+1 < parts.length) {
                 setSentence(-1);
-                if ((i+1) % group === 0) setNotice('Preparing the next passage…');
+                setNotice('Preparing sentence ' + (i+2) + ' of ' + parts.length + '…');
               }
               resolve();
             };

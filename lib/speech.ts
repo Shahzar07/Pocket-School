@@ -18,6 +18,8 @@ import { browserVoice } from './speech/browser-voice';
  */
 
 export interface SpeakerOptions {
+  serverFirst?: boolean;
+  request?: (url:string,init:RequestInit)=>Promise<Response>;
   voice?: string;
   style?: string;
   onUnavailable?: () => void;
@@ -200,9 +202,9 @@ export class Speaker {
     const ctrl = new AbortController();
     this.controllers.add(ctrl);
     try {
-      const local = await browserVoice(text, this.opts.voice, this.opts.lang, ctrl.signal);
+      const local = this.opts.serverFirst ? null : await browserVoice(text, this.opts.voice, this.opts.lang, ctrl.signal);
       if (local || ctrl.signal.aborted) return local;
-      const res = await fetch('/api/ai/audio', {
+      const res = await (this.opts.request ?? fetch)('/api/ai/audio', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ script: text, voice: this.opts.voice, style: this.opts.style, language: this.opts.lang }),
@@ -212,6 +214,11 @@ export class Speaker {
       if (res.ok && type.includes('audio')) return await res.blob();
     } catch { /* aborted or offline */ }
     finally { this.controllers.delete(ctrl); }
+    if (this.opts.serverFirst && !ctrl.signal.aborted) {
+      this.controllers.add(ctrl);
+      try { return await browserVoice(text,this.opts.voice,this.opts.lang,ctrl.signal); }
+      finally { this.controllers.delete(ctrl); }
+    }
     return null;
   }
 
